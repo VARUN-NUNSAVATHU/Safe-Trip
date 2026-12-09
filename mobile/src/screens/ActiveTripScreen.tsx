@@ -19,6 +19,10 @@ import { ActiveJourneyMap } from '../components/ActiveJourneyMap';
 import { WebHeader } from '../components/WebHeader';
 import { useResponsiveLayout } from '../hooks/useResponsiveLayout';
 import { locationService } from '../services/locationService';
+import { socketClient } from '../services/socketClient';
+import { API_BASE_URL } from '../services/apiConfig';
+import { authService } from '../services/authService';
+import { formatTelemetryTimestamp, scheduleMicrotaskFlush } from '../utils/asyncHelpers';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ActiveTrip'>;
 
@@ -75,6 +79,48 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
     return () => clearInterval(interval);
   }, [activeTrip]);
 
+  // Real-time WebSocket room subscription for live telemetry & SOS alerts
+  useEffect(() => {
+    if (!activeTrip?.id) return;
+    const tripId = activeTrip.id;
+    let activeSocket: any = null;
+
+    socketClient
+      .joinTripRoom(tripId)
+      .then((socket) => {
+        activeSocket = socket;
+        socket.on('trip:sos', () => {
+          setShowEmergencyNotice(true);
+        });
+      })
+      .catch(() => {});
+
+    return () => {
+      activeSocket?.off('trip:sos');
+      socketClient.leaveTripRoom(tripId);
+    };
+  }, [activeTrip?.id]);
+
+  // Stream live GPS location pings over WebSocket whenever position updates
+  useEffect(() => {
+    if (!activeTrip?.id || !activeTrip.currentLocation) return;
+    const loc = activeTrip.currentLocation;
+    const tripId = activeTrip.id;
+    scheduleMicrotaskFlush(() => {
+      socketClient.emitLocationPing({
+        tripId,
+        latitude: loc.latitude,
+        longitude: loc.longitude,
+        address: loc.address,
+        accuracy: loc.accuracy ?? undefined,
+      });
+    });
+  }, [
+    activeTrip?.id,
+    activeTrip?.currentLocation?.latitude,
+    activeTrip?.currentLocation?.longitude,
+  ]);
+
   if (!activeTrip) {
     return (
       <View style={styles.container}>
@@ -113,10 +159,7 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
   }
 
   // Format start time
-  const formattedStartTime = new Date(activeTrip.startTime || activeTrip.startedAt).toLocaleTimeString([], {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  const formattedStartTime = formatTelemetryTimestamp(activeTrip.startTime || activeTrip.startedAt);
 
   // Calculate remaining minutes and expected arrival time
   const totalEstMinutes = activeTrip.estimatedArrivalMinutes || 25;
@@ -165,17 +208,42 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
     }
   };
 
-  // Share Live Ride
+  // Share Live Ride (links to Server-Side Rendered Live Family Tracker)
   const handleShareLiveRide = async () => {
     try {
+      const liveUrl = socketClient.getLiveTrackerUrl(activeTrip.id || 'current');
       await Share.share({
         title: 'SafeTrip Live Ride Tracking',
-        message: `I am travelling to ${activeTrip.destination.name}. Expected arrival: ${formattedArrivalTime}. Track my live journey on SafeTrip: https://safetrip.app/live/${activeTrip.id || 'current'}`,
+        message: `I am travelling to ${activeTrip.destination.name}. Expected arrival: ${formattedArrivalTime}. Track my live journey on SafeTrip: ${liveUrl}`,
       });
       setShareSuccess(true);
       setTimeout(() => setShareSuccess(false), 3000);
     } catch {
       // dismissed
+    }
+  };
+
+  // Trigger real Emergency SOS broadcast via backend REST + WebSocket
+  const handleTriggerSOS = async () => {
+    setShowEmergencyNotice(true);
+    try {
+      const token = await authService.getStoredToken();
+      if (token && activeTrip?.id) {
+        await fetch(`${API_BASE_URL}/trips/${activeTrip.id}/sos`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            latitude: activeTrip.currentLocation?.latitude,
+            longitude: activeTrip.currentLocation?.longitude,
+            note: 'Emergency SOS triggered from ActiveTripScreen',
+          }),
+        });
+      }
+    } catch {
+      // Notice remains visible even offline
     }
   };
 
@@ -511,7 +579,7 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
 
               <TouchableOpacity
                 activeOpacity={0.8}
-                onPress={() => setShowEmergencyNotice(true)}
+                onPress={handleTriggerSOS}
                 style={styles.sosAlertBtn}
               >
                 <Ionicons name="alert-circle" size={16} color={COLORS.white} />

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -6,7 +6,8 @@ import {
   ScrollView,
   TouchableOpacity,
   Switch,
-  Alert,
+  Platform,
+  Image,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
@@ -19,12 +20,16 @@ import { ScreenHeader } from '../components/ScreenHeader';
 import { SafeButton } from '../components/SafeButton';
 import { WebHeader } from '../components/WebHeader';
 import { useResponsiveLayout } from '../hooks/useResponsiveLayout';
+import { API_BASE_URL } from '../services/apiConfig';
+import { authService } from '../services/authService';
+import { ErrorBanner } from '../components/ui/ErrorBanner';
 
 export const SettingsScreen: React.FC = () => {
   const { isDesktopWeb, isWideDesktop } = useResponsiveLayout();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const {
     user,
+    setUser,
     homeZone,
     settings,
     updateSettings,
@@ -33,6 +38,37 @@ export const SettingsScreen: React.FC = () => {
     logout,
     isCloudSynced,
   } = useSafeRoute();
+
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
+  const handleAvatarUploadWeb = async (file: File) => {
+    setIsUploadingAvatar(true);
+    setUploadError(null);
+    try {
+      const token = await authService.getStoredToken();
+      if (!token) {
+        throw new Error('Please sign in to upload a profile photo.');
+      }
+      const formData = new FormData();
+      formData.append('avatar', file);
+      const res = await fetch(`${API_BASE_URL}/upload/avatar`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || 'Avatar upload failed.');
+      }
+      const baseOrigin = API_BASE_URL.replace(/\/api\/?$/, '');
+      setUser((prev) => ({ ...prev, avatarUrl: `${baseOrigin}${json.fileUrl}` }));
+    } catch (err: any) {
+      setUploadError(err?.message || 'Upload failed.');
+    } finally {
+      setIsUploadingAvatar(false);
+    }
+  };
 
   const handleLogout = async () => {
     await AsyncStorage.setItem('@saferoute_logged_out', 'true');
@@ -74,10 +110,22 @@ export const SettingsScreen: React.FC = () => {
           )}
           <View style={isWideDesktop ? styles.webColumnsRow : undefined}>
             <View style={isWideDesktop ? styles.webLeftCol : undefined}>
+              {uploadError && (
+                <ErrorBanner
+                  title="Upload Error"
+                  message={uploadError}
+                  onDismiss={() => setUploadError(null)}
+                />
+              )}
+
               {/* User Profile Card */}
               <View style={styles.profileCard}>
                 <View style={styles.avatarCircle}>
-                  <Text style={styles.avatarText}>{initials}</Text>
+                  {user.avatarUrl ? (
+                    <Image source={{ uri: user.avatarUrl }} style={{ width: 56, height: 56, borderRadius: 28 }} />
+                  ) : (
+                    <Text style={styles.avatarText}>{initials}</Text>
+                  )}
                 </View>
                 <View style={styles.profileInfo}>
                   <Text style={styles.profileName}>{displayName}</Text>
@@ -92,7 +140,62 @@ export const SettingsScreen: React.FC = () => {
                       {isCloudSynced ? 'Cloud REST API Connected' : 'Local Storage Mode'}
                     </Text>
                   </View>
+                  {Platform.OS === 'web' && (
+                    <TouchableOpacity
+                      disabled={isUploadingAvatar}
+                      onPress={() => {
+                        if (typeof document === 'undefined') return;
+                        const input = document.createElement('input');
+                        input.type = 'file';
+                        input.accept = 'image/png,image/jpeg,image/webp';
+                        input.onchange = () => {
+                          const file = input.files?.[0];
+                          if (file) handleAvatarUploadWeb(file);
+                        };
+                        input.click();
+                      }}
+                      style={{ marginTop: 8 }}
+                    >
+                      <Text style={{ fontSize: 12, fontWeight: '700', color: COLORS.tealPrimary }}>
+                        {isUploadingAvatar ? 'Uploading photo...' : 'Upload Profile Photo'}
+                      </Text>
+                    </TouchableOpacity>
+                  )}
                 </View>
+              </View>
+
+              {/* Section: Safety Tools & Membership */}
+              <View style={styles.sectionCard}>
+                <Text style={styles.sectionHeading}>Safety Tools & Plan</Text>
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  onPress={() => navigation.navigate('SafetyCopilot')}
+                  style={styles.settingRowAction}
+                >
+                  <View style={styles.rowIconCircle}>
+                    <Ionicons name="shield-checkmark-outline" size={18} color={COLORS.tealPrimary} />
+                  </View>
+                  <View style={styles.rowTextCol}>
+                    <Text style={styles.rowTitle}>Route Safety Check</Text>
+                    <Text style={styles.rowSubtitle}>Weather conditions, precautions & nearby emergency help</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={16} color={COLORS.brandGreen} />
+                </TouchableOpacity>
+                <View style={styles.divider} />
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  onPress={() => navigation.navigate('Analytics')}
+                  style={styles.settingRowAction}
+                >
+                  <View style={styles.rowIconCircle}>
+                    <Ionicons name="stats-chart-outline" size={18} color={COLORS.bluePrimary} />
+                  </View>
+                  <View style={styles.rowTextCol}>
+                    <Text style={styles.rowTitle}>Journey Insights & Shield+</Text>
+                    <Text style={styles.rowSubtitle}>Travel summary, mode breakdown & Family Shield plan</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={16} color={COLORS.brandGreen} />
+                </TouchableOpacity>
               </View>
 
               {/* Section: About & Privacy */}
