@@ -37,6 +37,7 @@ export const SettingsScreen: React.FC = () => {
     updateAccessibility,
     isGeofenceMonitoring,
     toggleGeofenceMonitoring,
+    triggerGeofenceExitAlert,
     logout,
     isCloudSynced,
   } = useSafeRoute();
@@ -166,9 +167,9 @@ export const SettingsScreen: React.FC = () => {
                 </View>
               </View>
 
-              {/* Section: Safety Tools & Membership */}
+              {/* Section: Safety Tools & Insights */}
               <View style={styles.sectionCard}>
-                <Text style={styles.sectionHeading}>Safety Tools & Plan</Text>
+                <Text style={styles.sectionHeading}>Safety Tools & Insights</Text>
                 <TouchableOpacity
                   activeOpacity={0.7}
                   onPress={() => navigation.navigate('SafetyCopilot')}
@@ -193,8 +194,8 @@ export const SettingsScreen: React.FC = () => {
                     <Ionicons name="stats-chart-outline" size={18} color={COLORS.bluePrimary} />
                   </View>
                   <View style={styles.rowTextCol}>
-                    <Text style={styles.rowTitle}>Journey Insights & Shield+</Text>
-                    <Text style={styles.rowSubtitle}>Travel summary, mode breakdown & Family Shield plan</Text>
+                    <Text style={styles.rowTitle}>Journey Insights</Text>
+                    <Text style={styles.rowSubtitle}>Personal travel summary, distance & safety readiness</Text>
                   </View>
                   <Ionicons name="chevron-forward" size={16} color={COLORS.brandGreen} />
                 </TouchableOpacity>
@@ -321,6 +322,27 @@ export const SettingsScreen: React.FC = () => {
               thumbColor={COLORS.white}
             />
           </View>
+
+          <View style={styles.divider} />
+
+          <TouchableOpacity
+            activeOpacity={0.75}
+            onPress={triggerGeofenceExitAlert}
+            accessibilityRole="button"
+            accessibilityLabel="Preview home departure reminder"
+            style={styles.settingRowAction}
+          >
+            <View style={styles.rowIconCircle}>
+              <Ionicons name="notifications-outline" size={18} color={COLORS.coral} />
+            </View>
+            <View style={styles.rowTextCol}>
+              <Text style={styles.rowTitle}>Preview Departure Reminder</Text>
+              <Text style={styles.rowSubtitle}>Sample the alert shown when stepping outside your home perimeter</Text>
+            </View>
+            <View style={styles.glassChevron}>
+              <Ionicons name="chevron-forward" size={14} color={COLORS.coral} />
+            </View>
+          </TouchableOpacity>
         </View>
 
         {/* Section: Alarm & Notification Preferences */}

@@ -159,14 +159,23 @@ export const getTripAnalytics = async (req: AuthRequest, res: Response): Promise
 export const getRelationalSafetyReport = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const minTrips = Math.max(1, Number(req.query.minTrips) || 1);
-    const cacheKey = `analytics:relational-report:${minTrips}`;
+    const currentUserId = req.user?.userId;
+    const includeAll = req.query.scope === 'all' && req.user?.role === 'admin';
+    const cacheKey = `analytics:relational-report:${includeAll ? 'all' : currentUserId || 'public'}:${minTrips}`;
+
     const report = await cacheService.remember(cacheKey, 60, () =>
       postgresService.getAnalyticalReport(minTrips)
     );
 
+    const filteredRows =
+      !includeAll && currentUserId
+        ? (report.rows || []).filter((r: any) => r.userId === currentUserId)
+        : report.rows;
+
     res.status(200).json({
       success: true,
       ...report,
+      rows: filteredRows,
     });
   } catch (error: any) {
     res.status(500).json({

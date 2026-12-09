@@ -759,25 +759,6 @@ export const HomeScreen: React.FC = () => {
           </View>
         )}
 
-        {/* Geofence Simulator Callout for Evaluators/Users */}
-        <View style={[styles.simulatorBanner, isDesktopWeb && { marginHorizontal: 0 }]}>
-          <View style={styles.simBadge}>
-            <Ionicons name="flash" size={14} color={COLORS.warningOrange} />
-            <Text style={styles.simBadgeText}>MVP GEOFENCE DEMO</Text>
-          </View>
-          <Text style={styles.simTitle}>Simulate Leaving Home Zone</Text>
-          <Text style={styles.simDesc}>
-            Tap below to simulate stepping outside your {homeZone.radiusMeters || 150}m home boundary to test the instant family departure reminder.
-          </Text>
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={triggerGeofenceExitAlert}
-            style={styles.simActionBtn}
-          >
-            <Ionicons name="exit" size={16} color={COLORS.white} />
-            <Text style={styles.simActionBtnText}>Trigger Geofence Exit Alert</Text>
-          </TouchableOpacity>
-        </View>
             </View>
           </View>
         </View>

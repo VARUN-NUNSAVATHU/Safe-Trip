@@ -24,7 +24,7 @@ export const WebHeader: React.FC<WebHeaderProps> = ({
 }) => {
   const { isDesktopWeb, isWideDesktop } = useResponsiveLayout();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { user, activeTrip, triggerGeofenceExitAlert, openAuthModal } = useSafeRoute();
+  const { user, activeTrip, openAuthModal } = useSafeRoute();
 
   // Only render top website navbar on Desktop Web browsers; phones keep native mobile headers & bottom tabs
   if (!isDesktopWeb) {
@@ -125,15 +125,6 @@ export const WebHeader: React.FC<WebHeaderProps> = ({
               <Text style={styles.beaconText}>Live Trip</Text>
             </TouchableOpacity>
           )}
-
-          <TouchableOpacity
-            activeOpacity={0.75}
-            onPress={triggerGeofenceExitAlert}
-            style={styles.testExitBtn}
-          >
-            <Ionicons name="warning-outline" size={14} color={COLORS.amber} />
-            {isWideDesktop && <Text style={styles.testExitText}>Test Exit</Text>}
-          </TouchableOpacity>
 
           {user.email ? (
             <TouchableOpacity

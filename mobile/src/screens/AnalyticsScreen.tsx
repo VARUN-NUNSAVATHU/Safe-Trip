@@ -19,14 +19,12 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Analytics'>;
 
 export const AnalyticsScreen: React.FC<Props> = ({ navigation }) => {
   const { isDesktopWeb, isWideDesktop } = useResponsiveLayout();
-  const { tripHistory, contacts, openAuthModal, user } = useSafeRoute();
+  const { tripHistory, contacts, homeZone, settings, openAuthModal, user } = useSafeRoute();
 
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [tripStats, setTripStats] = useState<any[]>([]);
-  const [communityRows, setCommunityRows] = useState<any[]>([]);
-  const [subscription, setSubscription] = useState<any>(null);
-  const [isUpgrading, setIsUpgrading] = useState(false);
+  const [personalSummary, setPersonalSummary] = useState<any | null>(null);
 
   const loadDashboard = useCallback(async () => {
     setIsLoading(true);
@@ -39,20 +37,17 @@ export const AnalyticsScreen: React.FC<Props> = ({ navigation }) => {
       }
 
       const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
-      const [statsRes, relRes, subRes] = await Promise.allSettled([
+      const [statsRes, relRes] = await Promise.allSettled([
         fetch(`${API_BASE_URL}/analytics/trip-stats`, { headers }).then((r) => r.json()),
         fetch(`${API_BASE_URL}/analytics/relational-report`, { headers }).then((r) => r.json()),
-        fetch(`${API_BASE_URL}/payments/subscription`, { headers }).then((r) => r.json()),
       ]);
 
       if (statsRes.status === 'fulfilled' && statsRes.value?.success) {
         setTripStats(statsRes.value.stats || []);
       }
       if (relRes.status === 'fulfilled' && relRes.value?.success) {
-        setCommunityRows(relRes.value.rows || []);
-      }
-      if (subRes.status === 'fulfilled' && subRes.value?.success) {
-        setSubscription(subRes.value);
+        const rows = Array.isArray(relRes.value.rows) ? relRes.value.rows : [];
+        setPersonalSummary(rows[0] || null);
       }
     } catch (err: any) {
       setError(err?.message || 'Unable to load journey insights.');
@@ -64,49 +59,6 @@ export const AnalyticsScreen: React.FC<Props> = ({ navigation }) => {
   useEffect(() => {
     loadDashboard();
   }, [loadDashboard]);
-
-  const handleUpgradeFamilyShield = async () => {
-    setIsUpgrading(true);
-    setError(null);
-    try {
-      const token = await authService.getStoredToken();
-      if (!token) {
-        openAuthModal('login');
-        return;
-      }
-
-      const checkoutRes = await fetch(`${API_BASE_URL}/payments/checkout`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ planId: 'plan_family_shield_plus' }),
-      });
-      const checkoutJson = await checkoutRes.json();
-      if (!checkoutRes.ok) throw new Error(checkoutJson.message || 'Unable to start checkout.');
-
-      const actRes = await fetch(`${API_BASE_URL}/payments/activate-sandbox`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          planId: 'plan_family_shield_plus',
-          sessionId: checkoutJson.session?.sessionId,
-        }),
-      });
-      const actJson = await actRes.json();
-      if (!actRes.ok) throw new Error(actJson.message || 'Unable to activate Family Shield Plus.');
-
-      await loadDashboard();
-    } catch (err: any) {
-      setError(err?.message || 'Upgrade could not be completed.');
-    } finally {
-      setIsUpgrading(false);
-    }
-  };
 
   const totalTrips = tripStats.reduce((s, r) => s + (r.totalTrips || 0), 0) || tripHistory.length;
   const totalKm =
@@ -159,8 +111,8 @@ export const AnalyticsScreen: React.FC<Props> = ({ navigation }) => {
 
           {!user.email ? (
             <SectionCard
-              title="Sign in to sync your insights"
-              subtitle="Create a free account to view cross-device trip history, safety trends, and Family Shield Plus."
+              title="Sign in to view your insights"
+              subtitle="Create an account to view your personal trip history, safety readiness, and family protection summary."
             >
               <SafeButton
                 title="Sign In or Create Account"
@@ -172,60 +124,58 @@ export const AnalyticsScreen: React.FC<Props> = ({ navigation }) => {
             <LoadingState message="Loading your journey insights..." />
           ) : (
             <View style={isWideDesktop ? styles.webColumnsRow : undefined}>
-              {/* Left Column: Membership & Recent Summary */}
+              {/* Left Column: Personal Safety Coverage Summary */}
               <View style={isWideDesktop ? styles.webLeftCol : undefined}>
                 <SectionCard
-                  title="Family Shield Plus"
-                  subtitle={`Current plan: ${subscription?.plan?.name || 'SafeTrip Standard'}`}
+                  title="Safety Readiness"
+                  subtitle={`Protection profile for ${user.name || user.email}`}
                   rightSlot={
                     <View style={styles.planPill}>
-                      <Text style={styles.planPillText}>
-                        {subscription?.tier === 'FAMILY_SHIELD_PLUS' ? 'ACTIVE' : 'STANDARD'}
-                      </Text>
+                      <Text style={styles.planPillText}>ACTIVE</Text>
                     </View>
                   }
                 >
                   <View style={styles.perksList}>
                     <View style={styles.perkRow}>
-                      <Ionicons name="checkmark-circle" size={16} color={COLORS.brandGreen} />
-                      <Text style={styles.perkText}>Unlimited Home & Campus Safe Zones</Text>
+                      <Ionicons name="checkmark-circle" size={16} color={COLORS.forest} />
+                      <Text style={styles.perkText}>
+                        Home Zone perimeter armed ({homeZone.radiusMeters || 200}m)
+                      </Text>
                     </View>
                     <View style={styles.perkRow}>
-                      <Ionicons name="checkmark-circle" size={16} color={COLORS.brandGreen} />
-                      <Text style={styles.perkText}>Priority SMS & WhatsApp arrival alerts</Text>
+                      <Ionicons name="checkmark-circle" size={16} color={COLORS.forest} />
+                      <Text style={styles.perkText}>
+                        {contacts.length} trusted family {contacts.length === 1 ? 'contact' : 'contacts'} connected
+                      </Text>
                     </View>
                     <View style={styles.perkRow}>
-                      <Ionicons name="checkmark-circle" size={16} color={COLORS.brandGreen} />
-                      <Text style={styles.perkText}>Automatic overdue-trip safety check-ins</Text>
+                      <Ionicons name="checkmark-circle" size={16} color={COLORS.forest} />
+                      <Text style={styles.perkText}>
+                        {settings.accessibility.wheelchairFriendlyMode
+                          ? 'Step-free & assistive alerts active'
+                          : 'Live arrival alerts & SOS tracking ready'}
+                      </Text>
                     </View>
                   </View>
 
-                  {subscription?.tier !== 'FAMILY_SHIELD_PLUS' ? (
-                    <SafeButton
-                      title={isUpgrading ? 'Upgrading...' : 'Upgrade to Shield+ — $4.99/mo'}
-                      variant="teal"
-                      onPress={handleUpgradeFamilyShield}
-                      disabled={isUpgrading}
-                      icon={<Ionicons name="shield-checkmark" size={16} color={COLORS.white} />}
-                      style={{ marginTop: 14 }}
-                    />
-                  ) : (
-                    <View style={styles.activeBanner}>
-                      <Ionicons name="shield-checkmark" size={16} color={COLORS.brandGreenDark} />
-                      <Text style={styles.activeBannerText}>Your Family Shield Plus protection is active</Text>
-                    </View>
-                  )}
+                  <SafeButton
+                    title="Plan a Safe Journey"
+                    variant="teal"
+                    onPress={() => navigation.navigate('StartTrip', {})}
+                    showArrow
+                    style={{ marginTop: 16 }}
+                  />
                 </SectionCard>
               </View>
 
-              {/* Right Column: Mode Breakdown & Activity */}
+              {/* Right Column: Mode Breakdown & Personal 30-Day Activity */}
               <View style={isWideDesktop ? styles.webRightCol : undefined}>
                 <SectionCard
                   title="Travel Breakdown"
                   subtitle="Distance and journeys by transport mode"
                   rightSlot={
                     <TouchableOpacity onPress={loadDashboard}>
-                      <Ionicons name="refresh" size={18} color={COLORS.brandGreen} />
+                      <Ionicons name="refresh" size={18} color={COLORS.coral} />
                     </TouchableOpacity>
                   }
                 >
@@ -253,24 +203,22 @@ export const AnalyticsScreen: React.FC<Props> = ({ navigation }) => {
                   )}
                 </SectionCard>
 
-                {communityRows.length > 0 && (
-                  <SectionCard
-                    title="30-Day Activity Summary"
-                    subtitle="Completed trips and family circle coverage"
-                  >
-                    {communityRows.slice(0, 4).map((row: any, idx: number) => (
-                      <View key={idx} style={[styles.activityRow, idx === 0 && { borderTopWidth: 0, paddingTop: 0 }]}>
-                        <View style={{ flex: 1 }}>
-                          <Text style={styles.activityName}>{row.userName}</Text>
-                          <Text style={styles.activitySub}>
-                            {row.completedTripsCount} completed • {row.contactsCount} family contacts
-                          </Text>
-                        </View>
-                        <Text style={styles.activityKm}>{row.totalDistanceKm} km</Text>
-                      </View>
-                    ))}
-                  </SectionCard>
-                )}
+                <SectionCard
+                  title="30-Day Personal Summary"
+                  subtitle="Your completed journeys and family circle coverage"
+                >
+                  <View style={[styles.activityRow, { borderTopWidth: 0, paddingTop: 0 }]}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.activityName}>{user.name || user.email}</Text>
+                      <Text style={styles.activitySub}>
+                        {personalSummary?.completedTripsCount ?? tripHistory.filter((t) => t.status === 'COMPLETED').length} completed • {contacts.length} family contacts
+                      </Text>
+                    </View>
+                    <Text style={styles.activityKm}>
+                      {personalSummary?.totalDistanceKm ?? totalKm} km
+                    </Text>
+                  </View>
+                </SectionCard>
               </View>
             </View>
           )}

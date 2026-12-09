@@ -135,7 +135,8 @@ const normalizeEmail = (email: string) => (email || '').trim().toLowerCase();
 const candidateA = path.resolve(process.cwd(), 'server', 'data');
 const candidateB = path.resolve(process.cwd(), 'data');
 const dataDir = fs.existsSync(path.resolve(process.cwd(), 'server')) ? candidateA : candidateB;
-const dataFilePath = path.join(dataDir, 'datastore.json');
+const dataFileName = process.env.NODE_ENV === 'test' ? 'datastore.test.json' : 'datastore.json';
+const dataFilePath = path.join(dataDir, dataFileName);
 
 function ensureDataDir() {
   try {
