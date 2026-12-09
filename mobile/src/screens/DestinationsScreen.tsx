@@ -212,7 +212,7 @@ export const DestinationsScreen: React.FC = () => {
                   style={styles.addBtn}
                 >
                   <LinearGradient
-                    colors={['#52D14F', '#42B83F', '#2E8B2B']}
+                    colors={[COLORS.coralLight, COLORS.coral, COLORS.coralDark]}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 1 }}
                     style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' }}
@@ -556,10 +556,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: SPACING.xl,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.cream,
     borderRadius: RADIUS.xl,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: COLORS.sand,
     marginTop: SPACING.sm,
     ...SHADOWS.subtle,
   },
@@ -644,7 +644,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: COLORS.stone,
   },
   modalSearchItemTitle: {
     fontSize: 13,

@@ -16,9 +16,9 @@ const ONBOARDING_SLIDES = [
     id: 1,
     icon: 'notifications-active' as const,
     ionIcon: 'notifications-outline' as const,
-    title: 'Never Forget to Inform Family',
+    title: 'Every Journey, A Safer One.',
     subtitle:
-      'Leaving home in a rush? SafeTrip detects when you leave your home zone and reminds you before your parents start worrying.',
+      'Leaving home in a rush? Safe-Trip detects when you leave your home zone and alerts your loved ones before anyone starts worrying.',
     highlight: 'Auto-detection upon exit',
   },
   {
@@ -78,12 +78,19 @@ export const OnboardingScreen: React.FC<Props> = ({ navigation }) => {
             onPress={() => navigation.replace('Splash')}
             style={styles.webBrandRow}
           >
-            <Image
-              source={IMAGES.logoShieldTransparent}
-              style={{ width: 28, height: 28 }}
-              resizeMode="contain"
-            />
-            <Text style={styles.webBrandText}>SafeTrip</Text>
+            <View
+              style={{
+                width: 32,
+                height: 32,
+                borderRadius: 10,
+                backgroundColor: COLORS.coral,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Ionicons name="location" size={16} color={COLORS.cream} />
+            </View>
+            <Text style={styles.webBrandText}>Safe-Trip</Text>
           </TouchableOpacity>
           <View style={styles.webNavRight}>
             <TouchableOpacity activeOpacity={0.7} onPress={() => openAuthModal('login')}>

@@ -99,15 +99,15 @@ export const HomeZoneMap: React.FC<HomeZoneMapProps> = ({
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: #369E33;
-      color: #FFFFFF;
+      background: #30394A;
+      color: #FFFDF9;
       padding: 6px 12px;
       border-radius: 20px;
       font-size: 12px;
       font-weight: 800;
       letter-spacing: 0.5px;
-      box-shadow: 0 4px 14px rgba(66, 184, 63, 0.45);
-      border: 2px solid #FFFFFF;
+      box-shadow: 0 4px 14px rgba(48, 57, 74, 0.35);
+      border: 2px solid #FFFDF9;
       white-space: nowrap;
       animation: bouncePin 2.2s ease-in-out infinite;
     }
@@ -116,23 +116,23 @@ export const HomeZoneMap: React.FC<HomeZoneMapProps> = ({
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #C2EFC0;
-      box-shadow: 0 0 6px #FFFFFF;
+      background: #7AC49B;
+      box-shadow: 0 0 6px #FFFDF9;
     }
 
     .pin-stem {
       width: 3px;
       height: 14px;
-      background: #369E33;
+      background: #30394A;
     }
 
     .pin-dot-anchor {
       width: 14px;
       height: 14px;
       border-radius: 50%;
-      background: #42B83F;
-      border: 3px solid #FFFFFF;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+      background: #C98267;
+      border: 3px solid #FFFDF9;
+      box-shadow: 0 2px 6px rgba(48,57,74,0.35);
     }
 
     @keyframes bouncePin {
@@ -215,12 +215,12 @@ export const HomeZoneMap: React.FC<HomeZoneMapProps> = ({
 
         baseTiles.addTo(map);
 
-    // Geofence Circle Overlay
+    // Geofence Circle Overlay (Sandstone Coral)
     var geofenceCircle = L.circle([homeLat, homeLng], {
       radius: geofenceRadius,
-      color: '#369E33',
-      fillColor: '#42B83F',
-      fillOpacity: 0.22,
+      color: '#C98267',
+      fillColor: '#C98267',
+      fillOpacity: 0.18,
       weight: 2.5,
       dashArray: '6, 6'
     }).addTo(map);
@@ -248,10 +248,10 @@ export const HomeZoneMap: React.FC<HomeZoneMapProps> = ({
     }).addTo(map);
 
     homeMarker.bindPopup(
-      '<b style="color:#369E33; font-size:13px;">🏡 ${cleanName}</b><br/>' +
-      '<span style="font-size:11.5px; color:#334155;">${cleanAddr}</span><br/>' +
-      '<span style="font-size:11px; color:#64748B;">GPS: ' + homeLat.toFixed(5) + ', ' + homeLng.toFixed(5) + '</span><br/>' +
-      '<span style="font-size:11px; font-weight:700; color:#369E33;">Perimeter: ' + geofenceRadius + ' meters</span>'
+      '<b style="color:#30394A; font-size:13px;">🏡 ${cleanName}</b><br/>' +
+      '<span style="font-size:11.5px; color:#34363C;">${cleanAddr}</span><br/>' +
+      '<span style="font-size:11px; color:#817B74;">GPS: ' + homeLat.toFixed(5) + ', ' + homeLng.toFixed(5) + '</span><br/>' +
+      '<span style="font-size:11px; font-weight:700; color:#C98267;">Perimeter: ' + geofenceRadius + ' meters</span>'
     ).openPopup();
 
     function updateMarkerPos(newLat, newLng) {

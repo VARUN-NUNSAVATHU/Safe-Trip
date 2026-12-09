@@ -116,12 +116,12 @@ export const ActiveJourneyMap: React.FC<ActiveJourneyMapProps> = ({
 
   // Crisp vector SVG icon for vehicle marker based on transport mode
   const vehicleSvg = transportMode === 'Bicycle'
-    ? `<svg width="24" height="24" viewBox="0 0 24 24" fill="#10B981"><path d="M15.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM5 12c-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5-2.2-5-5-5zm0 8.5c-1.9 0-3.5-1.6-3.5-3.5s1.6-3.5 3.5-3.5 3.5 1.6 3.5 3.5-1.6 3.5-3.5 3.5zm7-6.5l-1.9-3.2c-.4-.6-1-1-1.7-1H5v2h2.6l1.5 2.5-2.7 4.5 1.7 1 3.1-5.3 2.8 2.8v4.5h2v-5.3l-3-3 1.1-2.2c1.2 1.3 3 2.2 4.9 2.2v-2c-1.6 0-3-.9-3.7-2zM19 12c-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5-2.2-5-5-5zm0 8.5c-1.9 0-3.5-1.6-3.5-3.5s1.6-3.5 3.5-3.5 3.5 1.6 3.5 3.5-1.6 3.5-3.5 3.5z"/></svg>`
+    ? `<svg width="24" height="24" viewBox="0 0 24 24" fill="#30394A"><path d="M15.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM5 12c-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5-2.2-5-5-5zm0 8.5c-1.9 0-3.5-1.6-3.5-3.5s1.6-3.5 3.5-3.5 3.5 1.6 3.5 3.5-1.6 3.5-3.5 3.5zm7-6.5l-1.9-3.2c-.4-.6-1-1-1.7-1H5v2h2.6l1.5 2.5-2.7 4.5 1.7 1 3.1-5.3 2.8 2.8v4.5h2v-5.3l-3-3 1.1-2.2c1.2 1.3 3 2.2 4.9 2.2v-2c-1.6 0-3-.9-3.7-2zM19 12c-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5-2.2-5-5-5zm0 8.5c-1.9 0-3.5-1.6-3.5-3.5s1.6-3.5 3.5-3.5 3.5 1.6 3.5 3.5-1.6 3.5-3.5 3.5z"/></svg>`
     : transportMode === 'Walking'
-    ? `<svg width="24" height="24" viewBox="0 0 24 24" fill="#369E33"><path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7z"/></svg>`
+    ? `<svg width="24" height="24" viewBox="0 0 24 24" fill="#47745D"><path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7z"/></svg>`
     : transportMode === 'Transit'
-    ? `<svg width="24" height="24" viewBox="0 0 24 24" fill="#6366F1"><path d="M4 16c0 .88.39 1.67 1 2.22V20c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h8v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4s-8 .5-8 4v10zm3.5 1c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm9 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm1.5-6H6V6h12v5z"/></svg>`
-    : `<svg width="24" height="24" viewBox="0 0 24 24" fill="#2563EB"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>`;
+    ? `<svg width="24" height="24" viewBox="0 0 24 24" fill="#30394A"><path d="M4 16c0 .88.39 1.67 1 2.22V20c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h8v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4s-8 .5-8 4v10zm3.5 1c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm9 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm1.5-6H6V6h12v5z"/></svg>`
+    : `<svg width="24" height="24" viewBox="0 0 24 24" fill="#C98267"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>`;
 
   const modeLabel = transportMode === 'Bicycle'
     ? 'Bike'
@@ -235,20 +235,20 @@ export const ActiveJourneyMap: React.FC<ActiveJourneyMapProps> = ({
       box-shadow: 0 2px 6px rgba(0,0,0,0.3);
     }
 
-    /* Green Destination Sign */
+    /* Destination Sign (Muted Forest) */
     .badge-sign-green {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: #16A34A;
-      color: #FFFFFF;
+      background: #47745D;
+      color: #FFFDF9;
       padding: 5px 10px;
       border-radius: 20px;
       font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.6px;
-      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.45);
-      border: 2px solid #FFFFFF;
+      box-shadow: 0 4px 12px rgba(71, 116, 93, 0.4);
+      border: 2px solid #FFFDF9;
       white-space: nowrap;
       animation: bounceSign 2s ease-in-out infinite;
       animation-delay: 1s;
@@ -258,23 +258,23 @@ export const ActiveJourneyMap: React.FC<ActiveJourneyMapProps> = ({
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #DCFCE7;
-      box-shadow: 0 0 6px #FFFFFF;
+      background: #C8DDD2;
+      box-shadow: 0 0 6px #FFFDF9;
     }
 
     .pin-stem-green {
       width: 3px;
       height: 14px;
-      background: #16A34A;
+      background: #47745D;
     }
 
     .pin-dot-anchor-green {
       width: 12px;
       height: 12px;
       border-radius: 50%;
-      background: #16A34A;
-      border: 2.5px solid #FFFFFF;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      background: #47745D;
+      border: 2.5px solid #FFFDF9;
+      box-shadow: 0 2px 6px rgba(48,57,74,0.3);
     }
 
     .dest-thumb-badge {
@@ -304,12 +304,12 @@ export const ActiveJourneyMap: React.FC<ActiveJourneyMapProps> = ({
       width: 50px;
       height: 50px;
       border-radius: 50%;
-      background: #FFFFFF;
-      border: 3px solid #2563EB;
+      background: #FFFDF9;
+      border: 3px solid #C98267;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.55);
+      box-shadow: 0 4px 16px rgba(201, 130, 103, 0.45);
       z-index: 10;
       overflow: hidden;
     }
@@ -325,7 +325,7 @@ export const ActiveJourneyMap: React.FC<ActiveJourneyMapProps> = ({
       width: 64px;
       height: 64px;
       border-radius: 50%;
-      background: rgba(37, 99, 235, 0.25);
+      background: rgba(201, 130, 103, 0.25);
       animation: pulseRipple 1.8s ease-out infinite;
       z-index: 1;
     }
@@ -563,20 +563,20 @@ export const ActiveJourneyMap: React.FC<ActiveJourneyMapProps> = ({
     let vehicleMarker = null;
 
     if (hasValidDest) {
-      // 1. Google Maps Navigation Polyline (Google Navigation Blue with outer casing)
+      // 1. Sandstone Coral Route Polyline with subtle outer casing
       L.polyline(routePoints, {
-        color: '${mapTheme === 'night' ? '#1E3A8A' : '#1D4ED8'}',
+        color: '${mapTheme === 'night' ? '#30394A' : '#B36B50'}',
         weight: 8,
-        opacity: 0.5,
+        opacity: 0.45,
         lineCap: 'round',
         lineJoin: 'round'
       }).addTo(map);
 
-      // Inner vibrant route line
+      // Inner Coral route line
       L.polyline(routePoints, {
-        color: '#3B82F6',
+        color: '#C98267',
         weight: 5,
-        opacity: 0.95,
+        opacity: 0.96,
         lineCap: 'round',
         lineJoin: 'round'
       }).addTo(map);
@@ -619,12 +619,12 @@ export const ActiveJourneyMap: React.FC<ActiveJourneyMapProps> = ({
       ]);
       map.fitBounds(bounds, { padding: [50, 50] });
     } else {
-      // No destination chosen yet: show Departure zone with pulsing safe perimeter
+      // No destination chosen yet: show Departure zone with Sandstone Coral perimeter
       L.circle([originLat, originLng], {
         radius: 150,
-        color: '#369E33',
-        fillColor: '#42B83F',
-        fillOpacity: 0.18,
+        color: '#C98267',
+        fillColor: '#C98267',
+        fillOpacity: 0.16,
         weight: 2,
         dashArray: '5, 5'
       }).addTo(map);

@@ -131,12 +131,12 @@ export const HomeScreen: React.FC = () => {
                   <View style={styles.headerShieldChip}>
                     <View style={styles.pulseDotGreen} />
                     <Text style={styles.headerShieldText}>
-                      {homeZone.radiusMeters || 150}m Safe Zone Armed
+                      {homeZone.radiusMeters || 200}m Home Perimeter Armed
                     </Text>
                   </View>
                   {user.email ? (
                     <View style={styles.emailPill}>
-                      <Ionicons name="mail-outline" size={12} color={COLORS.tealPrimary} style={{ marginRight: 4 }} />
+                      <Ionicons name="mail-outline" size={12} color={COLORS.coral} style={{ marginRight: 4 }} />
                       <Text style={styles.userEmailText} numberOfLines={1}>
                         {user.email}
                       </Text>
@@ -144,10 +144,10 @@ export const HomeScreen: React.FC = () => {
                   ) : null}
                 </View>
                 <Text style={styles.webHeroHeadline}>
-                  {getGreeting()}, {displayName}
+                  Where are we <Text style={{ color: COLORS.coral }}>heading today?</Text>
                 </Text>
                 <Text style={styles.webHeroSubtext}>
-                  Monitor your home safety perimeter, calculate live transport ETAs, and keep family contacts updated automatically.
+                  {getGreeting()}, {displayName}. Real-time tracking, safe-zone alerts, and loved ones always in the loop.
                 </Text>
               </View>
 
@@ -157,16 +157,16 @@ export const HomeScreen: React.FC = () => {
                   onPress={() => handleStartTripNavigation()}
                   style={styles.webPrimaryBtn}
                 >
-                  <Ionicons name="navigate" size={16} color={COLORS.white} />
-                  <Text style={styles.webPrimaryBtnText}>Start New Journey</Text>
+                  <Ionicons name="paper-plane" size={16} color={COLORS.cream} />
+                  <Text style={styles.webPrimaryBtnText}>Plan a Journey</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   activeOpacity={0.8}
-                  onPress={triggerGeofenceExitAlert}
+                  onPress={() => navigation.navigate('SafetyCopilot')}
                   style={styles.webSecondaryWarnBtn}
                 >
-                  <Ionicons name="exit-outline" size={16} color={COLORS.warningOrange} />
-                  <Text style={styles.simBtnText}>Simulate Exit</Text>
+                  <Ionicons name="shield-checkmark-outline" size={16} color={COLORS.charcoal} />
+                  <Text style={[styles.simBtnText, { color: COLORS.charcoal }]}>Safety Copilot</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -174,40 +174,31 @@ export const HomeScreen: React.FC = () => {
             <View style={styles.topHeader}>
               <View style={{ flex: 1, marginRight: 8 }}>
                 <View style={styles.headerBrandRow}>
-                  <Image
-                    source={IMAGES.logoShieldTransparent}
-                    style={styles.headerMiniLogo}
-                    resizeMode="contain"
-                  />
-                  <Text style={styles.headerBrandTitle}>SafeTrip</Text>
+                  <View style={styles.mobileHeaderIconCircle}>
+                    <Ionicons name="location" size={13} color={COLORS.cream} />
+                  </View>
+                  <Text style={styles.headerBrandTitle}>Safe-Trip</Text>
                   <View style={styles.headerShieldChip}>
                     <View style={styles.pulseDotGreen} />
-                    <Text style={styles.headerShieldText}>{homeZone.radiusMeters || 150}m Armed</Text>
+                    <Text style={styles.headerShieldText}>{homeZone.radiusMeters || 200}m Armed</Text>
                   </View>
                 </View>
-                <Text style={styles.greetingText}>{getGreeting()},</Text>
-                <Text style={styles.userNameText} numberOfLines={1}>
-                  {displayName}
+                <Text style={styles.editorialHeadline}>
+                  Where are we{'\n'}
+                  <Text style={{ color: COLORS.coral }}>heading today?</Text>
                 </Text>
-                {user.email ? (
-                  <View style={styles.emailPill}>
-                    <Ionicons name="mail-outline" size={12} color={COLORS.tealPrimary} style={{ marginRight: 4 }} />
-                    <Text style={styles.userEmailText} numberOfLines={1}>
-                      {user.email}
-                    </Text>
-                  </View>
-                ) : null}
               </View>
 
               <View style={styles.headerRightRow}>
-                {/* Quick Simulation Trigger Button */}
                 <TouchableOpacity
                   activeOpacity={0.75}
                   onPress={triggerGeofenceExitAlert}
-                  style={styles.simTriggerBtn}
+                  accessibilityRole="button"
+                  accessibilityLabel="Notification and geofence test"
+                  style={styles.profileBtn}
                 >
-                  <Ionicons name="exit-outline" size={16} color={COLORS.warningOrange} />
-                  <Text style={styles.simBtnText}>Test Exit</Text>
+                  <Ionicons name="notifications-outline" size={18} color={COLORS.charcoal} />
+                  <View style={styles.notifDotBadge} />
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -216,11 +207,72 @@ export const HomeScreen: React.FC = () => {
                   style={styles.profileBtn}
                   accessibilityLabel="View Profile"
                 >
-                  <Ionicons name="person" size={18} color={COLORS.tealPrimary} />
+                  <Ionicons name="person-outline" size={18} color={COLORS.charcoal} />
                 </TouchableOpacity>
               </View>
             </View>
           )}
+
+          {/* Editorial Destination Search Launcher + Coral Action Tile */}
+          <View style={[styles.searchLauncherRow, isDesktopWeb && { marginHorizontal: 0 }]}>
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={() => handleStartTripNavigation()}
+              accessibilityRole="button"
+              accessibilityLabel="Search destination to start trip"
+              style={styles.searchBarShell}
+            >
+              <Ionicons name="search-outline" size={18} color={COLORS.textSecondary} />
+              <Text style={styles.searchBarPlaceholder}>Search destination</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={() => navigation.navigate('SafetyCopilot')}
+              accessibilityRole="button"
+              accessibilityLabel="Open Safety Copilot route check"
+              style={styles.coralSquareActionBtn}
+            >
+              <Ionicons name="shield-checkmark" size={20} color={COLORS.cream} />
+            </TouchableOpacity>
+          </View>
+
+          {/* Quick Trips Section (College / Gym / Work matching Sandstone Editorial Design) */}
+          <View style={[styles.quickTripsHeader, isDesktopWeb && { paddingHorizontal: 0 }]}>
+            <Text style={styles.sectionTitle}>Quick Trips</Text>
+            <TouchableOpacity activeOpacity={0.7} onPress={() => navigation.navigate('Destinations')}>
+              <Text style={styles.viewAllDestText}>View All</Text>
+            </TouchableOpacity>
+          </View>
+          <View style={[styles.quickTripsRow, isDesktopWeb && { paddingHorizontal: 0 }]}>
+            {[
+              { label: 'College', icon: 'school-outline' as const, match: 'college' },
+              { label: 'Gym', icon: 'barbell-outline' as const, match: 'gym' },
+              { label: 'Work', icon: 'briefcase-outline' as const, match: 'work' },
+            ].map((slot) => {
+              const matchedDest = destinations.find(
+                (d) =>
+                  d.name.toLowerCase().includes(slot.match) ||
+                  (d.category || '').toLowerCase().includes(slot.match)
+              );
+              return (
+                <TouchableOpacity
+                  key={slot.label}
+                  activeOpacity={0.85}
+                  onPress={() => handleStartTripNavigation(matchedDest)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Quick trip to ${matchedDest?.name || slot.label}`}
+                  style={styles.quickTripTile}
+                >
+                  <View style={styles.quickTripIconWrap}>
+                    <Ionicons name={slot.icon} size={20} color={COLORS.coral} />
+                  </View>
+                  <Text style={styles.quickTripLabel} numberOfLines={1}>
+                    {slot.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
 
           {/* Sign In Required Prompt if user is not signed in */}
           {!user.email && (
@@ -584,9 +636,9 @@ export const HomeScreen: React.FC = () => {
                       size={20}
                       color={
                         isActive
-                          ? COLORS.tealPrimary
+                          ? COLORS.coral
                           : isSuccess
-                          ? '#10B981'
+                          ? COLORS.forest
                           : COLORS.grayTextMuted
                       }
                     />
@@ -775,12 +827,12 @@ const styles = StyleSheet.create({
     paddingBottom: 110,
   },
   webHeroCard: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.cream,
     borderRadius: RADIUS.xl,
     padding: 24,
     marginBottom: 20,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: COLORS.sand,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -796,10 +848,10 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   webHeroHeadline: {
-    fontSize: 28,
-    fontWeight: '900',
-    color: COLORS.navyPrimary,
-    letterSpacing: -0.6,
+    fontSize: 32,
+    fontWeight: '800',
+    color: COLORS.charcoal,
+    letterSpacing: -0.7,
   },
   webHeroSubtext: {
     fontSize: 13.5,
@@ -832,12 +884,13 @@ const styles = StyleSheet.create({
   webSecondaryWarnBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.warningSoft,
+    gap: 6,
+    backgroundColor: COLORS.porcelain,
     paddingVertical: 10,
     paddingHorizontal: 14,
     borderRadius: RADIUS.full,
     borderWidth: 1,
-    borderColor: COLORS.warningBorder,
+    borderColor: COLORS.sand,
   },
   webColumnsRow: {
     flexDirection: 'row',
@@ -869,11 +922,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.cream,
     padding: 14,
     borderRadius: RADIUS.lg,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: COLORS.sand,
     ...SHADOWS.subtle,
   },
   webMiniIcon: {
@@ -914,37 +967,137 @@ const styles = StyleSheet.create({
   },
   headerBrandTitle: {
     fontSize: 16,
-    fontWeight: '900',
-    color: COLORS.navyPrimary,
+    fontWeight: '800',
+    color: COLORS.charcoal,
     letterSpacing: -0.3,
+  },
+  mobileHeaderIconCircle: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: COLORS.coral,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  editorialHeadline: {
+    fontSize: 28,
+    fontWeight: '800',
+    color: COLORS.charcoal,
+    lineHeight: 33,
+    letterSpacing: -0.6,
+    marginTop: 4,
+  },
+  notifDotBadge: {
+    position: 'absolute',
+    top: 8,
+    right: 9,
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+    backgroundColor: COLORS.coral,
+    borderWidth: 1,
+    borderColor: COLORS.cream,
+  },
+  searchLauncherRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginHorizontal: SPACING.md,
+    marginBottom: SPACING.md,
+  },
+  searchBarShell: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: COLORS.cream,
+    borderWidth: 1,
+    borderColor: COLORS.sand,
+    borderRadius: RADIUS.md,
+    paddingHorizontal: 14,
+    height: 48,
+    ...SHADOWS.subtle,
+  },
+  searchBarPlaceholder: {
+    fontSize: 14,
+    color: COLORS.textSecondary,
+    fontWeight: '500',
+  },
+  coralSquareActionBtn: {
+    width: 48,
+    height: 48,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.coral,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...SHADOWS.glowCoral,
+  },
+  quickTripsHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: SPACING.md,
+    marginBottom: 10,
+  },
+  quickTripsRow: {
+    flexDirection: 'row',
+    gap: 10,
+    paddingHorizontal: SPACING.md,
+    marginBottom: SPACING.md,
+  },
+  quickTripTile: {
+    flex: 1,
+    backgroundColor: COLORS.cream,
+    borderRadius: RADIUS.lg,
+    borderWidth: 1,
+    borderColor: COLORS.sand,
+    paddingVertical: 14,
+    paddingHorizontal: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    ...SHADOWS.subtle,
+  },
+  quickTripIconWrap: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: COLORS.coralSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  quickTripLabel: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: COLORS.charcoal,
   },
   headerShieldChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#ECFDF5',
-    paddingHorizontal: 7,
-    paddingVertical: 2,
+    backgroundColor: COLORS.forestSoft,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
     borderRadius: RADIUS.full,
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: COLORS.forestBorder,
     marginLeft: 4,
   },
   headerShieldText: {
     fontSize: 10.5,
     fontWeight: '700',
-    color: '#065F46',
+    color: COLORS.forest,
   },
   quickStartBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.cream,
     marginHorizontal: SPACING.lg,
     marginBottom: SPACING.md,
     padding: SPACING.md,
     borderRadius: RADIUS.xl,
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderWidth: 1,
+    borderColor: COLORS.sand,
     ...SHADOWS.subtle,
   },
   quickStartIconCircle: {
@@ -1146,13 +1299,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: RADIUS.full,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: COLORS.cream,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: COLORS.sand,
   },
   recordTabBtnActive: {
-    backgroundColor: COLORS.tealSoft,
-    borderColor: COLORS.tealPrimary,
+    backgroundColor: COLORS.coralSoft,
+    borderColor: COLORS.coral,
   },
   recordTabText: {
     fontSize: 12,
@@ -1160,8 +1313,8 @@ const styles = StyleSheet.create({
     color: COLORS.grayTextSecondary,
   },
   recordTabTextActive: {
-    color: COLORS.tealPrimary,
-    fontWeight: '800',
+    color: COLORS.coralDark,
+    fontWeight: '700',
   },
   tabBadgeRow: {
     flexDirection: 'row',
@@ -1172,59 +1325,59 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#10B981',
+    backgroundColor: COLORS.forest,
   },
   historyCardActive: {
-    borderColor: COLORS.tealPrimary,
+    borderColor: COLORS.coral,
     borderWidth: 1.5,
-    backgroundColor: '#F0FDF4',
+    backgroundColor: COLORS.coralSoft,
   },
   historyIconCircleActive: {
-    backgroundColor: COLORS.tealSoft,
+    backgroundColor: COLORS.coralSoft,
     borderWidth: 1,
-    borderColor: COLORS.tealPrimary,
+    borderColor: COLORS.coral,
   },
   historyIconCircleCancelled: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: COLORS.stone,
   },
   statusActivePill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: COLORS.tealSoft,
+    backgroundColor: COLORS.coralSoft,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 4,
+    borderRadius: 6,
     borderWidth: 1,
-    borderColor: COLORS.tealPrimary,
+    borderColor: COLORS.coralMuted,
   },
   statusActiveText: {
     fontSize: 10,
     fontWeight: '800',
-    color: COLORS.tealPrimary,
+    color: COLORS.coralDark,
     letterSpacing: 0.4,
   },
   statusSuccessPill: {
-    backgroundColor: '#DCFCE7',
+    backgroundColor: COLORS.forestSoft,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 4,
+    borderRadius: 6,
     borderWidth: 1,
-    borderColor: '#86EFAC',
+    borderColor: COLORS.forestBorder,
   },
   statusSuccessText: {
     fontSize: 10,
     fontWeight: '800',
-    color: '#15803D',
+    color: COLORS.forest,
     letterSpacing: 0.4,
   },
   statusCancelledPill: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: COLORS.stone,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 4,
+    borderRadius: 6,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: COLORS.sand,
   },
   statusCancelledText: {
     fontSize: 10,
@@ -1433,9 +1586,9 @@ const styles = StyleSheet.create({
   guestBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EAF8E8',
-    borderWidth: 1.5,
-    borderColor: '#C2EFC0',
+    backgroundColor: COLORS.cream,
+    borderWidth: 1,
+    borderColor: COLORS.sand,
     borderRadius: RADIUS.lg,
     padding: SPACING.md,
     marginBottom: SPACING.md,
@@ -1445,12 +1598,12 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.coralSoft,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
     borderWidth: 1,
-    borderColor: '#C2EFC0',
+    borderColor: COLORS.coralMuted,
   },
   guestBannerTitle: {
     fontSize: 14,
@@ -1477,18 +1630,18 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   destCountBadge: {
-    backgroundColor: '#EAF8E8',
+    backgroundColor: COLORS.coralSoft,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: RADIUS.full,
     marginLeft: 8,
     borderWidth: 1,
-    borderColor: '#C2EFC0',
+    borderColor: COLORS.coralMuted,
   },
   destCountBadgeText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#2E7D32',
+    color: COLORS.coralDark,
   },
   viewAllDestBtn: {
     flexDirection: 'row',
@@ -1508,18 +1661,18 @@ const styles = StyleSheet.create({
   },
   frequentCard: {
     width: 220,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.cream,
     borderRadius: RADIUS.lg,
     overflow: 'hidden',
-    borderWidth: 1.5,
-    borderColor: '#E8F0EA',
+    borderWidth: 1,
+    borderColor: COLORS.sand,
     ...SHADOWS.subtle,
   },
   frequentImageWrap: {
     width: '100%',
     height: 100,
     position: 'relative',
-    backgroundColor: '#EAF8E8',
+    backgroundColor: COLORS.stone,
   },
   frequentImage: {
     width: '100%',
@@ -1575,12 +1728,12 @@ const styles = StyleSheet.create({
   },
   frequentGoPill: {
     marginLeft: 'auto',
-    backgroundColor: '#EAF8E8',
+    backgroundColor: COLORS.coralSoft,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: RADIUS.full,
     borderWidth: 1,
-    borderColor: '#C2EFC0',
+    borderColor: COLORS.coralMuted,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
@@ -1588,13 +1741,13 @@ const styles = StyleSheet.create({
   frequentGoText: {
     fontSize: 10.5,
     fontWeight: '800',
-    color: '#2E7D32',
+    color: COLORS.coralDark,
   },
   frequentGoArrowBadge: {
     width: 14,
     height: 14,
     borderRadius: 7,
-    backgroundColor: '#369E33',
+    backgroundColor: COLORS.coral,
     alignItems: 'center',
     justifyContent: 'center',
   },

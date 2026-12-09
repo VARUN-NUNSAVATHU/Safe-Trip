@@ -62,22 +62,18 @@ export const WebHeader: React.FC<WebHeaderProps> = ({
   return (
     <View style={styles.headerWrapper}>
       <View style={[styles.headerInner, !isWideDesktop && styles.headerInnerCompact]}>
-        {/* Left: SafeTrip Shield Logo & Brand Title */}
+      {/* Left: Safe-Trip Coral Pin & Charcoal Wordmark */}
         <TouchableOpacity
           activeOpacity={0.8}
           onPress={() => (navigation as any).navigate('MainTabs', { screen: 'HomeTab' })}
           style={styles.brandBlock}
         >
           <View style={styles.brandIconWrap}>
-            <Image
-              source={IMAGES.logoShieldTransparent}
-              style={styles.brandLogoImg}
-              resizeMode="contain"
-            />
+            <Ionicons name="location" size={19} color={COLORS.coral} />
           </View>
           <View>
-            <Text style={styles.brandTitle}>SafeTrip</Text>
-            <Text style={styles.brandTagline}>Web Portal</Text>
+            <Text style={styles.brandTitle}>Safe-Trip</Text>
+            <Text style={styles.brandTagline}>Travel with confidence</Text>
           </View>
         </TouchableOpacity>
 
@@ -99,7 +95,7 @@ export const WebHeader: React.FC<WebHeaderProps> = ({
                 <Ionicons
                   name={item.icon}
                   size={15}
-                  color={isActive ? COLORS.tealPrimary : '#64748B'}
+                  color={isActive ? COLORS.coral : COLORS.textSecondary}
                   style={{ marginRight: isWideDesktop ? 6 : 4 }}
                 />
                 <Text
@@ -135,7 +131,7 @@ export const WebHeader: React.FC<WebHeaderProps> = ({
             onPress={triggerGeofenceExitAlert}
             style={styles.testExitBtn}
           >
-            <Ionicons name="warning-outline" size={14} color="#EA580C" />
+            <Ionicons name="warning-outline" size={14} color={COLORS.amber} />
             {isWideDesktop && <Text style={styles.testExitText}>Test Exit</Text>}
           </TouchableOpacity>
 
@@ -186,14 +182,14 @@ export const WebHeader: React.FC<WebHeaderProps> = ({
 const styles = StyleSheet.create({
   headerWrapper: {
     width: '100%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.cream,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: COLORS.sand,
     zIndex: 100,
-    shadowColor: '#0F172A',
+    shadowColor: COLORS.charcoal,
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
     elevation: 3,
   },
   headerInner: {
@@ -233,16 +229,15 @@ const styles = StyleSheet.create({
   },
   brandTitle: {
     fontSize: 19,
-    fontWeight: '900',
-    color: '#0F172A',
+    fontWeight: '800',
+    color: COLORS.charcoal,
     letterSpacing: -0.4,
   },
   brandTagline: {
-    fontSize: 9.5,
-    fontWeight: '700',
-    color: COLORS.tealPrimary,
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
+    fontSize: 10,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
+    letterSpacing: 0.3,
   },
   desktopNavRow: {
     flexDirection: 'row',
@@ -304,47 +299,47 @@ const styles = StyleSheet.create({
   testExitBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFF7ED',
+    backgroundColor: COLORS.amberSoft,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#FED7AA',
+    borderColor: COLORS.amberBorder,
     gap: 5,
   },
   testExitText: {
     fontSize: 11.5,
     fontWeight: '700',
-    color: '#EA580C',
+    color: COLORS.amber,
   },
   userBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: COLORS.porcelain,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: COLORS.sand,
     gap: 7,
   },
   userAvatar: {
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: COLORS.tealPrimary,
+    backgroundColor: COLORS.charcoal,
     alignItems: 'center',
     justifyContent: 'center',
   },
   userAvatarText: {
     fontSize: 12,
     fontWeight: '800',
-    color: '#FFFFFF',
+    color: COLORS.cream,
   },
   userName: {
     fontSize: 12.5,
     fontWeight: '700',
-    color: '#1E293B',
+    color: COLORS.charcoal,
     maxWidth: 110,
   },
   signInBtn: {

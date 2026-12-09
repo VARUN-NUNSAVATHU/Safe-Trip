@@ -305,9 +305,9 @@ export const SafetyCopilotScreen: React.FC<Props> = ({ navigation }) => {
                     flexDirection: 'row',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    backgroundColor: wheelchairPriority ? '#EEF2FF' : COLORS.bgSecondary,
+                    backgroundColor: wheelchairPriority ? COLORS.coralSoft : COLORS.bgSecondary,
                     borderWidth: 1,
-                    borderColor: wheelchairPriority ? '#6366F1' : COLORS.grayBorder,
+                    borderColor: wheelchairPriority ? COLORS.coral : COLORS.grayBorder,
                     borderRadius: RADIUS.md,
                     paddingHorizontal: 12,
                     paddingVertical: 10,
@@ -318,7 +318,7 @@ export const SafetyCopilotScreen: React.FC<Props> = ({ navigation }) => {
                     <Ionicons
                       name="accessibility-outline"
                       size={18}
-                      color={wheelchairPriority ? '#3730A3' : COLORS.textSecondary}
+                      color={wheelchairPriority ? COLORS.coralDark : COLORS.textSecondary}
                     />
                     <Text style={{ fontSize: 13, fontWeight: '600', color: COLORS.textPrimary }}>
                       Step-free / Wheelchair priority
@@ -327,7 +327,7 @@ export const SafetyCopilotScreen: React.FC<Props> = ({ navigation }) => {
                   <Ionicons
                     name={wheelchairPriority ? 'checkbox' : 'square-outline'}
                     size={20}
-                    color={wheelchairPriority ? '#3730A3' : COLORS.textMuted}
+                    color={wheelchairPriority ? COLORS.coralDark : COLORS.textMuted}
                   />
                 </TouchableOpacity>
 

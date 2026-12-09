@@ -47,8 +47,8 @@ const TRANSPORT_MODES: TransportModeOption[] = [
     label: 'Car / Cab',
     icon: 'car-sport',
     speedKmH: 38,
-    themeColor: '#2563EB',
-    bgTint: '#EFF6FF',
+    themeColor: COLORS.charcoal,
+    bgTint: COLORS.porcelain,
     sublabel: '~38 km/h',
   },
   {
@@ -56,8 +56,8 @@ const TRANSPORT_MODES: TransportModeOption[] = [
     label: 'Two-Wheeler',
     icon: 'bicycle',
     speedKmH: 32,
-    themeColor: '#10B981',
-    bgTint: '#ECFDF5',
+    themeColor: COLORS.coral,
+    bgTint: COLORS.coralSoft,
     sublabel: '~32 km/h',
   },
   {
@@ -65,8 +65,8 @@ const TRANSPORT_MODES: TransportModeOption[] = [
     label: 'Metro / Bus',
     icon: 'bus',
     speedKmH: 26,
-    themeColor: '#6366F1',
-    bgTint: '#EEF2FF',
+    themeColor: COLORS.amber,
+    bgTint: COLORS.amberSoft,
     sublabel: '~26 km/h',
   },
   {
@@ -74,8 +74,8 @@ const TRANSPORT_MODES: TransportModeOption[] = [
     label: 'Walking',
     icon: 'walk',
     speedKmH: 4.8,
-    themeColor: '#369E33',
-    bgTint: '#EAF8E8',
+    themeColor: COLORS.forest,
+    bgTint: COLORS.forestSoft,
     sublabel: '~4.8 km/h',
   },
 ];
@@ -910,7 +910,7 @@ export const StartTripScreen: React.FC<Props> = ({ route, navigation }) => {
                       <View
                         style={[
                           styles.modeIconCircle,
-                          { backgroundColor: '#F1F5F9' },
+                          { backgroundColor: COLORS.porcelain },
                         ]}
                       >
                         <Ionicons
@@ -979,9 +979,9 @@ export const StartTripScreen: React.FC<Props> = ({ route, navigation }) => {
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                backgroundColor: wheelchairPriority ? '#EEF2FF' : COLORS.bgSecondary,
+                backgroundColor: wheelchairPriority ? COLORS.coralSoft : COLORS.bgSecondary,
                 borderWidth: 1,
-                borderColor: wheelchairPriority ? '#6366F1' : COLORS.grayBorder,
+                borderColor: wheelchairPriority ? COLORS.coral : COLORS.grayBorder,
                 borderRadius: RADIUS.md,
                 paddingHorizontal: 12,
                 paddingVertical: 10,
@@ -992,7 +992,7 @@ export const StartTripScreen: React.FC<Props> = ({ route, navigation }) => {
                 <Ionicons
                   name="accessibility-outline"
                   size={18}
-                  color={wheelchairPriority ? '#3730A3' : COLORS.textSecondary}
+                  color={wheelchairPriority ? COLORS.coralDark : COLORS.textSecondary}
                 />
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontSize: 13, fontWeight: '700', color: COLORS.textPrimary }}>
@@ -1006,7 +1006,7 @@ export const StartTripScreen: React.FC<Props> = ({ route, navigation }) => {
               <Ionicons
                 name={wheelchairPriority ? 'checkbox' : 'square-outline'}
                 size={20}
-                color={wheelchairPriority ? '#3730A3' : COLORS.textMuted}
+                color={wheelchairPriority ? COLORS.coralDark : COLORS.textMuted}
               />
             </TouchableOpacity>
           </View>
@@ -1533,7 +1533,7 @@ const styles = StyleSheet.create({
     width: 14,
     height: 14,
     borderRadius: 7,
-    backgroundColor: 'rgba(16, 185, 129, 0.2)',
+    backgroundColor: 'rgba(71, 116, 93, 0.22)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1541,7 +1541,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#10B981',
+    backgroundColor: COLORS.forest,
   },
   stemDottedTrack: {
     width: 2,

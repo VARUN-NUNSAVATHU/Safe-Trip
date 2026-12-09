@@ -590,7 +590,7 @@ const styles = StyleSheet.create({
   },
   mapVisualCard: {
     height: 220,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: COLORS.porcelain,
     borderRadius: RADIUS.xl,
     alignItems: 'center',
     justifyContent: 'center',
@@ -599,7 +599,7 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
     position: 'relative',
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: COLORS.sand,
     ...SHADOWS.card,
   },
   mapGridPattern: {
@@ -807,7 +807,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: COLORS.stone,
     gap: 10,
   },
   addressSuggestionIcon: {

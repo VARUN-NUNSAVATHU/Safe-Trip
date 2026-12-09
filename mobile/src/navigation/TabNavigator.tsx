@@ -1,9 +1,11 @@
 import React from 'react';
-import { Platform, useWindowDimensions, View } from 'react-native';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Platform, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { BottomTabBarProps, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { TabParamList } from '../types';
-import { COLORS } from '../utils/theme';
+import { COLORS, RADIUS, SHADOWS } from '../utils/theme';
+import { useSafeRoute } from '../hooks/useSafeRouteState';
 import { HomeScreen } from '../screens/HomeScreen';
 import { DestinationsScreen } from '../screens/DestinationsScreen';
 import { ContactsScreen } from '../screens/ContactsScreen';
@@ -11,87 +13,170 @@ import { SettingsScreen } from '../screens/SettingsScreen';
 
 const Tab = createBottomTabNavigator<TabParamList>();
 
-export const TabNavigator: React.FC = () => {
+/**
+ * Sandstone Floating Bottom Navigation Bar
+ * Features Cream surface, Sand border, Charcoal inactive icons, Coral active highlight,
+ * and centered raised Coral navigation orb to launch/resume journeys.
+ */
+const SandstoneTabBar: React.FC<BottomTabBarProps> = ({ state, navigation }) => {
   const { width } = useWindowDimensions();
   const isDesktopWeb = Platform.OS === 'web' && width >= 768;
+  const { activeTrip, user, openAuthModal } = useSafeRoute();
+
+  if (isDesktopWeb) {
+    return null;
+  }
+
+  const handleCenterPress = () => {
+    if (activeTrip && activeTrip.status === 'ACTIVE') {
+      (navigation as any).navigate('ActiveTrip');
+      return;
+    }
+    if (!user.email) {
+      openAuthModal('login');
+      return;
+    }
+    (navigation as any).navigate('StartTrip', {});
+  };
+
+  const renderTabItem = (routeIndex: number, label: string, activeIcon: keyof typeof Ionicons.glyphMap, idleIcon: keyof typeof Ionicons.glyphMap) => {
+    const route = state.routes[routeIndex];
+    const isFocused = state.index === routeIndex;
+
+    const onPress = () => {
+      const event = navigation.emit({
+        type: 'tabPress',
+        target: route.key,
+        canPreventDefault: true,
+      });
+      if (!isFocused && !event.defaultPrevented) {
+        navigation.navigate(route.name as never);
+      }
+    };
+
+    return (
+      <TouchableOpacity
+        key={route.key}
+        accessibilityRole="button"
+        accessibilityState={isFocused ? { selected: true } : {}}
+        accessibilityLabel={label}
+        activeOpacity={0.75}
+        onPress={onPress}
+        style={styles.tabItem}
+      >
+        <Ionicons
+          name={isFocused ? activeIcon : idleIcon}
+          size={21}
+          color={isFocused ? COLORS.coral : COLORS.textSecondary}
+        />
+        <Text
+          style={[
+            styles.tabLabel,
+            isFocused ? styles.tabLabelActive : styles.tabLabelIdle,
+          ]}
+          numberOfLines={1}
+        >
+          {label}
+        </Text>
+      </TouchableOpacity>
+    );
+  };
 
   return (
+    <View style={styles.tabBarContainer}>
+      {renderTabItem(0, 'Home', 'home', 'home-outline')}
+      {renderTabItem(1, 'Places', 'map', 'map-outline')}
+
+      {/* Center Raised Coral Journey Orb */}
+      <TouchableOpacity
+        activeOpacity={0.88}
+        onPress={handleCenterPress}
+        accessibilityRole="button"
+        accessibilityLabel={activeTrip ? 'View active trip' : 'Start a new trip'}
+        style={styles.centerFabWrap}
+      >
+        <LinearGradient
+          colors={[COLORS.coralLight, COLORS.coral, COLORS.coralDark]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.centerFab}
+        >
+          <Ionicons
+            name={activeTrip ? 'navigate' : 'paper-plane'}
+            size={22}
+            color={COLORS.cream}
+          />
+        </LinearGradient>
+      </TouchableOpacity>
+
+      {renderTabItem(2, 'Family', 'people', 'people-outline')}
+      {renderTabItem(3, 'Settings', 'person', 'person-outline')}
+    </View>
+  );
+};
+
+export const TabNavigator: React.FC = () => {
+  return (
     <Tab.Navigator
-      screenOptions={({ route }) => ({
+      tabBar={(props) => <SandstoneTabBar {...props} />}
+      screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: COLORS.brandGreen,
-        tabBarInactiveTintColor: COLORS.textSecondary,
-        tabBarStyle: isDesktopWeb
-          ? { display: 'none' }
-          : {
-              backgroundColor: COLORS.white,
-              borderTopColor: COLORS.borderLight,
-              borderTopWidth: 1,
-              height: 72,
-              paddingBottom: 10,
-              paddingTop: 8,
-            },
-        tabBarLabelStyle: {
-          fontSize: 11,
-          fontWeight: '700',
-        },
-        tabBarIcon: ({ focused, color, size }) => {
-          let iconName: keyof typeof Ionicons.glyphMap;
-
-          switch (route.name) {
-            case 'HomeTab':
-              iconName = focused ? 'shield-checkmark' : 'shield-checkmark-outline';
-              break;
-            case 'DestinationsTab':
-              iconName = focused ? 'location' : 'location-outline';
-              break;
-            case 'ContactsTab':
-              iconName = focused ? 'people' : 'people-outline';
-              break;
-            case 'SettingsTab':
-              iconName = focused ? 'settings' : 'settings-outline';
-              break;
-            default:
-              iconName = 'ellipse';
-          }
-
-          if (focused) {
-            return (
-              <View style={{
-                backgroundColor: 'rgba(66,184,63,0.12)',
-                borderRadius: 10,
-                padding: 5,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}>
-                <Ionicons name={iconName} size={22} color={color} />
-              </View>
-            );
-          }
-          return <Ionicons name={iconName} size={22} color={color} />;
-        },
-      })}
+      }}
     >
-      <Tab.Screen
-        name="HomeTab"
-        component={HomeScreen}
-        options={{ tabBarLabel: 'Home' }}
-      />
-      <Tab.Screen
-        name="DestinationsTab"
-        component={DestinationsScreen}
-        options={{ tabBarLabel: 'Destinations' }}
-      />
-      <Tab.Screen
-        name="ContactsTab"
-        component={ContactsScreen}
-        options={{ tabBarLabel: 'Family' }}
-      />
-      <Tab.Screen
-        name="SettingsTab"
-        component={SettingsScreen}
-        options={{ tabBarLabel: 'Settings' }}
-      />
+      <Tab.Screen name="HomeTab" component={HomeScreen} options={{ tabBarLabel: 'Home' }} />
+      <Tab.Screen name="DestinationsTab" component={DestinationsScreen} options={{ tabBarLabel: 'Places' }} />
+      <Tab.Screen name="ContactsTab" component={ContactsScreen} options={{ tabBarLabel: 'Family' }} />
+      <Tab.Screen name="SettingsTab" component={SettingsScreen} options={{ tabBarLabel: 'Settings' }} />
     </Tab.Navigator>
   );
 };
+
+const styles = StyleSheet.create({
+  tabBarContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    backgroundColor: COLORS.cream,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.sand,
+    height: 74,
+    paddingBottom: 8,
+    paddingTop: 6,
+    paddingHorizontal: 8,
+    ...SHADOWS.card,
+  },
+  tabItem: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 48,
+    gap: 3,
+  },
+  tabLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  tabLabelActive: {
+    color: COLORS.coral,
+    fontWeight: '700',
+  },
+  tabLabelIdle: {
+    color: COLORS.textSecondary,
+  },
+  centerFabWrap: {
+    marginTop: -28,
+    paddingHorizontal: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  centerFab: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 3,
+    borderColor: COLORS.cream,
+    ...SHADOWS.glowCoral,
+  },
+});

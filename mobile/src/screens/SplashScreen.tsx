@@ -1,10 +1,11 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity, ScrollView, Platform } from 'react-native';
+import { View, Text, StyleSheet, Image, TouchableOpacity, ScrollView, Platform, ImageBackground } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { RootStackParamList } from '../types';
-import { COLORS, RADIUS, SHADOWS, SPACING } from '../utils/theme';
+import { COLORS, FONTS, RADIUS, SHADOWS, SPACING } from '../utils/theme';
 import { SafeButton } from '../components/SafeButton';
 import { authService } from '../services/authService';
 import { IMAGES } from '../utils/imageAssets';
@@ -44,19 +45,15 @@ export const SplashScreen: React.FC<Props> = ({ navigation }) => {
   if (isDesktopWeb) {
     return (
       <View style={styles.webContainer}>
-        {/* Website Top Navigation Bar */}
+        {/* Editorial Porcelain Top Nav */}
         <View style={styles.webTopNav}>
           <View style={styles.webNavBrand}>
-            <View style={styles.webBrandLogoWrap}>
-              <Image
-                source={IMAGES.logoShieldTransparent}
-                style={{ width: 28, height: 28 }}
-                resizeMode="contain"
-              />
+            <View style={styles.webBrandPin}>
+              <Ionicons name="location" size={18} color={COLORS.cream} />
             </View>
             <View>
-              <Text style={styles.webBrandTitle}>SafeTrip</Text>
-              <Text style={styles.webBrandSub}>Smart Family Commute Shield</Text>
+              <Text style={styles.webBrandTitle}>Safe-Trip</Text>
+              <Text style={styles.webBrandSub}>Travel with confidence.</Text>
             </View>
           </View>
 
@@ -69,35 +66,32 @@ export const SplashScreen: React.FC<Props> = ({ navigation }) => {
               <Text style={styles.webNavSignInText}>Sign In</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              activeOpacity={0.85}
+              activeOpacity={0.88}
               onPress={() => navigation.replace('Onboarding')}
               style={styles.webNavStartBtn}
             >
               <Text style={styles.webNavStartText}>Get Started</Text>
-              <View style={styles.webNavArrowCircle}>
-                <Ionicons name="arrow-forward" size={12} color="#FFFFFF" />
-              </View>
+              <Ionicons name="arrow-forward" size={14} color={COLORS.cream} />
             </TouchableOpacity>
           </View>
         </View>
 
-        {/* Two-Column Website Hero */}
+        {/* Luxury Editorial Hero */}
         <ScrollView contentContainerStyle={styles.webHeroScroll} showsVerticalScrollIndicator={false}>
           <View style={styles.webHeroGrid}>
             <View style={styles.webHeroLeft}>
-              <View style={styles.pillBadge}>
-                <View style={styles.pulseDot} />
-                <Text style={styles.pillText}>SMART FAMILY SAFETY & COMMUTE</Text>
+              <View style={styles.eyebrowPill}>
+                <View style={styles.eyebrowDot} />
+                <Text style={styles.eyebrowText}>PERSONAL SAFETY & JOURNEY INTELLIGENCE</Text>
               </View>
 
               <Text style={styles.webHeroHeadline}>
-                Travel Safe. Reach Safe.{'\n'}
-                <Text style={{ color: COLORS.brandGreen }}>Zero Missed Check-Ins.</Text>
+                Every Journey,{'\n'}
+                <Text style={{ color: COLORS.coral }}>A Safer One.</Text>
               </Text>
 
               <Text style={styles.webHeroSubtitle}>
-                SafeTrip detects when you step outside your home perimeter, computes real-time
-                transport ETAs, and keeps parents informed automatically from departure to arrival.
+                Quiet luxury on the surface. Powerful safety technology underneath. Real-time tracking, smart home-zone reminders, and your loved ones always in the loop.
               </Text>
 
               <View style={styles.webHeroBtnRow}>
@@ -107,42 +101,84 @@ export const SplashScreen: React.FC<Props> = ({ navigation }) => {
                   size="lg"
                   onPress={() => navigation.replace('Onboarding')}
                   showArrow
-                  style={{ minWidth: 210 }}
+                  style={{ minWidth: 215 }}
                 />
                 <TouchableOpacity
                   activeOpacity={0.8}
                   onPress={() => openAuthModal('login')}
                   style={styles.webHeroSecondaryBtn}
                 >
-                  <Ionicons name="log-in-outline" size={18} color={COLORS.textPrimary} />
+                  <Ionicons name="log-in-outline" size={18} color={COLORS.charcoal} />
                   <Text style={styles.webHeroSecondaryText}>Sign In to Account</Text>
                 </TouchableOpacity>
               </View>
 
               <View style={styles.webFeaturesRow}>
                 <View style={styles.webFeatureChip}>
-                  <Ionicons name="shield-checkmark" size={16} color={COLORS.brandGreen} />
-                  <Text style={styles.webFeatureText}>150m Home Geofence</Text>
+                  <Ionicons name="shield-checkmark-outline" size={15} color={COLORS.forest} />
+                  <Text style={styles.webFeatureText}>Smart Home Geofence</Text>
                 </View>
                 <View style={styles.webFeatureChip}>
-                  <Ionicons name="speedometer" size={16} color={COLORS.brandGreenDark} />
-                  <Text style={styles.webFeatureText}>Mode-Accurate ETA</Text>
+                  <Ionicons name="navigate-outline" size={15} color={COLORS.coral} />
+                  <Text style={styles.webFeatureText}>Live Family Tracker</Text>
                 </View>
                 <View style={styles.webFeatureChip}>
-                  <Ionicons name="people" size={16} color={COLORS.brandGreen} />
-                  <Text style={styles.webFeatureText}>Live Family Alerts</Text>
+                  <Ionicons name="accessibility-outline" size={15} color={COLORS.charcoal} />
+                  <Text style={styles.webFeatureText}>Inclusive & Voice Ready</Text>
                 </View>
               </View>
             </View>
 
+            {/* Right Framed Editorial Card Preview */}
             <View style={styles.webHeroRight}>
-              <View style={styles.webShowcaseCard}>
-                <View style={styles.webGlowCircle} />
-                <Image
-                  source={IMAGES.logoSafeTripTransparent}
-                  style={styles.webShowcaseLogo}
-                  resizeMode="contain"
-                />
+              <View style={styles.phoneShowcaseFrame}>
+                <ImageBackground
+                  source={IMAGES.family}
+                  style={styles.phoneShowcaseBg}
+                  imageStyle={{ borderRadius: 24 }}
+                  resizeMode="cover"
+                >
+                  <LinearGradient
+                    colors={['rgba(48, 57, 74, 0.35)', 'rgba(35, 42, 56, 0.45)', 'rgba(27, 22, 18, 0.92)']}
+                    locations={[0, 0.42, 1]}
+                    style={styles.phoneShowcaseOverlay}
+                  >
+                    <View style={styles.showcaseTopRow}>
+                      <View style={styles.showcaseBrandPill}>
+                        <Ionicons name="location" size={14} color={COLORS.coral} />
+                        <Text style={styles.showcaseBrandText}>Safe-Trip</Text>
+                      </View>
+                      <View style={styles.showcaseActiveChip}>
+                        <View style={styles.forestDot} />
+                        <Text style={styles.showcaseActiveText}>Shield Armed</Text>
+                      </View>
+                    </View>
+
+                    <View>
+                      <Text style={styles.showcaseTitle}>
+                        Every Journey,{'\n'}A Safer One.
+                      </Text>
+                      <Text style={styles.showcaseSubtitle}>
+                        Real-time tracking, instant alerts and your loved ones always in the loop.
+                      </Text>
+
+                      <View style={styles.showcasePager}>
+                        <View style={styles.pagerBarActive} />
+                        <View style={styles.pagerDot} />
+                        <View style={styles.pagerDot} />
+                      </View>
+
+                      <TouchableOpacity
+                        activeOpacity={0.9}
+                        onPress={() => navigation.replace('Onboarding')}
+                        style={styles.showcaseCoralBtn}
+                      >
+                        <Text style={styles.showcaseCoralBtnText}>Begin Your Journey</Text>
+                        <Ionicons name="arrow-forward" size={16} color={COLORS.cream} />
+                      </TouchableOpacity>
+                    </View>
+                  </LinearGradient>
+                </ImageBackground>
               </View>
             </View>
           </View>
@@ -152,67 +188,79 @@ export const SplashScreen: React.FC<Props> = ({ navigation }) => {
   }
 
   return (
-    <View style={styles.container}>
-      <View style={styles.responsiveShell}>
-        {/* Background radial glow effect centered */}
-        <View style={styles.centerBox}>
-          <View style={styles.bgGlow} />
+    <View style={styles.mobileContainer}>
+      <ImageBackground
+        source={IMAGES.family}
+        style={styles.mobileHeroBg}
+        resizeMode="cover"
+      >
+        <LinearGradient
+          colors={['rgba(35, 42, 56, 0.45)', 'rgba(35, 42, 56, 0.38)', 'rgba(28, 22, 18, 0.92)']}
+          locations={[0, 0.45, 1]}
+          style={styles.mobileOverlay}
+        >
+          {/* Top Brand Header */}
+          <View style={styles.mobileTopBar}>
+            <View style={styles.mobileBrandRow}>
+              <View style={styles.mobilePinCircle}>
+                <Ionicons name="location" size={16} color={COLORS.cream} />
+              </View>
+              <Text style={styles.mobileBrandText}>Safe-Trip</Text>
+            </View>
+            <View style={styles.mobileDashIndicator} />
+          </View>
 
-          {/* Official SafeTrip Shield & Travel Logo */}
-          <View style={styles.logoCardBox}>
-            <Image
-              source={IMAGES.logoSafeTripTransparent}
-              style={styles.logoImage}
-              resizeMode="contain"
+          {/* Bottom Editorial Statement & CTA */}
+          <View style={styles.mobileFooter}>
+            <Text style={styles.mobileTitle}>
+              Every{'\n'}Journey,{'\n'}A Safer One.
+            </Text>
+            <Text style={styles.mobileSubtitle}>
+              Real-time tracking, instant alerts and your loved ones always in the loop.
+            </Text>
+
+            <View style={styles.pagerRow}>
+              <View style={styles.pagerBarActive} />
+              <View style={styles.pagerDot} />
+              <View style={styles.pagerDot} />
+            </View>
+
+            <SafeButton
+              title="Get Started"
+              variant="teal"
+              size="lg"
+              onPress={() => navigation.replace('Onboarding')}
+              showArrow
+              style={styles.ctaBtn}
             />
-          </View>
 
-          <View style={styles.pillBadge}>
-            <View style={styles.pulseDot} />
-            <Text style={styles.pillText}>SMART FAMILY SAFETY & COMMUTE</Text>
+            <TouchableOpacity
+              activeOpacity={0.75}
+              onPress={() => openAuthModal('login')}
+              style={styles.mobileSignInLink}
+            >
+              <Text style={styles.mobileSignInText}>Sign In to Existing Account</Text>
+            </TouchableOpacity>
           </View>
-          <Text style={styles.tagline}>
-            Travel Safe • Reach Safe. Automatic departure detection & arrival peace of mind for loved ones.
-          </Text>
-        </View>
-
-        {/* Bottom CTA for instant navigation or skip */}
-        <View style={styles.footer}>
-          <SafeButton
-            title="Get Started"
-            variant="teal"
-            size="lg"
-            onPress={() => navigation.replace('Onboarding')}
-            showArrow
-            style={styles.ctaBtn}
-          />
-          <SafeButton
-            title="Sign In to Existing Account"
-            variant="ghost"
-            size="sm"
-            onPress={() => openAuthModal('login')}
-            textStyle={{ color: COLORS.brandGreenDark, fontWeight: '700' }}
-          />
-        </View>
-      </View>
+        </LinearGradient>
+      </ImageBackground>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  /* Website Desktop Splash / Hero — Matched to Website Light Mint & Brand Green */
   webContainer: {
     flex: 1,
-    backgroundColor: COLORS.bgSecondary,
+    backgroundColor: COLORS.porcelain,
     width: '100%',
   },
   webTopNav: {
     width: '100%',
-    backgroundColor: COLORS.bgPrimary,
+    backgroundColor: COLORS.cream,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.borderLight,
+    borderBottomColor: COLORS.sand,
     paddingHorizontal: 32,
-    paddingVertical: 16,
+    paddingVertical: 15,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -223,26 +271,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
-  webBrandLogoWrap: {
-    width: 42,
-    height: 42,
+  webBrandPin: {
+    width: 38,
+    height: 38,
     borderRadius: 12,
-    backgroundColor: COLORS.brandGreenSoft,
-    borderWidth: 1,
-    borderColor: COLORS.borderGreen,
+    backgroundColor: COLORS.coral,
     alignItems: 'center',
     justifyContent: 'center',
+    ...SHADOWS.glowCoral,
   },
   webBrandTitle: {
+    fontFamily: FONTS.heading,
     fontSize: 20,
-    fontWeight: '900',
-    color: COLORS.textPrimary,
+    fontWeight: '800',
+    color: COLORS.charcoal,
     letterSpacing: -0.4,
   },
   webBrandSub: {
     fontSize: 11,
-    color: COLORS.brandGreen,
-    fontWeight: '700',
+    color: COLORS.textSecondary,
+    fontWeight: '600',
   },
   webNavActions: {
     flexDirection: 'row',
@@ -253,49 +301,41 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 9,
     borderRadius: 12,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.cream,
     borderWidth: 1,
-    borderColor: COLORS.borderLight,
+    borderColor: COLORS.sand,
     ...(Platform.OS === 'web' ? ({ cursor: 'pointer' } as any) : {}),
   },
   webNavSignInText: {
-    color: COLORS.textPrimary,
+    color: COLORS.charcoal,
     fontSize: 13.5,
     fontWeight: '700',
   },
   webNavStartBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: COLORS.brandGreen,
+    gap: 8,
+    backgroundColor: COLORS.coral,
     paddingHorizontal: 18,
     paddingVertical: 10,
     borderRadius: 12,
-    ...SHADOWS.glowGreen,
+    ...SHADOWS.glowCoral,
     ...(Platform.OS === 'web' ? ({ cursor: 'pointer' } as any) : {}),
   },
   webNavStartText: {
-    color: '#FFFFFF',
+    color: COLORS.cream,
     fontSize: 13.5,
-    fontWeight: '800',
-  },
-  webNavArrowCircle: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255,255,255,0.25)',
-    alignItems: 'center',
-    justifyContent: 'center',
+    fontWeight: '700',
   },
   webHeroScroll: {
     flexGrow: 1,
     justifyContent: 'center',
-    paddingVertical: 40,
+    paddingVertical: 38,
     paddingHorizontal: 28,
   },
   webHeroGrid: {
     width: '100%',
-    maxWidth: 1180,
+    maxWidth: 1160,
     alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
@@ -305,22 +345,48 @@ const styles = StyleSheet.create({
   },
   webHeroLeft: {
     flex: 1.2,
-    minWidth: 340,
+    minWidth: 330,
     alignItems: 'flex-start',
   },
+  eyebrowPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: COLORS.cream,
+    borderWidth: 1,
+    borderColor: COLORS.sand,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: RADIUS.full,
+    marginBottom: 18,
+  },
+  eyebrowDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+    backgroundColor: COLORS.coral,
+  },
+  eyebrowText: {
+    fontSize: 10.5,
+    fontWeight: '700',
+    letterSpacing: 1,
+    color: COLORS.charcoal,
+  },
   webHeroHeadline: {
-    fontSize: 44,
-    fontWeight: '900',
-    color: COLORS.textPrimary,
-    lineHeight: 52,
-    letterSpacing: -1,
+    fontFamily: FONTS.heading,
+    fontSize: 48,
+    fontWeight: '800',
+    color: COLORS.charcoal,
+    lineHeight: 54,
+    letterSpacing: -1.2,
     marginBottom: 16,
   },
   webHeroSubtitle: {
-    fontSize: 16.5,
+    fontFamily: FONTS.body,
+    fontSize: 16,
     color: COLORS.textSecondary,
     lineHeight: 26,
-    maxWidth: 560,
+    maxWidth: 530,
     marginBottom: 28,
   },
   webHeroBtnRow: {
@@ -335,18 +401,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     paddingHorizontal: 20,
-    paddingVertical: 14,
-    borderRadius: RADIUS.lg,
-    backgroundColor: COLORS.white,
+    paddingVertical: 15,
+    borderRadius: RADIUS.full,
+    backgroundColor: COLORS.cream,
     borderWidth: 1,
-    borderColor: COLORS.borderLight,
+    borderColor: COLORS.sand,
     ...SHADOWS.subtle,
     ...(Platform.OS === 'web' ? ({ cursor: 'pointer' } as any) : {}),
   },
   webHeroSecondaryText: {
-    fontSize: 15,
+    fontSize: 14.5,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: COLORS.charcoal,
   },
   webFeaturesRow: {
     flexDirection: 'row',
@@ -356,14 +422,13 @@ const styles = StyleSheet.create({
   webFeatureChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: COLORS.white,
+    gap: 7,
+    backgroundColor: COLORS.cream,
     borderWidth: 1,
-    borderColor: COLORS.borderGreen,
-    paddingHorizontal: 12,
+    borderColor: COLORS.sand,
+    paddingHorizontal: 13,
     paddingVertical: 8,
     borderRadius: RADIUS.full,
-    ...SHADOWS.subtle,
   },
   webFeatureText: {
     fontSize: 12.5,
@@ -375,141 +440,207 @@ const styles = StyleSheet.create({
     minWidth: 300,
     alignItems: 'center',
   },
-  webShowcaseCard: {
+  phoneShowcaseFrame: {
     width: '100%',
-    maxWidth: 440,
-    backgroundColor: COLORS.white,
-    borderWidth: 1.5,
-    borderColor: COLORS.borderGreen,
-    borderRadius: 28,
-    padding: 32,
-    alignItems: 'center',
-    position: 'relative',
-    overflow: 'hidden',
+    maxWidth: 370,
+    height: 520,
+    borderRadius: 30,
+    padding: 8,
+    backgroundColor: COLORS.cream,
+    borderWidth: 1,
+    borderColor: COLORS.sand,
     ...SHADOWS.float,
   },
-  webGlowCircle: {
-    position: 'absolute',
-    width: 280,
-    height: 280,
-    borderRadius: 140,
-    backgroundColor: COLORS.brandGreenSoft,
-    top: 20,
-  },
-  webShowcaseLogo: {
-    width: 290,
-    height: 240,
-    marginBottom: 18,
-  },
-  webShowcaseFooter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingTop: 14,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.borderLight,
-    width: '100%',
-    justifyContent: 'center',
-  },
-  webStatusDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: COLORS.brandGreen,
-  },
-  webShowcaseStatus: {
-    fontSize: 12,
-    color: COLORS.textSecondary,
-    fontWeight: '600',
-  },
-
-  /* Native Mobile Splash — Matched to Brand Green & Light Mint */
-  container: {
+  phoneShowcaseBg: {
     flex: 1,
-    backgroundColor: COLORS.bgSecondary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.xxl,
+    borderRadius: 24,
+    overflow: 'hidden',
   },
-  responsiveShell: {
-    width: '100%',
-    maxWidth: 480,
+  phoneShowcaseOverlay: {
     flex: 1,
+    padding: 24,
     justifyContent: 'space-between',
-    alignItems: 'center',
+    borderRadius: 24,
   },
-  bgGlow: {
-    position: 'absolute',
-    width: 260,
-    height: 260,
-    borderRadius: 130,
-    backgroundColor: COLORS.brandGreenSoft,
-    borderWidth: 1,
-    borderColor: COLORS.borderGreen,
-    top: 30,
-  },
-  centerBox: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    position: 'relative',
-    width: '100%',
-  },
-  logoCardBox: {
-    width: 250,
-    height: 210,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: SPACING.sm,
-  },
-  logoImage: {
-    width: '100%',
-    height: '100%',
-  },
-  pillBadge: {
+  showcaseTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.brandGreenSoft,
-    paddingHorizontal: 12,
+    justifyContent: 'space-between',
+  },
+  showcaseBrandPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(255, 253, 249, 0.14)',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: RADIUS.full,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 253, 249, 0.25)',
+  },
+  showcaseBrandText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: COLORS.cream,
+  },
+  showcaseActiveChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: 'rgba(71, 116, 93, 0.35)',
+    paddingHorizontal: 9,
     paddingVertical: 5,
     borderRadius: RADIUS.full,
-    marginTop: SPACING.sm,
-    marginBottom: SPACING.md,
     borderWidth: 1,
-    borderColor: COLORS.borderGreen,
+    borderColor: 'rgba(134, 193, 162, 0.45)',
   },
-  pulseDot: {
+  forestDot: {
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: COLORS.brandGreen,
-    marginRight: 6,
+    backgroundColor: '#7AC49B',
   },
-  pillText: {
+  showcaseActiveText: {
     fontSize: 11,
     fontWeight: '700',
-    color: COLORS.brandGreenDark,
-    letterSpacing: 1,
+    color: '#D5EFE0',
   },
-  tagline: {
-    fontSize: 15,
-    color: COLORS.textSecondary,
-    textAlign: 'center',
-    lineHeight: 22,
-    maxWidth: 290,
+  showcaseTitle: {
+    fontFamily: FONTS.heading,
+    fontSize: 32,
+    fontWeight: '800',
+    color: COLORS.cream,
+    lineHeight: 37,
+    letterSpacing: -0.6,
+    marginBottom: 10,
   },
-  footer: {
-    width: '100%',
+  showcaseSubtitle: {
+    fontSize: 13.5,
+    color: 'rgba(255, 253, 249, 0.85)',
+    lineHeight: 20,
+    marginBottom: 16,
+  },
+  showcasePager: {
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: SPACING.sm,
+    gap: 6,
+    marginBottom: 18,
+  },
+  showcaseCoralBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: COLORS.coral,
+    paddingHorizontal: 18,
+    paddingVertical: 13,
+    borderRadius: RADIUS.full,
+    ...SHADOWS.glowCoral,
+  },
+  showcaseCoralBtnText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: COLORS.cream,
+  },
+  /* Mobile Full-Bleed Editorial Screen */
+  mobileContainer: {
+    flex: 1,
+    backgroundColor: COLORS.charcoal,
+  },
+  mobileHeroBg: {
+    flex: 1,
+    width: '100%',
+    height: '100%',
+  },
+  mobileOverlay: {
+    flex: 1,
+    justifyContent: 'space-between',
+    paddingHorizontal: 24,
+    paddingTop: 42,
+    paddingBottom: 32,
+  },
+  mobileTopBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  mobileBrandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  mobilePinCircle: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: COLORS.coral,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  mobileBrandText: {
+    fontFamily: FONTS.heading,
+    fontSize: 19,
+    fontWeight: '800',
+    color: COLORS.cream,
+    letterSpacing: -0.3,
+  },
+  mobileDashIndicator: {
+    width: 18,
+    height: 2,
+    borderRadius: 1,
+    backgroundColor: 'rgba(255, 253, 249, 0.7)',
+  },
+  mobileFooter: {
+    width: '100%',
+  },
+  mobileTitle: {
+    fontFamily: FONTS.heading,
+    fontSize: 38,
+    fontWeight: '800',
+    color: COLORS.cream,
+    lineHeight: 42,
+    letterSpacing: -0.8,
+    marginBottom: 12,
+  },
+  mobileSubtitle: {
+    fontFamily: FONTS.body,
+    fontSize: 14.5,
+    color: 'rgba(255, 253, 249, 0.85)',
+    lineHeight: 21,
+    marginBottom: 18,
+    maxWidth: 320,
+  },
+  pagerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 22,
+  },
+  pagerBarActive: {
+    width: 24,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: COLORS.coral,
+  },
+  pagerDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: 'rgba(255, 253, 249, 0.4)',
   },
   ctaBtn: {
     width: '100%',
+    marginBottom: 14,
   },
-  versionText: {
-    fontSize: 11,
-    color: COLORS.textMuted,
-    marginTop: SPACING.xs,
+  mobileSignInLink: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 10,
+    minHeight: 44,
+  },
+  mobileSignInText: {
+    fontSize: 13.5,
+    fontWeight: '600',
+    color: 'rgba(255, 253, 249, 0.88)',
+    textDecorationLine: 'underline',
   },
 });

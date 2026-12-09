@@ -171,7 +171,7 @@ export const SafeButton: React.FC<SafeButtonProps> = ({
         {...webProps}
       >
         <LinearGradient
-          colors={highContrast ? ['#15803D', '#166534', '#14532D'] : ['#52D14F', '#42B83F', '#2E8B2B']}
+          colors={highContrast ? ['#232A38', '#30394A', '#1B212C'] : ['#DE9B82', '#C98267', '#B36B50']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           pointerEvents="none"
@@ -179,7 +179,7 @@ export const SafeButton: React.FC<SafeButtonProps> = ({
             styles.gradientInner,
             padding,
             {
-              borderTopColor: 'rgba(255,255,255,0.4)',
+              borderTopColor: 'rgba(255,255,255,0.35)',
               borderTopWidth: 1,
               borderLeftColor: 'rgba(255,255,255,0.15)',
               borderLeftWidth: 1,
@@ -187,7 +187,7 @@ export const SafeButton: React.FC<SafeButtonProps> = ({
               borderRightColor: 'transparent',
               borderBottomWidth: 0,
               borderRightWidth: 0,
-              ...SHADOWS.glowGreen,
+              ...SHADOWS.glowCoral,
             },
           ]}
         >
@@ -208,7 +208,7 @@ export const SafeButton: React.FC<SafeButtonProps> = ({
         {...webProps}
       >
         <LinearGradient
-          colors={highContrast ? ['#C2410C', '#9A3412', '#7C2D12'] : ['#FB923C', '#F97316', '#EA580C']}
+          colors={highContrast ? ['#8E2226', '#A82E32', '#70181B'] : ['#D95356', '#C83F43', '#A82E32']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           pointerEvents="none"
@@ -216,9 +216,9 @@ export const SafeButton: React.FC<SafeButtonProps> = ({
             styles.gradientInner,
             padding,
             {
-              borderTopColor: 'rgba(255,255,255,0.3)',
+              borderTopColor: 'rgba(255,255,255,0.28)',
               borderTopWidth: 1,
-              borderLeftColor: 'rgba(255,255,255,0.1)',
+              borderLeftColor: 'rgba(255,255,255,0.12)',
               borderLeftWidth: 1,
               borderBottomWidth: 0,
               borderRightWidth: 0,
@@ -325,21 +325,21 @@ const styles = StyleSheet.create({
     marginLeft: 10,
   },
   navyBtn: {
-    backgroundColor: COLORS.textPrimary,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
+    backgroundColor: COLORS.charcoal,
+    shadowColor: COLORS.charcoal,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.18,
+    shadowRadius: 10,
     elevation: 4,
   },
   outlineBtn: {
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: COLORS.cream,
     borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.2)',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 3,
+    borderColor: COLORS.sand,
+    shadowColor: COLORS.charcoal,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
     elevation: 1,
   },
 });

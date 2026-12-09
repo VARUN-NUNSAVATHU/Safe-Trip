@@ -19,16 +19,16 @@ export const QuickActionButton: React.FC<QuickActionButtonProps> = ({
   colorVariant,
   onPress,
 }) => {
-  const getGradientColors = (): [string, string] => {
+  const getIconColors = (): [string, string] => {
     switch (colorVariant) {
       case 'teal':
-        return ['#52D14F', '#369E33'];
+        return [COLORS.coralLight, COLORS.coral];
       case 'blue':
-        return ['#34D399', '#059669'];
+        return [COLORS.charcoal, '#232A38'];
       case 'navy':
-        return ['#334155', '#0F172A'];
+        return ['#47745D', '#375A48'];
       case 'orange':
-        return ['#FB923C', '#EA580C'];
+        return ['#C58A3D', '#A7722E'];
     }
   };
 
@@ -60,7 +60,7 @@ export const QuickActionButton: React.FC<QuickActionButtonProps> = ({
     >
       <View style={styles.topRow}>
         <LinearGradient
-          colors={getGradientColors()}
+          colors={getIconColors()}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.iconBox}
@@ -88,16 +88,16 @@ const styles = StyleSheet.create({
   card: {
     flex: 1,
     minWidth: 0,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.cream,
     borderRadius: 18,
     padding: 13,
-    borderWidth: 1.5,
-    borderColor: 'rgba(66, 184, 63, 0.18)',
-    shadowColor: '#101828',
+    borderWidth: 1,
+    borderColor: COLORS.sand,
+    shadowColor: COLORS.charcoal,
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    elevation: 3,
+    shadowOpacity: 0.05,
+    shadowRadius: 12,
+    elevation: 2,
   },
   topRow: {
     flexDirection: 'row',

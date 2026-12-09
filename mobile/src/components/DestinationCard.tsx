@@ -57,7 +57,7 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
         </View>
       ) : (
         <LinearGradient
-          colors={['rgba(255,255,255,0.38)', `rgba(66,184,63,0.72)`, `rgba(66,184,63,0.88)`, 'rgba(0,0,0,0.04)']}
+          colors={[COLORS.coralLight, COLORS.coral, COLORS.coralDark]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.iconCircle}
@@ -263,9 +263,9 @@ const styles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: 'rgba(66,184,63,0.12)',
+    backgroundColor: COLORS.coralSoft,
     borderWidth: 1,
-    borderColor: 'rgba(66,184,63,0.25)',
+    borderColor: COLORS.coralMuted,
     alignItems: 'center',
     justifyContent: 'center',
   },

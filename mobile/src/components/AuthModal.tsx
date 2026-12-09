@@ -235,7 +235,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 >
                   {isActive ? (
                     <LinearGradient
-                      colors={['#52D14F', '#42B83F', '#2E8B2B']}
+                      colors={[COLORS.coralLight, COLORS.coral, COLORS.coralDark]}
                       start={{ x: 0, y: 0 }}
                       end={{ x: 1, y: 1 }}
                       style={styles.tabGradient}
@@ -505,21 +505,21 @@ const styles = StyleSheet.create({
     height: 66,
     borderRadius: 22,
     borderWidth: 1.5,
-    borderColor: 'rgba(66, 184, 63, 0.28)',
-    borderTopColor: 'rgba(255, 255, 255, 0.95)',
+    borderColor: 'rgba(201, 130, 103, 0.35)',
+    borderTopColor: 'rgba(255, 253, 249, 0.95)',
     borderTopWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-    shadowColor: '#42B83F',
+    shadowColor: COLORS.coral,
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.18,
+    shadowOpacity: 0.2,
     shadowRadius: 18,
     elevation: 8,
     ...(Platform.OS === 'web'
       ? ({
           backdropFilter: 'blur(16px)',
-          boxShadow: '0 10px 24px rgba(66, 184, 63, 0.16), 0 2px 6px rgba(16, 24, 40, 0.06)',
+          boxShadow: '0 10px 24px rgba(201, 130, 103, 0.20), 0 2px 6px rgba(48, 57, 74, 0.06)',
         } as any)
       : {}),
   },

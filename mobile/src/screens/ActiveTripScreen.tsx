@@ -440,72 +440,101 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
             <View style={isWideDesktop ? styles.webRightCol : undefined}>
 
           {/* ========================================================
-              1. HERO ACTIVE JOURNEY COCKPIT CARD (THE WOW CARD)
+              1. CHARCOAL JOURNEY CONTROL PANEL (SANDSTONE SIGNATURE)
              ======================================================== */}
           <View style={styles.journeyCockpitCard}>
-            {/* Header Status Badges */}
+            {/* Header Route & Status Row */}
             <View style={styles.cockpitHeaderRow}>
-              <View style={styles.statusBadgeActive}>
-                <View style={styles.pulseDotGreen} />
-                <Text style={styles.statusBadgeText}>TRIP ACTIVE • GPS LOCKED</Text>
+              <View style={{ flex: 1, marginRight: 8 }}>
+                <Text style={styles.destMainTitle} numberOfLines={1}>
+                  {activeTrip.startLocation?.name || homeZone.name || 'Home'} → {activeTrip.destination.name}
+                </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
+                  <View style={styles.pulseDotGreen} />
+                  <Text style={styles.statusBadgeText}>Live Tracking</Text>
+                  <Text style={styles.destSubAddress} numberOfLines={1}>
+                    • {activeTrip.destination.address || 'Destination'}
+                  </Text>
+                </View>
               </View>
 
               <View style={styles.modeBadge}>
                 <Ionicons
                   name={activeTrip.transportMode === 'Bicycle' ? 'bicycle' : activeTrip.transportMode === 'Walking' ? 'walk' : 'car'}
                   size={13}
-                  color={COLORS.tealAccent}
+                  color={COLORS.coralLight}
                 />
-                <Text style={styles.modeBadgeText}>{activeTrip.transportMode.toUpperCase()}</Text>
-              </View>
-            </View>
-
-            {/* Destination Headline */}
-            <View style={styles.destHeadlineBlock}>
-              <Text style={styles.destMainTitle}>{activeTrip.destination.name}</Text>
-              <Text style={styles.destSubAddress} numberOfLines={1}>
-                {activeTrip.destination.address || 'Destination Point'}
-              </Text>
-            </View>
-
-            {/* Big Arrival Clock Display */}
-            <View style={styles.arrivalClockBanner}>
-              <View style={styles.clockLeftBlock}>
-                <Text style={styles.clockMicroLabel}>EXPECTED ARRIVAL</Text>
-                <Text style={styles.clockMainTime}>{formattedArrivalTime}</Text>
-              </View>
-
-              <View style={styles.clockRightBlock}>
-                <Text style={styles.countdownBadgeText}>~{remainingMinutes}m remaining</Text>
-                <Text style={styles.distanceBadgeText}>{displayDistanceKm.toFixed(1)} km left</Text>
+                <Text style={styles.modeBadgeText}>{activeTrip.transportMode}</Text>
               </View>
             </View>
 
             {/* Graphical Journey Progress Bar */}
             <View style={styles.routeContainer}>
-              <View style={styles.progressRowText}>
-                <Text style={styles.progressLabel}>Journey Telemetry</Text>
-                <Text style={styles.progressValueText}>{progressPercent}% Completed</Text>
-              </View>
-
               <View style={styles.routeLineBackground}>
-                <View style={[styles.routeLineProgress, { width: `${progressPercent}%` }]} />
-              </View>
-
-              <View style={styles.routePinsRow}>
-                <View style={styles.pinOrigin}>
-                  <Ionicons name="home" size={13} color={COLORS.tealAccent} />
-                  <Text style={styles.pinLabel}>Start: {formattedStartTime}</Text>
-                </View>
-
-                <View style={styles.pinDest}>
-                  <Ionicons name="location" size={13} color="#EF4444" />
-                  <Text style={styles.pinLabel}>Arrival: ~{formattedArrivalTime}</Text>
-                </View>
+                <View style={[styles.routeLineProgress, { width: `${Math.min(Math.max(progressPercent, 8), 100)}%` }]} />
               </View>
             </View>
 
-            {/* Key Trip Metrics Row */}
+            {/* Large Editorial ETA & Distance Row */}
+            <View style={styles.arrivalClockBanner}>
+              <View style={styles.clockLeftBlock}>
+                <Text style={styles.clockMainTime}>{remainingMinutes} min</Text>
+                <Text style={styles.clockMicroLabel}>ETA • {formattedArrivalTime}</Text>
+              </View>
+
+              <View style={styles.clockRightBlock}>
+                <Text style={styles.clockMainTime}>{displayDistanceKm.toFixed(1)} km</Text>
+                <Text style={styles.clockMicroLabel}>REMAINING</Text>
+              </View>
+            </View>
+
+            {/* Three Tactile Controls: Share Live | SOS | End Trip */}
+            <View style={styles.charcoalActionGrid}>
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={handleShareLiveRide}
+                accessibilityRole="button"
+                accessibilityLabel={shareSuccess ? 'Live trip link copied' : 'Share live ride link'}
+                style={[styles.charcoalTileBtn, isLargeTargets && { minHeight: 74 }]}
+              >
+                <Ionicons name="people-outline" size={isLargeTargets ? 22 : 19} color={COLORS.cream} />
+                <Text style={styles.charcoalTileLabel}>{shareSuccess ? 'Copied!' : 'Share Live'}</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={handleTriggerSOS}
+                accessibilityRole="button"
+                accessibilityLabel="Emergency SOS alert"
+                style={[
+                  styles.charcoalSosTileBtn,
+                  isLargeTargets && { minHeight: 74, borderWidth: 2, borderColor: COLORS.cream },
+                ]}
+              >
+                <Ionicons name="call" size={isLargeTargets ? 22 : 19} color={COLORS.cream} />
+                <Text style={styles.charcoalSosLabel}>SOS</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={handleStopTripReachedSafely}
+                disabled={isCompleting}
+                accessibilityRole="button"
+                accessibilityLabel="End trip and confirm arrival"
+                style={[styles.charcoalTileBtn, isLargeTargets && { minHeight: 74 }]}
+              >
+                {isCompleting ? (
+                  <ActivityIndicator size="small" color={COLORS.cream} />
+                ) : (
+                  <>
+                    <Ionicons name="flag-outline" size={isLargeTargets ? 22 : 19} color={COLORS.cream} />
+                    <Text style={styles.charcoalTileLabel}>End Trip</Text>
+                  </>
+                )}
+              </TouchableOpacity>
+            </View>
+
+            {/* Secondary Telemetry Strip */}
             <View style={styles.metricsRow}>
               <View style={styles.metricItem}>
                 <Text style={styles.metricLabel}>Departed</Text>
@@ -524,17 +553,8 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
               <View style={styles.metricDivider} />
 
               <View style={styles.metricItem}>
-                <Text style={styles.metricLabel}>Distance Left</Text>
-                <Text style={styles.metricValue}>{displayDistanceKm.toFixed(1)} km</Text>
-              </View>
-
-              <View style={styles.metricDivider} />
-
-              <View style={styles.metricItem}>
-                <Text style={styles.metricLabel}>Arrival Time</Text>
-                <Text style={[styles.metricValue, { color: COLORS.tealAccent }]}>
-                  {formattedArrivalTime}
-                </Text>
+                <Text style={styles.metricLabel}>Progress</Text>
+                <Text style={[styles.metricValue, { color: COLORS.coralLight }]}>{progressPercent}%</Text>
               </View>
             </View>
           </View>
@@ -804,7 +824,7 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: COLORS.porcelain,
     width: '100%',
   },
   mainScrollView: {
@@ -916,104 +936,98 @@ const styles = StyleSheet.create({
   },
 
   /* ==========================================
-     JOURNEY COCKPIT CARD (CLEAN LIGHT THEME)
+     CHARCOAL JOURNEY PANEL (SANDSTONE LUXURY)
      ========================================== */
   journeyCockpitCard: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.charcoal,
     borderRadius: RADIUS.xl,
-    padding: SPACING.lg,
+    padding: 20,
     marginBottom: SPACING.md,
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    ...SHADOWS.card,
+    borderWidth: 1,
+    borderColor: '#3D475B',
+    ...SHADOWS.glowCharcoal,
   },
   cockpitHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: SPACING.sm,
+    alignItems: 'flex-start',
+    marginBottom: 14,
   },
   statusBadgeActive: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(34, 197, 94, 0.12)',
+    backgroundColor: 'rgba(71, 116, 93, 0.28)',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: RADIUS.full,
     borderWidth: 1,
-    borderColor: 'rgba(34, 197, 94, 0.3)',
+    borderColor: 'rgba(134, 193, 162, 0.4)',
   },
   pulseDotGreen: {
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: '#16A34A',
-    marginRight: 6,
+    backgroundColor: '#7AC49B',
   },
   statusBadgeText: {
-    fontSize: 10.5,
-    fontWeight: '800',
-    color: '#16A34A',
-    letterSpacing: 0.6,
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#D5EFE0',
   },
   modeBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: COLORS.tealSoft,
-    paddingHorizontal: 8,
-    paddingVertical: 3.5,
+    gap: 5,
+    backgroundColor: 'rgba(255, 253, 249, 0.08)',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     borderRadius: RADIUS.full,
     borderWidth: 1,
-    borderColor: COLORS.tealMuted,
+    borderColor: 'rgba(255, 253, 249, 0.16)',
   },
   modeBadgeText: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: COLORS.tealPrimary,
-    letterSpacing: 0.5,
+    fontSize: 11,
+    fontWeight: '700',
+    color: COLORS.cream,
   },
   destHeadlineBlock: {
     marginVertical: 4,
   },
   destMainTitle: {
-    fontSize: 24,
-    fontWeight: '900',
-    color: COLORS.navyPrimary,
-    letterSpacing: -0.5,
+    fontSize: 20,
+    fontWeight: '800',
+    color: COLORS.cream,
+    letterSpacing: -0.4,
   },
   destSubAddress: {
-    fontSize: 12.5,
-    color: COLORS.grayTextSecondary,
-    marginTop: 2,
+    fontSize: 11.5,
+    color: 'rgba(255, 253, 249, 0.65)',
+    flex: 1,
   },
 
-  /* Arrival Banner */
+  /* Arrival Banner inside Charcoal */
   arrivalClockBanner: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: COLORS.brandGreenSoft,
-    borderRadius: RADIUS.lg,
-    padding: SPACING.md,
-    marginTop: SPACING.md,
-    borderWidth: 1,
-    borderColor: COLORS.borderGreen,
+    marginTop: 14,
+    marginBottom: 16,
   },
   clockLeftBlock: {
     flex: 1,
   },
   clockMicroLabel: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: COLORS.tealPrimary,
-    letterSpacing: 0.6,
+    fontSize: 11,
+    fontWeight: '600',
+    color: 'rgba(255, 253, 249, 0.68)',
+    marginTop: 2,
+    letterSpacing: 0.5,
   },
   clockMainTime: {
-    fontSize: 26,
-    fontWeight: '900',
-    color: COLORS.navyPrimary,
-    marginTop: 2,
+    fontSize: 28,
+    fontWeight: '800',
+    color: COLORS.cream,
+    letterSpacing: -0.6,
   },
   clockRightBlock: {
     alignItems: 'flex-end',
@@ -1021,17 +1035,17 @@ const styles = StyleSheet.create({
   countdownBadgeText: {
     fontSize: 13,
     fontWeight: '800',
-    color: COLORS.tealPrimary,
+    color: COLORS.coralLight,
   },
   distanceBadgeText: {
     fontSize: 11.5,
-    color: COLORS.grayTextSecondary,
+    color: 'rgba(255, 253, 249, 0.68)',
     marginTop: 2,
   },
 
-  /* Progress track */
+  /* Progress track inside Charcoal */
   routeContainer: {
-    marginVertical: SPACING.md,
+    marginVertical: 4,
   },
   progressRowText: {
     flexDirection: 'row',
@@ -1041,55 +1055,71 @@ const styles = StyleSheet.create({
   },
   progressLabel: {
     fontSize: 12,
-    color: COLORS.grayTextSecondary,
+    color: 'rgba(255, 253, 249, 0.68)',
     fontWeight: '600',
   },
   progressValueText: {
     fontSize: 12.5,
-    color: COLORS.tealPrimary,
+    color: COLORS.coralLight,
     fontWeight: '800',
   },
   routeLineBackground: {
-    height: 8,
-    backgroundColor: '#E2E8F0',
-    borderRadius: 4,
+    height: 6,
+    backgroundColor: 'rgba(255, 253, 249, 0.16)',
+    borderRadius: 3,
     overflow: 'hidden',
   },
   routeLineProgress: {
-    height: 8,
-    backgroundColor: COLORS.tealPrimary,
-    borderRadius: 4,
+    height: 6,
+    backgroundColor: COLORS.coral,
+    borderRadius: 3,
   },
-  routePinsRow: {
+  charcoalActionGrid: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    gap: 10,
+    marginBottom: 16,
+  },
+  charcoalTileBtn: {
+    flex: 1,
+    minHeight: 64,
+    borderRadius: RADIUS.lg,
+    backgroundColor: '#3D475B',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 253, 249, 0.14)',
     alignItems: 'center',
-    marginTop: 8,
+    justifyContent: 'center',
+    gap: 5,
+    paddingVertical: 10,
   },
-  pinOrigin: {
-    flexDirection: 'row',
+  charcoalTileLabel: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: COLORS.cream,
+  },
+  charcoalSosTileBtn: {
+    flex: 1,
+    minHeight: 64,
+    borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.emergencyRed,
     alignItems: 'center',
-    gap: 4,
+    justifyContent: 'center',
+    gap: 5,
+    paddingVertical: 10,
+    ...SHADOWS.glowOrange,
   },
-  pinDest: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
+  charcoalSosLabel: {
+    fontSize: 12.5,
+    fontWeight: '800',
+    color: COLORS.cream,
+    letterSpacing: 0.4,
   },
-  pinLabel: {
-    fontSize: 11,
-    color: COLORS.grayTextSecondary,
-  },
-
-  /* Metrics Row */
   metricsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: SPACING.md,
-    paddingTop: SPACING.md,
+    paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: 'rgba(255, 253, 249, 0.12)',
   },
   metricItem: {
     alignItems: 'center',
@@ -1097,19 +1127,19 @@ const styles = StyleSheet.create({
   },
   metricLabel: {
     fontSize: 10.5,
-    color: COLORS.grayTextSecondary,
+    color: 'rgba(255, 253, 249, 0.62)',
     marginBottom: 2,
     fontWeight: '600',
   },
   metricValue: {
-    fontSize: 13.5,
-    fontWeight: '800',
-    color: COLORS.navyPrimary,
+    fontSize: 13,
+    fontWeight: '700',
+    color: COLORS.cream,
   },
   metricDivider: {
     width: 1,
-    height: 24,
-    backgroundColor: '#E2E8F0',
+    height: 22,
+    backgroundColor: 'rgba(255, 253, 249, 0.14)',
   },
 
   /* ==========================================
@@ -1163,11 +1193,11 @@ const styles = StyleSheet.create({
   currentLocBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: COLORS.porcelain,
     borderRadius: RADIUS.lg,
     padding: SPACING.md,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: COLORS.sand,
   },
   locIconCircle: {
     marginRight: SPACING.sm,
@@ -1192,12 +1222,12 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   simCardWrapper: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: COLORS.porcelain,
     borderRadius: RADIUS.lg,
     padding: SPACING.sm,
     marginTop: SPACING.md,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: COLORS.sand,
   },
   simHeaderRow: {
     flexDirection: 'row',
@@ -1334,7 +1364,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#EF4444',
+    backgroundColor: COLORS.emergencyRed,
     paddingVertical: 10,
     borderRadius: RADIUS.md,
   },

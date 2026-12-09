@@ -9,8 +9,18 @@ import { ACTION_START_TRIP } from './src/services/notificationService';
 
 export default function App() {
   useEffect(() => {
-    // Web Global Scroll & Styling setup
+    // Web Global Scroll, Google Fonts & Sandstone Styling setup
     if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof document !== 'undefined') {
+      const fontId = 'safetrip-google-fonts';
+      if (!document.getElementById(fontId)) {
+        const link = document.createElement('link');
+        link.id = fontId;
+        link.rel = 'stylesheet';
+        link.href =
+          'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap';
+        document.head.appendChild(link);
+      }
+
       const styleId = 'safetrip-web-global-styles';
       if (!document.getElementById(styleId)) {
         const style = document.createElement('style');
@@ -22,27 +32,34 @@ export default function App() {
             height: 100%;
             width: 100%;
             overflow-x: hidden;
-            background-color: #F8FAFC;
+            background-color: #FFFDF9;
+            color: #34363C;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-font-smoothing: antialiased;
           }
           #root {
             display: flex;
             height: 100%;
             width: 100%;
           }
-          /* Custom Smooth Scrollbar */
+          button:focus-visible, [role="button"]:focus-visible, input:focus-visible, a:focus-visible {
+            outline: 2px solid #C98267 !important;
+            outline-offset: 2px;
+          }
+          /* Sandstone Warm Scrollbar */
           ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
           }
           ::-webkit-scrollbar-track {
-            background: #F1F5F9;
+            background: #F6F2EB;
           }
           ::-webkit-scrollbar-thumb {
-            background: #CBD5E1;
+            background: #D8C6B6;
             border-radius: 4px;
           }
           ::-webkit-scrollbar-thumb:hover {
-            background: #94A3B8;
+            background: #C98267;
           }
         `;
         document.head.appendChild(style);
@@ -118,7 +135,7 @@ export default function App() {
 const styles = StyleSheet.create({
   appContainer: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFDF9',
     width: '100%',
     height: '100%',
   },
