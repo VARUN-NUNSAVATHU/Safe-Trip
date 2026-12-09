@@ -39,3 +39,29 @@ jobs:
 
       - name: Build production backend
         run: npm --prefix server run build
+
+  frontend-ci:
+    name: Frontend Typecheck & Web Bundle Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install mobile/web dependencies
+        run: npm --prefix mobile ci --legacy-peer-deps --no-audit --no-fund || npm --prefix mobile install --legacy-peer-deps --no-audit --no-fund
+
+      - name: Frontend TypeScript typecheck
+        run: ./mobile/node_modules/.bin/tsc -p mobile/tsconfig.json --noEmit
+
+      - name: Build Expo web production bundle
+        env:
+          EXPO_NO_TELEMETRY: '1'
+        run: npm --prefix mobile run build:web
