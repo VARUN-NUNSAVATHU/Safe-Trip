@@ -1,9 +1,8 @@
 // SafeTrip PostgreSQL Relational Schema
-// Demonstrates Kalvium SQL (Postgres) Concepts:
-// - Relational schema design with PK/FK
-// - Indexing for query performance (SQL)
-// - Normalization basics (3NF)
-// - ORM usage (Prisma)
+// Demonstrates SQL (Postgres) Concepts:
+// - Normalized relational schema design (3NF) with PK/FK & cascading deletes
+// - Composite & single-column indexes for query performance
+// - Prisma ORM + raw SQL JOINs + ACID multi-table transactions
 
 datasource db {
   provider = "postgresql"
@@ -20,9 +19,15 @@ enum Role {
   MODERATOR
 }
 
+enum SubscriptionTier {
+  FREE
+  FAMILY_SHIELD_PLUS
+}
+
 enum TripStatus {
-  SCHEDULED
+  PLANNED
   ACTIVE
+  SOS_ALERT
   COMPLETED
   CANCELLED
 }
@@ -35,25 +40,30 @@ enum TransportMode {
 }
 
 model User {
-  id           String        @id @default(uuid())
-  name         String
-  email        String        @unique
-  passwordHash String
-  role         Role          @default(USER)
-  phone        String?
-  pushToken    String?
-  homeLat      Float?
-  homeLon      Float?
-  homeRadius   Int           @default(200)
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+  id               String           @id @default(uuid())
+  name             String
+  email            String           @unique
+  passwordHash     String
+  role             Role             @default(USER)
+  phone            String?
+  avatarUrl        String?
+  pushToken        String?
+  subscriptionTier SubscriptionTier @default(FREE)
+  stripeCustomerId String?
+  homeLat          Float?
+  homeLon          Float?
+  homeRadius       Int              @default(200)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
 
-  destinations Destination[]
-  contacts     Contact[]
-  trips        Trip[]
-  subscriptions Subscription[]
+  destinations     Destination[]
+  contacts         Contact[]
+  trips            Trip[]
+  subscriptions    Subscription[]
+  aiUsageLogs      AiUsageLog[]
 
   @@index([email])
+  @@index([subscriptionTier])
 }
 
 model Destination {
@@ -75,17 +85,17 @@ model Destination {
 }
 
 model Contact {
-  id                 String   @id @default(uuid())
-  userId             String
-  name               String
-  phone              String
-  relationship       String
-  notifyOnDeparture  Boolean  @default(true)
-  notifyOnArrival    Boolean  @default(true)
-  notifyOnEmergency  Boolean  @default(true)
-  createdAt          DateTime @default(now())
+  id                String   @id @default(uuid())
+  userId            String
+  name              String
+  phone             String
+  relationship      String
+  notifyOnDeparture Boolean  @default(true)
+  notifyOnArrival   Boolean  @default(true)
+  notifyOnEmergency Boolean  @default(true)
+  createdAt         DateTime @default(now())
 
-  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }
@@ -105,6 +115,7 @@ model Trip {
   distanceKm       Float
   estimatedMinutes Int
   elapsedMinutes   Int           @default(0)
+  safetyScore      Int?
   startTime        DateTime      @default(now())
   endTime          DateTime?
 
@@ -112,33 +123,60 @@ model Trip {
   alertLogs        AlertLog[]
 
   @@index([userId, status])
+  @@index([status, startTime])
   @@index([startTime])
 }
 
 model AlertLog {
-  id          String   @id @default(uuid())
-  tripId      String
-  alertType   String   // DEPARTURE, ARRIVAL, SOS
-  recipient   String
-  channel     String   // SMS, PUSH, WEBHOOK
-  status      String   // SENT, SIMULATED, FAILED
-  payload     String
-  createdAt   DateTime @default(now())
+  id        String   @id @default(uuid())
+  tripId    String
+  alertType String   // DEPARTURE, ARRIVAL, SOS, STALE_WARNING
+  recipient String
+  channel   String   // SMS, PUSH, WEBHOOK, WEBSOCKET
+  status    String   // SENT, SIMULATED, FAILED
+  payload   String
+  createdAt DateTime @default(now())
 
-  trip        Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
 
   @@index([tripId])
+  @@index([alertType, createdAt])
 }
 
 model Subscription {
-  id           String   @id @default(uuid())
-  userId       String
-  planId       String
-  status       String   // ACTIVE, CANCELLED
-  amountUsd    Float
-  createdAt    DateTime @default(now())
+  id              String           @id @default(uuid())
+  userId          String
+  planId          String
+  tier            SubscriptionTier @default(FAMILY_SHIELD_PLUS)
+  status          String           // PENDING, ACTIVE, CANCELLED
+  amountUsd       Float
+  stripeSessionId String?          @unique
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
 
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([status])
+}
+
+model AiUsageLog {
+  id               String   @id @default(uuid())
+  userId           String?
+  model            String
+  promptVersion    String
+  promptTokens     Int
+  completionTokens Int
+  totalTokens      Int
+  estimatedCostUsd Float
+  safetyScore      Int?
+  riskLevel        String?
+  injectionBlocked Boolean  @default(false)
+  latencyMs        Int      @default(0)
+  createdAt        DateTime @default(now())
+
+  user             User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
 }

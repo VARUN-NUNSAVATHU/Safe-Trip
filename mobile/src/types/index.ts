@@ -3,6 +3,8 @@ export interface UserProfile {
   name: string;
   email: string;
   phone?: string;
+  avatarUrl?: string;
+  subscriptionTier?: 'FREE' | 'FAMILY_SHIELD_PLUS';
   homeZone?: any;
 }
 
@@ -112,6 +114,8 @@ export type RootStackParamList = {
   StartTrip: { preselectedDestination?: Destination };
   ActiveTrip: undefined;
   TripCompleted: { tripDetails?: any };
+  SafetyCopilot: undefined;
+  Analytics: undefined;
 };
 
 export type TabParamList = {

@@ -1,24 +1,28 @@
-import { Response } from 'express';
+import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth.js';
 import {
   createTrip,
   completeTrip,
   cancelTrip,
+  triggerTripSOS,
   updateTripLocation,
   getActiveTripService,
   getTripHistoryService,
 } from '../services/tripService.js';
+import { dataStore } from '../services/dataStore.js';
+import { cacheService } from '../services/cacheService.js';
 
-export const startTrip = async (req: AuthRequest, res: Response): Promise<void> => {
+export const startTrip = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const userId = req.user?.userId || req.body.userId || 'user_guest';
-    const { destination, startLocation, startTime, estimatedMinutes, transportMode, notes, waypoints } = req.body;
+    const userId = req.user!.userId;
+    const { destination, startLocation, startTime, estimatedMinutes, distanceKm, transportMode, notes, waypoints } = req.body;
 
     const trip = await createTrip(userId, {
-      destination: destination || { name: 'Destination', latitude: 16.5062, longitude: 80.648 },
+      destination,
       startLocation: startLocation || { name: 'Home Zone', latitude: 16.4614, longitude: 80.5069 },
       startTime: startTime || new Date(),
       status: 'ACTIVE',
+      distanceKm,
       estimatedDurationMinutes: estimatedMinutes || 25,
       transportMode: transportMode || 'Transit',
       notes,
@@ -32,38 +36,41 @@ export const startTrip = async (req: AuthRequest, res: Response): Promise<void> 
       data: trip,
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: (error as Error).message });
+    next(error);
   }
 };
 
-export const advanceTripLeg = async (req: AuthRequest, res: Response): Promise<void> => {
+export const advanceTripLeg = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const userId = req.user?.userId || req.body.userId || 'user_guest';
-    const id = Array.isArray(req.params.id) ? req.params.id[0] : (req.params.id as string);
+    const userId = req.user!.userId;
+    const id = String(req.params.id);
     const { legIndex, location } = req.body;
 
-    const currentTrip = (await import('../services/dataStore.js')).dataStore.getUserTrips(userId).find((t: any) => t.id === id || t._id === id);
+    const currentTrip = dataStore.getUserTrips(userId).find((t: any) => t.id === id || t._id === id);
     if (!currentTrip) {
       res.status(404).json({ success: false, message: 'Trip not found' });
       return;
     }
 
-    const nextIndex = typeof legIndex === 'number' ? legIndex : ((currentTrip.activeLegIndex || 0) + 1);
+    const nextIndex = typeof legIndex === 'number' ? legIndex : (currentTrip.activeLegIndex || 0) + 1;
     const updatedWaypoints = currentTrip.waypoints ? [...currentTrip.waypoints] : [];
     if (updatedWaypoints[nextIndex - 1]) {
       updatedWaypoints[nextIndex - 1].reached = true;
       updatedWaypoints[nextIndex - 1].reachedAt = new Date();
     }
 
-    const { dataStore } = await import('../services/dataStore.js');
     const updated = dataStore.updateUserTrip(id, userId, {
       activeLegIndex: nextIndex,
       waypoints: updatedWaypoints,
-      currentLocation: location || (updatedWaypoints[nextIndex - 1] ? {
-        latitude: updatedWaypoints[nextIndex - 1].latitude,
-        longitude: updatedWaypoints[nextIndex - 1].longitude,
-        address: updatedWaypoints[nextIndex - 1].name,
-      } : currentTrip.currentLocation),
+      currentLocation:
+        location ||
+        (updatedWaypoints[nextIndex - 1]
+          ? {
+              latitude: updatedWaypoints[nextIndex - 1].latitude,
+              longitude: updatedWaypoints[nextIndex - 1].longitude,
+              address: updatedWaypoints[nextIndex - 1].name,
+            }
+          : currentTrip.currentLocation),
     });
 
     res.status(200).json({
@@ -72,20 +79,15 @@ export const advanceTripLeg = async (req: AuthRequest, res: Response): Promise<v
       data: updated,
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: (error as Error).message });
+    next(error);
   }
 };
 
-export const updateLocation = async (req: AuthRequest, res: Response): Promise<void> => {
+export const updateLocation = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const userId = req.user?.userId || req.body.userId || 'user_guest';
-    const id = Array.isArray(req.params.id) ? req.params.id[0] : (req.params.id as string);
+    const userId = req.user!.userId;
+    const id = String(req.params.id);
     const { location } = req.body;
-
-    if (!location || location.latitude === undefined || location.longitude === undefined) {
-      res.status(400).json({ success: false, message: 'Valid location coordinates are required' });
-      return;
-    }
 
     const updated = await updateTripLocation(id, userId, location);
 
@@ -95,15 +97,31 @@ export const updateLocation = async (req: AuthRequest, res: Response): Promise<v
       data: updated,
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: (error as Error).message });
+    next(error);
   }
 };
 
-export const finishTrip = async (req: AuthRequest, res: Response): Promise<void> => {
+export const triggerSosHandler = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const userId = req.user?.userId || req.body.userId || 'user_guest';
-    const id = Array.isArray(req.params.id) ? req.params.id[0] : (req.params.id as string);
-    const { endLocation } = req.body;
+    const userId = req.user!.userId;
+    const id = String(req.params.id);
+    const result = await triggerTripSOS(id, userId, req.body);
+
+    res.status(200).json({
+      success: true,
+      message: 'Emergency SOS broadcast sent to family contacts & live tracker',
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const finishTrip = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const userId = req.user!.userId;
+    const id = String(req.params.id);
+    const { endLocation } = req.body || {};
     const trip = await completeTrip(id, userId, endLocation);
 
     res.status(200).json({
@@ -112,14 +130,14 @@ export const finishTrip = async (req: AuthRequest, res: Response): Promise<void>
       data: trip,
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: (error as Error).message });
+    next(error);
   }
 };
 
-export const cancelTripHandler = async (req: AuthRequest, res: Response): Promise<void> => {
+export const cancelTripHandler = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const userId = req.user?.userId || req.body.userId || 'user_guest';
-    const id = Array.isArray(req.params.id) ? req.params.id[0] : (req.params.id as string);
+    const userId = req.user!.userId;
+    const id = String(req.params.id);
     const trip = await cancelTrip(id, userId);
 
     res.status(200).json({
@@ -128,13 +146,13 @@ export const cancelTripHandler = async (req: AuthRequest, res: Response): Promis
       data: trip,
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: (error as Error).message });
+    next(error);
   }
 };
 
-export const getActiveTrip = async (req: AuthRequest, res: Response): Promise<void> => {
+export const getActiveTrip = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const userId = req.user?.userId || req.query.userId?.toString() || 'user_guest';
+    const userId = req.user!.userId;
     const trip = await getActiveTripService(userId);
 
     res.status(200).json({
@@ -142,13 +160,13 @@ export const getActiveTrip = async (req: AuthRequest, res: Response): Promise<vo
       data: trip,
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: (error as Error).message });
+    next(error);
   }
 };
 
-export const getTripHistory = async (req: AuthRequest, res: Response): Promise<void> => {
+export const getTripHistory = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const userId = req.user?.userId || req.query.userId?.toString() || 'user_guest';
+    const userId = req.user!.userId;
     const trips = await getTripHistoryService(userId);
 
     res.status(200).json({
@@ -156,16 +174,16 @@ export const getTripHistory = async (req: AuthRequest, res: Response): Promise<v
       data: trips,
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: (error as Error).message });
+    next(error);
   }
 };
 
-export const deleteTripHandler = async (req: AuthRequest, res: Response): Promise<void> => {
+export const deleteTripHandler = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const userId = req.user?.userId || req.body.userId || 'user_guest';
-    const id = Array.isArray(req.params.id) ? req.params.id[0] : (req.params.id as string);
-    const { dataStore } = await import('../services/dataStore.js');
+    const userId = req.user!.userId;
+    const id = String(req.params.id);
     const deleted = dataStore.deleteUserTrip(id, userId);
+    await cacheService.del(`analytics:trip-stats:${userId}`);
 
     res.status(200).json({
       success: true,
@@ -173,15 +191,15 @@ export const deleteTripHandler = async (req: AuthRequest, res: Response): Promis
       deleted,
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: (error as Error).message });
+    next(error);
   }
 };
 
-export const clearTripHistoryHandler = async (req: AuthRequest, res: Response): Promise<void> => {
+export const clearTripHistoryHandler = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const userId = req.user?.userId || req.body.userId || 'user_guest';
-    const { dataStore } = await import('../services/dataStore.js');
+    const userId = req.user!.userId;
     const count = dataStore.clearUserTrips(userId);
+    await cacheService.del(`analytics:trip-stats:${userId}`);
 
     res.status(200).json({
       success: true,
@@ -189,7 +207,6 @@ export const clearTripHistoryHandler = async (req: AuthRequest, res: Response): 
       count,
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: (error as Error).message });
+    next(error);
   }
 };
-

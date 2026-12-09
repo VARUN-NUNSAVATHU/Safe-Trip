@@ -2,35 +2,69 @@ import { Router, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 import { ENV } from '../config/env.js';
 import { dataStore } from '../services/dataStore.js';
+import { validateBody } from '../middleware/validate.js';
+import { oauthGoogleSchema } from '../schemas/apiSchemas.js';
 
 const router = Router();
 
 /**
- * Third-Party OAuth Login Route (Google / GitHub SSO)
- * Kalvium Auth Concept: OAuth / 3rd-party login
+ * Third-Party OAuth Login Route (Google SSO)
+ * Verifies Google idToken via Google TokenInfo endpoint when idToken is supplied,
+ * with local email-payload fallback for sandbox/testing.
  */
-router.post('/google', async (req: Request, res: Response): Promise<void> => {
-  const { idToken, email, name, avatarUrl } = req.body || {};
+router.post('/google', validateBody(oauthGoogleSchema), async (req: Request, res: Response): Promise<void> => {
+  const { idToken, email: rawEmail, name: rawName, avatarUrl } = req.body;
+  let verifiedEmail = rawEmail;
+  let verifiedName = rawName;
+  let verifiedAvatar = avatarUrl;
 
-  if (!email) {
-    res.status(400).json({
-      success: false,
-      statusCode: 400,
-      error: 'Bad Request',
-      message: 'Email is required from OAuth provider token payload.',
-    });
+  if (idToken) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3000);
+      const tokenInfoRes = await fetch(
+        `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`,
+        { signal: controller.signal }
+      );
+      clearTimeout(timer);
+
+      if (tokenInfoRes.ok) {
+        const info: any = await tokenInfoRes.json();
+        if (ENV.GOOGLE_CLIENT_ID && info.aud !== ENV.GOOGLE_CLIENT_ID) {
+          res.status(401).json({ success: false, message: 'Google token audience mismatch.' });
+          return;
+        }
+        verifiedEmail = info.email || verifiedEmail;
+        verifiedName = info.name || verifiedName;
+        verifiedAvatar = info.picture || verifiedAvatar;
+      } else if (!verifiedEmail) {
+        res.status(401).json({ success: false, message: 'Invalid Google OAuth idToken.' });
+        return;
+      }
+    } catch {
+      if (!verifiedEmail) {
+        res.status(503).json({ success: false, message: 'Unable to reach Google OAuth verification service.' });
+        return;
+      }
+    }
+  }
+
+  if (!verifiedEmail) {
+    res.status(400).json({ success: false, message: 'Email could not be resolved from OAuth payload.' });
     return;
   }
 
-  // Find or create OAuth user in datastore
-  let user = dataStore.findUserByEmail(email);
+  let user = dataStore.findUserByEmail(verifiedEmail);
 
   if (!user) {
-    const newId = 'usr_oauth_' + Buffer.from(email).toString('hex').slice(0, 8);
+    const newId = 'usr_oauth_' + Buffer.from(verifiedEmail).toString('hex').slice(0, 8);
     user = dataStore.saveUser({
       _id: newId,
-      name: name || email.split('@')[0],
-      email: email.toLowerCase().trim(),
+      name: verifiedName || verifiedEmail.split('@')[0],
+      email: verifiedEmail.toLowerCase().trim(),
+      role: 'user',
+      avatarUrl: verifiedAvatar || '',
+      subscriptionTier: 'FREE',
       homeZone: {
         name: 'Home Sanctuary',
         latitude: 16.4614,
@@ -52,7 +86,7 @@ router.post('/google', async (req: Request, res: Response): Promise<void> => {
       id: user._id,
       email: user.email,
       name: user.name,
-      role: 'user',
+      role: user.role || 'user',
       authProvider: 'google',
     },
     ENV.JWT_SECRET,
@@ -68,7 +102,9 @@ router.post('/google', async (req: Request, res: Response): Promise<void> => {
       id: user._id,
       name: user.name,
       email: user.email,
-      role: 'user',
+      role: user.role || 'user',
+      avatarUrl: user.avatarUrl || '',
+      subscriptionTier: user.subscriptionTier || 'FREE',
     },
   });
 });

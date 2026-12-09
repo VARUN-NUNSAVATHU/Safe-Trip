@@ -62,15 +62,20 @@ export const register = async (req: Request, res: Response): Promise<void> => {
       dataStore.saveUser(user as UserData);
     }
 
-    const token = jwt.sign({ userId: user._id, email: user.email }, ENV.JWT_SECRET, {
-      expiresIn: '7d',
-    });
+    const token = jwt.sign(
+      { userId: user._id, email: user.email, role: user.role || 'user', name: user.name },
+      ENV.JWT_SECRET,
+      { expiresIn: '7d' }
+    );
 
     const userPayload = {
       id: user._id,
       name: user.name,
       email: user.email,
+      role: user.role || 'user',
       phone: (user as any).phone,
+      avatarUrl: (user as any).avatarUrl || '',
+      subscriptionTier: (user as any).subscriptionTier || 'FREE',
       homeZone: (user as any).homeZone,
     };
 
@@ -126,15 +131,20 @@ export const login = async (req: Request, res: Response): Promise<void> => {
       return;
     }
 
-    const token = jwt.sign({ userId: user._id, email: user.email }, ENV.JWT_SECRET, {
-      expiresIn: '7d',
-    });
+    const token = jwt.sign(
+      { userId: user._id, email: user.email, role: user.role || 'user', name: user.name },
+      ENV.JWT_SECRET,
+      { expiresIn: '7d' }
+    );
 
     const userPayload = {
       id: user._id,
       name: user.name,
       email: user.email,
+      role: user.role || 'user',
       phone: user.phone,
+      avatarUrl: user.avatarUrl || '',
+      subscriptionTier: user.subscriptionTier || 'FREE',
       homeZone: user.homeZone,
     };
 

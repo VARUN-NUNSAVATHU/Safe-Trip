@@ -3,10 +3,12 @@ import mongoose from 'mongoose';
 import { AuthRequest } from '../middleware/auth.js';
 import { Destination } from '../models/Destination.js';
 import { dataStore } from '../services/dataStore.js';
+import { cacheService } from '../services/cacheService.js';
+import { computeRouteEta, haversineDistanceKm, TransportMode } from '../domain/tripStateMachine.js';
+import { fetchRoadRouteEstimate } from '../services/thirdPartyService.js';
 
 const isDbConnected = () => mongoose.connection.readyState === 1;
 
-// Common geographical coordinates dictionary for instant exact lookups
 const KNOWN_LOCATIONS: Record<string, { lat: number; lon: number; address: string }> = {
   vijayawada: { lat: 16.5062, lon: 80.648, address: 'Vijayawada, NTR District, Andhra Pradesh, India' },
   vijaywada: { lat: 16.5062, lon: 80.648, address: 'Vijayawada, NTR District, Andhra Pradesh, India' },
@@ -28,156 +30,102 @@ const KNOWN_LOCATIONS: Record<string, { lat: number; lon: number; address: strin
   pncampus: { lat: 16.514, lon: 80.621, address: 'Pandit Nehru Bus Station, Vijayawada' },
 };
 
-const haversineKm = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
-  const R = 6371;
-  const dLat = ((lat2 - lat1) * Math.PI) / 180;
-  const dLon = ((lon2 - lon1) * Math.PI) / 180;
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLon / 2) *
-      Math.sin(dLon / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return Number((R * c).toFixed(2));
-};
-
-const calculateETA = (distanceKm: number, mode = 'Car'): { minutes: number; arrivalTimeFormatted: string } => {
-  let avgSpeedKmh = 38; // Car default
-
-  switch (mode) {
-    case 'Transit':
-      avgSpeedKmh = 26;
-      break;
-    case 'Bicycle':
-      avgSpeedKmh = 32;
-      break;
-    case 'Walking':
-      avgSpeedKmh = 4.8;
-      break;
-    case 'Car':
-    default:
-      avgSpeedKmh = 38;
-      break;
-  }
-
-  const travelMinutes = Math.max(Math.round((distanceKm / avgSpeedKmh) * 60), 1);
-  const arrivalDate = new Date(Date.now() + travelMinutes * 60 * 1000);
-  const arrivalTimeFormatted = arrivalDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-  return { minutes: travelMinutes, arrivalTimeFormatted };
-};
-
-/**
- * Geocode a destination query and calculate accurate distance & ETA
- */
 export const geocodeDestination = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const query = String(req.query.q || req.query.query || '').trim();
     const userLat = Number(req.query.lat || 16.4613);
     const userLon = Number(req.query.lon || 80.5069);
-    const transportMode = String(req.query.mode || 'Car');
+    const transportMode = (String(req.query.mode || 'Car') as TransportMode) || 'Car';
 
     if (!query) {
       res.status(400).json({ success: false, message: 'Query parameter "q" is required.' });
       return;
     }
 
-    const cleanKey = query.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const cacheKey = `geocode:${query.toLowerCase()}:${userLat.toFixed(2)}:${userLon.toFixed(2)}:${transportMode}`;
+    const payload = await cacheService.remember(cacheKey, 300, async () => {
+      const cleanKey = query.toLowerCase().replace(/[^a-z0-9]/g, '');
+      let resolvedLat: number | null = null;
+      let resolvedLon: number | null = null;
+      let resolvedAddress = query;
 
-    // 1. Check known local destinations dictionary
-    let resolvedLat: number | null = null;
-    let resolvedLon: number | null = null;
-    let resolvedAddress = query;
-
-    for (const [k, v] of Object.entries(KNOWN_LOCATIONS)) {
-      if (cleanKey.includes(k) || k.includes(cleanKey)) {
-        resolvedLat = v.lat;
-        resolvedLon = v.lon;
-        resolvedAddress = v.address;
-        break;
-      }
-    }
-
-    // 2. If not in dictionary, query OpenStreetMap Nominatim with viewbox bias
-    if (resolvedLat === null || resolvedLon === null) {
-      try {
-        const viewbox = `${userLon - 2},${userLat - 2},${userLon + 2},${userLat + 2}`;
-        const osmUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
-          query
-        )}&viewbox=${viewbox}&limit=1`;
-
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 3500);
-
-        const osmRes = await fetch(osmUrl, {
-          headers: { 'User-Agent': 'SafeTrip-App/1.0' },
-          signal: controller.signal,
-        });
-        clearTimeout(timeoutId);
-
-        if (osmRes.ok) {
-          const data = await osmRes.json();
-          if (Array.isArray(data) && data.length > 0) {
-            resolvedLat = parseFloat(data[0].lat);
-            resolvedLon = parseFloat(data[0].lon);
-            resolvedAddress = data[0].display_name || query;
-          }
+      for (const [k, v] of Object.entries(KNOWN_LOCATIONS)) {
+        if (cleanKey.includes(k) || k.includes(cleanKey)) {
+          resolvedLat = v.lat;
+          resolvedLon = v.lon;
+          resolvedAddress = v.address;
+          break;
         }
-      } catch (err) {
-        console.warn('[Geocode] OpenStreetMap search failed or timed out:', err);
       }
-    }
 
-    // 3. Fallback: If still unresolved, create a realistic nearby coordinate offset (~5-8km from origin)
-    if (resolvedLat === null || resolvedLon === null) {
-      // Deterministic small offset based on query string
-      const offsetFactor = (cleanKey.charCodeAt(0) % 10) * 0.008 + 0.02;
-      resolvedLat = userLat + offsetFactor;
-      resolvedLon = userLon + offsetFactor;
-      resolvedAddress = `${query} (Local Region)`;
-    }
+      if (resolvedLat === null || resolvedLon === null) {
+        try {
+          const viewbox = `${userLon - 2},${userLat - 2},${userLon + 2},${userLat + 2}`;
+          const osmUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&viewbox=${viewbox}&limit=1`;
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 3000);
+          const osmRes = await fetch(osmUrl, {
+            headers: { 'User-Agent': 'SafeTrip-App/1.0' },
+            signal: controller.signal,
+          });
+          clearTimeout(timeoutId);
 
-    const distanceKm = haversineKm(userLat, userLon, resolvedLat, resolvedLon);
-    const { minutes, arrivalTimeFormatted } = calculateETA(distanceKm, transportMode);
+          if (osmRes.ok) {
+            const data: any = await osmRes.json();
+            if (Array.isArray(data) && data.length > 0) {
+              resolvedLat = parseFloat(data[0].lat);
+              resolvedLon = parseFloat(data[0].lon);
+              resolvedAddress = data[0].display_name || query;
+            }
+          }
+        } catch {
+          // Fallback
+        }
+      }
 
-    res.status(200).json({
-      success: true,
-      data: {
+      if (resolvedLat === null || resolvedLon === null) {
+        const offsetFactor = (cleanKey.charCodeAt(0) % 10) * 0.008 + 0.02;
+        resolvedLat = userLat + offsetFactor;
+        resolvedLon = userLon + offsetFactor;
+        resolvedAddress = `${query} (Local Region)`;
+      }
+
+      const routeInfo = await fetchRoadRouteEstimate(userLat, userLon, resolvedLat, resolvedLon, transportMode);
+      const { arrivalTimeFormatted } = computeRouteEta(routeInfo.distanceKm, transportMode);
+
+      return {
         name: query,
         address: resolvedAddress,
         latitude: resolvedLat,
         longitude: resolvedLon,
-        distanceKm,
-        estimatedMinutes: minutes,
+        distanceKm: routeInfo.distanceKm,
+        estimatedMinutes: routeInfo.estimatedMinutes,
         arrivalTime: arrivalTimeFormatted,
         transportMode,
-      },
+        routeSource: routeInfo.source,
+      };
     });
+
+    res.status(200).json({ success: true, data: payload });
   } catch (error) {
     res.status(500).json({ success: false, message: (error as Error).message });
   }
 };
 
-/**
- * Get all destinations for authenticated user
- */
 export const getDestinations = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const userId = req.user?.userId || 'default_user';
-    let destinations: any[] = [];
+    const userId = req.user!.userId;
+    const cacheKey = `destinations:user:${userId}`;
 
-    if (isDbConnected()) {
-      try {
-        destinations = await Destination.find({ userId });
-      } catch {
-        // DB error
+    const destinations = await cacheService.remember(cacheKey, 120, async () => {
+      if (isDbConnected()) {
+        try {
+          const docs = await Destination.find({ userId });
+          if (docs.length > 0) return docs;
+        } catch {}
       }
-    }
-
-    if (!destinations || destinations.length === 0) {
-      destinations = dataStore.getUserDestinations(userId);
-    }
+      return dataStore.getUserDestinations(userId);
+    });
 
     res.status(200).json({ success: true, data: destinations });
   } catch (error) {
@@ -185,20 +133,11 @@ export const getDestinations = async (req: AuthRequest, res: Response): Promise<
   }
 };
 
-/**
- * Add a new saved destination
- */
 export const addDestination = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const userId = req.user?.userId || 'default_user';
+    const userId = req.user!.userId;
     const { name, address, category, latitude, longitude, estimatedMinutes, distanceKm, icon } = req.body;
 
-    if (!name || !address) {
-      res.status(400).json({ success: false, message: 'Name and address are required.' });
-      return;
-    }
-
-    // Default coordinates if not provided (check known or fallback nearby)
     let finalLat = latitude;
     let finalLon = longitude;
     let finalDist = distanceKm;
@@ -214,8 +153,8 @@ export const addDestination = async (req: AuthRequest, res: Response): Promise<v
         finalLat = 16.5062;
         finalLon = 80.648;
       }
-      finalDist = haversineKm(16.4613, 80.5069, finalLat, finalLon);
-      finalEst = calculateETA(finalDist, 'Car').minutes;
+      finalDist = haversineDistanceKm({ latitude: 16.4613, longitude: 80.5069 }, { latitude: finalLat, longitude: finalLon });
+      finalEst = computeRouteEta(finalDist, 'Car').estimatedMinutes;
     }
 
     let created: any = null;
@@ -232,9 +171,7 @@ export const addDestination = async (req: AuthRequest, res: Response): Promise<v
           distanceKm: finalDist || 5.0,
           icon: icon || 'location-outline',
         });
-      } catch {
-        // Fallback to memory
-      }
+      } catch {}
     }
 
     if (!created) {
@@ -250,19 +187,17 @@ export const addDestination = async (req: AuthRequest, res: Response): Promise<v
       });
     }
 
+    await cacheService.del(`destinations:user:${userId}`);
     res.status(201).json({ success: true, message: 'Destination saved', data: created });
   } catch (error) {
     res.status(500).json({ success: false, message: (error as Error).message });
   }
 };
 
-/**
- * Delete a destination
- */
 export const deleteDestination = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const userId = req.user?.userId || 'default_user';
-    const id = Array.isArray(req.params.id) ? req.params.id[0] : (req.params.id as string);
+    const userId = req.user!.userId;
+    const id = String(req.params.id);
 
     if (isDbConnected()) {
       try {
@@ -271,6 +206,7 @@ export const deleteDestination = async (req: AuthRequest, res: Response): Promis
     }
 
     dataStore.deleteUserDestination(userId, id);
+    await cacheService.del(`destinations:user:${userId}`);
 
     res.status(200).json({ success: true, message: 'Destination removed' });
   } catch (error) {
@@ -278,118 +214,118 @@ export const deleteDestination = async (req: AuthRequest, res: Response): Promis
   }
 };
 
-/**
- * Search places for live destination autocomplete suggestions
- */
 export const searchPlaces = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const query = String(req.query.q || req.query.query || '').trim();
     const userLat = Number(req.query.lat || 16.4613);
     const userLon = Number(req.query.lon || 80.5069);
-    const transportMode = String(req.query.mode || 'Car');
+    const transportMode = (String(req.query.mode || 'Car') as TransportMode) || 'Car';
 
     if (!query || query.length < 2) {
       res.status(200).json({ success: true, data: [] });
       return;
     }
 
-    const cleanKey = query.toLowerCase().replace(/[^a-z0-9]/g, '');
-    const results: Array<{
-      id: string;
-      name: string;
-      address: string;
-      latitude: number;
-      longitude: number;
-      distanceKm: number;
-      estimatedMinutes: number;
-      arrivalTime: string;
-      category?: string;
-    }> = [];
+    const cacheKey = `places:${query.toLowerCase()}:${userLat.toFixed(2)}:${userLon.toFixed(2)}:${transportMode}`;
+    const results = await cacheService.remember(cacheKey, 300, async () => {
+      const cleanKey = query.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const items: Array<{
+        id: string;
+        name: string;
+        address: string;
+        latitude: number;
+        longitude: number;
+        distanceKm: number;
+        estimatedMinutes: number;
+        arrivalTime: string;
+        category?: string;
+      }> = [];
 
-    // 1. Check known local destinations
-    for (const [k, v] of Object.entries(KNOWN_LOCATIONS)) {
-      if (cleanKey.includes(k) || k.includes(cleanKey)) {
-        const dist = Math.max(Number((haversineKm(userLat, userLon, v.lat, v.lon) * 1.26).toFixed(1)), 0.2);
-        const { minutes, arrivalTimeFormatted } = calculateETA(dist, transportMode);
-        results.push({
-          id: 'known_' + k,
-          name: v.address.split(',')[0],
-          address: v.address,
-          latitude: v.lat,
-          longitude: v.lon,
-          distanceKm: dist,
-          estimatedMinutes: minutes,
-          arrivalTime: arrivalTimeFormatted,
-          category: 'Landmark',
-        });
+      for (const [k, v] of Object.entries(KNOWN_LOCATIONS)) {
+        if (cleanKey.includes(k) || k.includes(cleanKey)) {
+          const dist = Math.max(
+            Number((haversineDistanceKm({ latitude: userLat, longitude: userLon }, { latitude: v.lat, longitude: v.lon }) * 1.26).toFixed(1)),
+            0.2
+          );
+          const { estimatedMinutes, arrivalTimeFormatted } = computeRouteEta(dist, transportMode);
+          items.push({
+            id: 'known_' + k,
+            name: v.address.split(',')[0],
+            address: v.address,
+            latitude: v.lat,
+            longitude: v.lon,
+            distanceKm: dist,
+            estimatedMinutes,
+            arrivalTime: arrivalTimeFormatted,
+            category: 'Landmark',
+          });
+        }
       }
-    }
 
-    // 2. Query OpenStreetMap Nominatim for real places worldwide
-    try {
-      const osmUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
-        query
-      )}&limit=5&addressdetails=1`;
+      try {
+        const osmUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=5&addressdetails=1`;
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 3000);
+        const osmRes = await fetch(osmUrl, {
+          headers: { 'User-Agent': 'SafeTrip-App/1.0' },
+          signal: controller.signal,
+        });
+        clearTimeout(timeoutId);
 
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 3500);
-
-      const osmRes = await fetch(osmUrl, {
-        headers: { 'User-Agent': 'SafeTrip-App/1.0' },
-        signal: controller.signal,
-      });
-      clearTimeout(timeoutId);
-
-      if (osmRes.ok) {
-        const data = await osmRes.json();
-        if (Array.isArray(data)) {
-          for (const item of data) {
-            const lat = parseFloat(item.lat);
-            const lon = parseFloat(item.lon);
-            if (!results.some((r) => Math.abs(r.latitude - lat) < 0.005 && Math.abs(r.longitude - lon) < 0.005)) {
-              const dist = Math.max(Number((haversineKm(userLat, userLon, lat, lon) * 1.26).toFixed(1)), 0.2);
-              const { minutes, arrivalTimeFormatted } = calculateETA(dist, transportMode);
-              const shortName = item.name || item.display_name.split(',')[0];
-              results.push({
-                id: 'osm_' + item.place_id,
-                name: shortName,
-                address: item.display_name,
-                latitude: lat,
-                longitude: lon,
-                distanceKm: dist,
-                estimatedMinutes: minutes,
-                arrivalTime: arrivalTimeFormatted,
-                category: item.type || 'Location',
-              });
+        if (osmRes.ok) {
+          const data: any = await osmRes.json();
+          if (Array.isArray(data)) {
+            for (const item of data) {
+              const lat = parseFloat(item.lat);
+              const lon = parseFloat(item.lon);
+              if (!items.some((r) => Math.abs(r.latitude - lat) < 0.005 && Math.abs(r.longitude - lon) < 0.005)) {
+                const dist = Math.max(
+                  Number((haversineDistanceKm({ latitude: userLat, longitude: userLon }, { latitude: lat, longitude: lon }) * 1.26).toFixed(1)),
+                  0.2
+                );
+                const { estimatedMinutes, arrivalTimeFormatted } = computeRouteEta(dist, transportMode);
+                items.push({
+                  id: 'osm_' + item.place_id,
+                  name: item.name || item.display_name.split(',')[0],
+                  address: item.display_name,
+                  latitude: lat,
+                  longitude: lon,
+                  distanceKm: dist,
+                  estimatedMinutes,
+                  arrivalTime: arrivalTimeFormatted,
+                  category: item.type || 'Location',
+                });
+              }
             }
           }
         }
+      } catch {
+        // Fallback
       }
-    } catch (err) {
-      console.warn('[searchPlaces] OpenStreetMap search note:', err);
-    }
 
-    // 3. If no external results found, provide reasonable localized suggestion
-    if (results.length === 0) {
-      const offsetFactor = (cleanKey.charCodeAt(0) % 10) * 0.008 + 0.02;
-      const lat = userLat + offsetFactor;
-      const lon = userLon + offsetFactor;
-      const dist = haversineKm(userLat, userLon, lat, lon);
-      const { minutes, arrivalTimeFormatted } = calculateETA(dist, transportMode);
-      results.push({
-        id: 'query_' + Date.now(),
-        name: query,
-        address: `${query}, Local Region`,
-        latitude: lat,
-        longitude: lon,
-        distanceKm: dist,
-        estimatedMinutes: minutes,
-        arrivalTime: arrivalTimeFormatted,
-        category: 'Custom Place',
-      });
-    }
+      if (items.length === 0) {
+        const offsetFactor = (cleanKey.charCodeAt(0) % 10) * 0.008 + 0.02;
+        const lat = userLat + offsetFactor;
+        const lon = userLon + offsetFactor;
+        const dist = haversineDistanceKm({ latitude: userLat, longitude: userLon }, { latitude: lat, longitude: lon });
+        const { estimatedMinutes, arrivalTimeFormatted } = computeRouteEta(dist, transportMode);
+        items.push({
+          id: 'query_' + Date.now(),
+          name: query,
+          address: `${query}, Local Region`,
+          latitude: lat,
+          longitude: lon,
+          distanceKm: dist,
+          estimatedMinutes,
+          arrivalTime: arrivalTimeFormatted,
+          category: 'Custom Place',
+        });
+      }
 
-    res.status(200).json({ success: true, data: results.slice(0, 6) });
+      return items.slice(0, 6);
+    });
+
+    res.status(200).json({ success: true, data: results });
   } catch (error) {
     res.status(500).json({ success: false, message: (error as Error).message });
   }

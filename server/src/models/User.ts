@@ -4,8 +4,12 @@ export interface IUser extends Document {
   name: string;
   email: string;
   password?: string;
+  role: 'user' | 'admin' | 'moderator';
   phone?: string;
+  avatarUrl?: string;
   pushToken?: string;
+  subscriptionTier: 'FREE' | 'FAMILY_SHIELD_PLUS';
+  stripeCustomerId?: string;
   homeZone: {
     name: string;
     latitude: number;
@@ -26,16 +30,20 @@ export interface IUser extends Document {
 const UserSchema: Schema = new Schema(
   {
     name: { type: String, required: true, trim: true },
-    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
     password: { type: String, required: true },
+    role: { type: String, enum: ['user', 'admin', 'moderator'], default: 'user' },
     phone: { type: String, default: '' },
+    avatarUrl: { type: String, default: '' },
     pushToken: { type: String, default: '' },
+    subscriptionTier: { type: String, enum: ['FREE', 'FAMILY_SHIELD_PLUS'], default: 'FREE' },
+    stripeCustomerId: { type: String, default: '' },
     homeZone: {
       name: { type: String, default: 'Home' },
-      latitude: { type: Number, default: 37.7749 },
-      longitude: { type: Number, default: -122.4194 },
-      radius: { type: Number, default: 150 }, // meters
-      address: { type: String, default: '742 Evergreen Terrace, Springfield' },
+      latitude: { type: Number, default: 16.4614 },
+      longitude: { type: Number, default: 80.5069 },
+      radius: { type: Number, default: 200 },
+      address: { type: String, default: 'Home Sanctuary' },
     },
     settings: {
       autoPromptOnExit: { type: Boolean, default: true },

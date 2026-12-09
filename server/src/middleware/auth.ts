@@ -1,69 +1,90 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { ENV } from '../config/env.js';
-import { dataStore } from '../services/dataStore.js';
 
-export interface AuthRequest extends Request {
-  user?: {
-    userId: string;
-    email: string;
-  };
+export type UserRole = 'user' | 'admin' | 'moderator';
+
+export interface AuthUserPayload {
+  userId: string;
+  id?: string;
+  email: string;
+  role: UserRole;
+  name?: string;
 }
 
+export interface AuthRequest extends Request {
+  user?: AuthUserPayload;
+}
+
+/**
+ * Strict JWT Authentication Middleware.
+ * Rejects missing, malformed, or expired Bearer tokens with 401 Unauthorized.
+ */
 export const requireAuth = (req: AuthRequest, res: Response, next: NextFunction): void => {
   const authHeader = req.headers.authorization;
 
-  if (authHeader && authHeader.startsWith('Bearer ')) {
-    const token = authHeader.split(' ')[1];
-    try {
-      const decoded = jwt.verify(token, ENV.JWT_SECRET) as { userId: string; email: string };
-      req.user = decoded;
-      return next();
-    } catch {
-      // Invalid JWT token, inspect headers and fallback
-    }
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    res.status(401).json({
+      success: false,
+      statusCode: 401,
+      error: 'Unauthorized',
+      message: 'Authentication token is required (Authorization: Bearer <token>).',
+    });
+    return;
   }
 
-  // Support explicit user identity via headers (useful for offline mode & sandbox data isolation)
-  const headerUserId = req.headers['x-user-id'] as string;
-  const headerUserEmail = req.headers['x-user-email'] as string;
-  const bodyUserId = req.body && req.body.userId;
-  const bodyUserEmail = req.body && req.body.email;
+  const token = authHeader.slice(7).trim();
+  if (!token) {
+    res.status(401).json({
+      success: false,
+      statusCode: 401,
+      error: 'Unauthorized',
+      message: 'Bearer token cannot be empty.',
+    });
+    return;
+  }
 
-  const resolvedEmail = (headerUserEmail || bodyUserEmail || '').trim().toLowerCase();
-  let resolvedUserId = headerUserId || bodyUserId;
-
-  if (resolvedEmail) {
-    const existing = dataStore.findUserByEmail(resolvedEmail);
-    if (existing) {
-      resolvedUserId = existing._id;
-    } else if (!resolvedUserId) {
-      resolvedUserId = 'user_' + Buffer.from(resolvedEmail).toString('hex').slice(0, 10);
+  try {
+    const decoded = jwt.verify(token, ENV.JWT_SECRET) as Partial<AuthUserPayload>;
+    if (!decoded.userId && !decoded.id) {
+      res.status(401).json({
+        success: false,
+        statusCode: 401,
+        error: 'Unauthorized',
+        message: 'Invalid token payload.',
+      });
+      return;
     }
 
+    const userId = String(decoded.userId || decoded.id);
     req.user = {
-      userId: resolvedUserId,
-      email: resolvedEmail,
+      userId,
+      id: userId,
+      email: decoded.email || 'user@safetrip.app',
+      role: (decoded.role as UserRole) || 'user',
+      name: decoded.name,
     };
+    next();
+  } catch (err: any) {
+    res.status(401).json({
+      success: false,
+      statusCode: 401,
+      error: 'Unauthorized',
+      message: err?.name === 'TokenExpiredError' ? 'Authentication token expired.' : 'Invalid authentication token.',
+    });
+  }
+};
+
+/**
+ * Optional JWT Authentication Middleware for guest-capable read endpoints.
+ * Populates req.user when a valid token is provided; rejects tampered tokens.
+ */
+export const optionalAuth = (req: AuthRequest, res: Response, next: NextFunction): void => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader) {
     return next();
   }
-
-  if (resolvedUserId) {
-    const existing = dataStore.findUserById(resolvedUserId);
-    req.user = {
-      userId: resolvedUserId,
-      email: existing?.email || 'user@example.com',
-    };
-    return next();
-  }
-
-  // Fallback demo user only when completely anonymous
-  req.user = {
-    userId: 'user_alex_1',
-    email: 'alex.johnson@example.com',
-  };
-  next();
+  return requireAuth(req, res, next);
 };
 
 export const authenticateToken = requireAuth;
-
