@@ -5,7 +5,7 @@ services:
     env: node
     plan: free
     region: oregon
-    buildCommand: npm install && npm --prefix mobile install --legacy-peer-deps && EXPO_NO_TELEMETRY=1 npm --prefix mobile run build:web && npm --prefix server ci --no-audit --no-fund && npm --prefix server run build
+    buildCommand: npm install && npm --prefix mobile install --include=dev --legacy-peer-deps && EXPO_NO_TELEMETRY=1 npm --prefix mobile run build:web && npm --prefix server ci --include=dev --no-audit --no-fund && npm --prefix server run build
     startCommand: npm --prefix server start
     healthCheckPath: /api/health
     envVars:
