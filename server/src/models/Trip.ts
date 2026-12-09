@@ -72,6 +72,7 @@ export interface ITrip extends Document {
   safetyScore?: number;
   transportMode: string;
   notes?: string;
+  accessibilityNeeds?: string[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -153,6 +154,7 @@ const TripSchema: Schema = new Schema(
     safetyScore: { type: Number },
     transportMode: { type: String, default: 'Transit' },
     notes: { type: String, default: '' },
+    accessibilityNeeds: [{ type: String }],
   },
   {
     timestamps: true,

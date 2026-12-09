@@ -36,6 +36,7 @@ export const tripService = {
     transportMode?: string;
     estimatedMinutes?: number;
     contactsNotified?: string[];
+    accessibilityNeeds?: string[];
   }): Promise<Trip> {
     const token = await authService.getStoredToken();
     const storedUser = await authService.getStoredUser();
@@ -52,6 +53,7 @@ export const tripService = {
       transportMode: payload.transportMode || 'Transit',
       estimatedMinutes: payload.estimatedMinutes || 25,
       contactsNotified: payload.contactsNotified || ['Mom', 'Dad'],
+      accessibilityNeeds: payload.accessibilityNeeds || [],
     };
 
     // 1. Persist locally in user-scoped AsyncStorage
@@ -90,6 +92,7 @@ export const tripService = {
           startTime: newTrip.startTime,
           estimatedMinutes: payload.estimatedMinutes || 25,
           transportMode: payload.transportMode || 'Transit',
+          accessibilityNeeds: payload.accessibilityNeeds || [],
         }),
       });
 

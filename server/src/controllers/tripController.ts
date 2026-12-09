@@ -16,7 +16,17 @@ import { cacheService } from '../services/cacheService.js';
 export const startTrip = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
     const userId = req.user!.userId;
-    const { destination, startLocation, startTime, estimatedMinutes, distanceKm, transportMode, notes, waypoints } = req.body;
+    const {
+      destination,
+      startLocation,
+      startTime,
+      estimatedMinutes,
+      distanceKm,
+      transportMode,
+      notes,
+      waypoints,
+      accessibilityNeeds,
+    } = req.body;
 
     const trip = await createTrip(userId, {
       destination,
@@ -28,6 +38,7 @@ export const startTrip = async (req: AuthRequest, res: Response, next: NextFunct
       transportMode: transportMode || 'Transit',
       notes,
       waypoints: waypoints || [],
+      accessibilityNeeds: Array.isArray(accessibilityNeeds) ? accessibilityNeeds : [],
       activeLegIndex: 0,
     });
 

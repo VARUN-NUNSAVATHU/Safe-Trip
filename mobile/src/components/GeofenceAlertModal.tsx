@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Modal,
   View,
@@ -9,6 +9,8 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, RADIUS, SHADOWS, SPACING } from '../utils/theme';
 import { SafeButton } from './SafeButton';
+import { useSafeRouteOptional } from '../hooks/useSafeRouteState';
+import { speakSafetyMessage, stopSpeaking, triggerAssistiveHaptic } from '../utils/speechService';
 
 interface GeofenceAlertModalProps {
   visible: boolean;
@@ -23,6 +25,39 @@ export const GeofenceAlertModal: React.FC<GeofenceAlertModalProps> = ({
   onDismiss,
   onCustomDestination,
 }) => {
+  const safeRoute = useSafeRouteOptional();
+  const accessPrefs = safeRoute?.settings?.accessibility;
+  const voiceEnabled = Boolean(accessPrefs?.voiceGuidanceEnabled);
+  const visualFlash = accessPrefs?.visualFlashAlerts ?? true;
+  const vibrationEnabled = safeRoute?.settings?.vibrationEnabled ?? true;
+  const [flashPhase, setFlashPhase] = useState(false);
+
+  const spokenAlertCopy =
+    'SafeTrip departure alert. You stepped outside your home zone. Tap Start Trip to notify your family contacts automatically.';
+
+  useEffect(() => {
+    if (!visible) {
+      stopSpeaking();
+      setFlashPhase(false);
+      return;
+    }
+
+    if (voiceEnabled) {
+      speakSafetyMessage(spokenAlertCopy, true);
+    }
+    triggerAssistiveHaptic('warning', vibrationEnabled);
+
+    if (!visualFlash) return;
+    const interval = setInterval(() => {
+      setFlashPhase((prev) => !prev);
+    }, 550);
+
+    return () => {
+      clearInterval(interval);
+      stopSpeaking();
+    };
+  }, [visible, voiceEnabled, visualFlash, vibrationEnabled]);
+
   return (
     <Modal
       visible={visible}
@@ -30,8 +65,23 @@ export const GeofenceAlertModal: React.FC<GeofenceAlertModalProps> = ({
       animationType="fade"
       onRequestClose={onDismiss}
     >
-      <View style={styles.overlay}>
-        <View style={styles.alertCard}>
+      <View
+        style={[
+          styles.overlay,
+          visualFlash && flashPhase && { backgroundColor: 'rgba(234, 88, 12, 0.34)' },
+        ]}
+      >
+        <View
+          style={[
+            styles.alertCard,
+            visualFlash &&
+              flashPhase && {
+                borderColor: '#EA580C',
+                borderWidth: 3,
+              },
+            accessPrefs?.highContrastMode && { borderColor: '#0A0F1A', borderWidth: 2.5 },
+          ]}
+        >
           {/* Top Alarm Warning Indicator */}
           <View style={styles.alarmBadgeContainer}>
             <View style={styles.pulseRing}>
@@ -80,8 +130,21 @@ export const GeofenceAlertModal: React.FC<GeofenceAlertModalProps> = ({
 
             <TouchableOpacity
               activeOpacity={0.7}
+              onPress={() => speakSafetyMessage(spokenAlertCopy, true)}
+              accessibilityRole="button"
+              accessibilityLabel="Read departure alert aloud"
+              style={styles.speakHelperBtn}
+            >
+              <Ionicons name="volume-high-outline" size={16} color={COLORS.brandGreenDark} />
+              <Text style={styles.speakHelperText}>Read Alert Aloud</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              activeOpacity={0.7}
               onPress={onDismiss}
-              style={styles.dismissBtn}
+              accessibilityRole="button"
+              accessibilityLabel="I am still nearby, dismiss alert"
+              style={[styles.dismissBtn, { minHeight: 48, justifyContent: 'center' }]}
             >
               <Text style={styles.dismissText}>I'm Still Nearby (Dismiss)</Text>
             </TouchableOpacity>
@@ -186,6 +249,25 @@ const styles = StyleSheet.create({
   actionBtn: {
     width: '100%',
     marginBottom: SPACING.sm,
+  },
+  speakHelperBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    marginBottom: SPACING.xs,
+    borderRadius: RADIUS.full,
+    backgroundColor: COLORS.brandGreenSoft,
+    borderWidth: 1,
+    borderColor: COLORS.borderGreen,
+    minHeight: 44,
+  },
+  speakHelperText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: COLORS.brandGreenDark,
   },
   dismissBtn: {
     paddingVertical: 12,

@@ -25,6 +25,7 @@ import { socketClient } from '../services/socketClient';
 import { API_BASE_URL } from '../services/apiConfig';
 import { authService } from '../services/authService';
 import { formatTelemetryTimestamp, scheduleMicrotaskFlush } from '../utils/asyncHelpers';
+import { speakSafetyMessage, triggerAssistiveHaptic } from '../utils/speechService';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ActiveTrip'>;
 
@@ -42,7 +43,11 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
     clearCompletedTripDetails,
     updateActiveTripLocation,
     advanceTripSimulation,
+    settings,
   } = useSafeRoute();
+
+  const accessPrefs = settings.accessibility;
+  const isLargeTargets = accessPrefs.largeTouchTargets || accessPrefs.highContrastMode;
 
   const [elapsedMinutes, setElapsedMinutes] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -291,6 +296,11 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
   // Trigger real Emergency SOS broadcast via backend REST + WebSocket
   const handleTriggerSOS = async () => {
     setShowEmergencyNotice(true);
+    triggerAssistiveHaptic('emergency', settings.vibrationEnabled);
+    speakSafetyMessage(
+      'Emergency SOS activated. Your live GPS coordinates are being shared with family contacts.',
+      accessPrefs.voiceGuidanceEnabled
+    );
     try {
       const token = await authService.getStoredToken();
       if (token && activeTrip?.id) {
@@ -539,21 +549,39 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
                 <Text style={styles.sectionTitle}>Live GPS Telemetry</Text>
               </View>
 
-              <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={handleManualRefreshLocation}
-                disabled={isRefreshingLocation}
-                style={styles.refreshLocBtn}
-              >
-                {isRefreshingLocation ? (
-                  <ActivityIndicator size="small" color={COLORS.tealPrimary} />
-                ) : (
-                  <>
-                    <Ionicons name="locate" size={14} color={COLORS.tealPrimary} />
-                    <Text style={styles.refreshLocText}>Refresh GPS</Text>
-                  </>
-                )}
-              </TouchableOpacity>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <TouchableOpacity
+                  activeOpacity={0.75}
+                  onPress={() =>
+                    speakSafetyMessage(
+                      `Heading to ${activeTrip.destination.name}. ${displayDistanceKm.toFixed(1)} kilometers remaining. Estimated arrival ${formattedArrivalTime}.`,
+                      true
+                    )
+                  }
+                  accessibilityRole="button"
+                  accessibilityLabel="Speak live trip status update"
+                  style={[styles.refreshLocBtn, isLargeTargets && { minHeight: 44, paddingHorizontal: 12 }]}
+                >
+                  <Ionicons name="volume-high-outline" size={14} color={COLORS.tealPrimary} />
+                  <Text style={styles.refreshLocText}>Voice</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  onPress={handleManualRefreshLocation}
+                  disabled={isRefreshingLocation}
+                  style={styles.refreshLocBtn}
+                >
+                  {isRefreshingLocation ? (
+                    <ActivityIndicator size="small" color={COLORS.tealPrimary} />
+                  ) : (
+                    <>
+                      <Ionicons name="locate" size={14} color={COLORS.tealPrimary} />
+                      <Text style={styles.refreshLocText}>Refresh GPS</Text>
+                    </>
+                  )}
+                </TouchableOpacity>
+              </View>
             </View>
 
             <View style={styles.currentLocBox}>
@@ -657,10 +685,15 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
               <TouchableOpacity
                 activeOpacity={0.8}
                 onPress={handleShareLiveRide}
-                style={styles.shareRideBtn}
+                accessibilityRole="button"
+                accessibilityLabel={shareSuccess ? 'Live trip link copied' : 'Share live ride link with family'}
+                style={[
+                  styles.shareRideBtn,
+                  isLargeTargets && { minHeight: 56, borderWidth: 2, borderColor: '#0A0F1A' },
+                ]}
               >
-                <Ionicons name="share-social" size={16} color={COLORS.tealPrimary} />
-                <Text style={styles.shareRideBtnText}>
+                <Ionicons name="share-social" size={isLargeTargets ? 20 : 16} color={COLORS.tealPrimary} />
+                <Text style={[styles.shareRideBtnText, isLargeTargets && { fontSize: 15 }]}>
                   {shareSuccess ? 'Link Copied!' : 'Share Live Ride'}
                 </Text>
               </TouchableOpacity>
@@ -668,10 +701,16 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
               <TouchableOpacity
                 activeOpacity={0.8}
                 onPress={handleTriggerSOS}
-                style={styles.sosAlertBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Emergency SOS alert button"
+                accessibilityHint="Sends your live GPS coordinates to emergency family contacts immediately"
+                style={[
+                  styles.sosAlertBtn,
+                  isLargeTargets && { minHeight: 56, borderWidth: 2.5, borderColor: '#0A0F1A' },
+                ]}
               >
-                <Ionicons name="alert-circle" size={16} color={COLORS.white} />
-                <Text style={styles.sosAlertBtnText}>Emergency SOS</Text>
+                <Ionicons name="alert-circle" size={isLargeTargets ? 20 : 16} color={COLORS.white} />
+                <Text style={[styles.sosAlertBtnText, isLargeTargets && { fontSize: 15 }]}>Emergency SOS</Text>
               </TouchableOpacity>
             </View>
 
@@ -700,7 +739,12 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
 
           {/* Emergency SOS Notice */}
           {showEmergencyNotice && (
-            <View style={styles.emergencyNoticeBox}>
+            <View
+              style={[
+                styles.emergencyNoticeBox,
+                accessPrefs.visualFlashAlerts && { borderWidth: 3, borderColor: '#EA580C' },
+              ]}
+            >
               <View style={styles.emergencyNoticeHeader}>
                 <Ionicons name="warning" size={20} color={COLORS.warningOrange} />
                 <Text style={styles.emergencyNoticeTitle}>Emergency Alert Broadcast</Text>

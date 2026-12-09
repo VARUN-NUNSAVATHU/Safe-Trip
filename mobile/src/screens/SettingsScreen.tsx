@@ -23,6 +23,7 @@ import { useResponsiveLayout } from '../hooks/useResponsiveLayout';
 import { API_BASE_URL } from '../services/apiConfig';
 import { authService } from '../services/authService';
 import { ErrorBanner } from '../components/ui/ErrorBanner';
+import { speakSafetyMessage } from '../utils/speechService';
 
 export const SettingsScreen: React.FC = () => {
   const { isDesktopWeb, isWideDesktop } = useResponsiveLayout();
@@ -33,6 +34,7 @@ export const SettingsScreen: React.FC = () => {
     homeZone,
     settings,
     updateSettings,
+    updateAccessibility,
     isGeofenceMonitoring,
     toggleGeofenceMonitoring,
     logout,
@@ -354,6 +356,103 @@ export const SettingsScreen: React.FC = () => {
             <Switch
               value={settings.vibrationEnabled}
               onValueChange={(val) => updateSettings({ vibrationEnabled: val })}
+              trackColor={{ false: COLORS.grayBorder, true: COLORS.tealPrimary }}
+              thumbColor={COLORS.white}
+            />
+          </View>
+        </View>
+
+        {/* Section: Assistive & Inclusive Travel */}
+        <View
+          style={[
+            styles.sectionCard,
+            settings.accessibility.highContrastMode && { borderWidth: 2, borderColor: '#0A0F1A' },
+          ]}
+        >
+          <View style={styles.sectionTitleRow}>
+            <Text style={styles.sectionHeading}>Assistive & Inclusive Travel</Text>
+            <View style={[styles.statusBadge, styles.statusBadgeActive]}>
+              <Ionicons name="accessibility-outline" size={11} color={COLORS.tealPrimary} style={{ marginRight: 4 }} />
+              <Text style={[styles.statusBadgeText, styles.statusBadgeTextActive]}>INCLUSIVE</Text>
+            </View>
+          </View>
+
+          <View style={styles.settingRowToggle}>
+            <View style={styles.rowIconCircle}>
+              <Ionicons name="contrast-outline" size={18} color={COLORS.navyPrimary} />
+            </View>
+            <View style={styles.rowTextCol}>
+              <Text style={styles.rowTitle}>High-Contrast & Large Buttons</Text>
+              <Text style={styles.rowSubtitle}>Stronger borders and 56px+ touch targets for easier tapping</Text>
+            </View>
+            <Switch
+              accessibilityLabel="Toggle high-contrast mode and large buttons"
+              value={settings.accessibility.highContrastMode || settings.accessibility.largeTouchTargets}
+              onValueChange={(val) =>
+                updateAccessibility({ highContrastMode: val, largeTouchTargets: val })
+              }
+              trackColor={{ false: COLORS.grayBorder, true: COLORS.tealPrimary }}
+              thumbColor={COLORS.white}
+            />
+          </View>
+
+          <View style={styles.divider} />
+
+          <View style={styles.settingRowToggle}>
+            <View style={styles.rowIconCircle}>
+              <Ionicons name="mic-outline" size={18} color={COLORS.tealPrimary} />
+            </View>
+            <View style={styles.rowTextCol}>
+              <Text style={styles.rowTitle}>Spoken Voice Guidance</Text>
+              <Text style={styles.rowSubtitle}>Read departure alerts, SOS status & route briefings aloud</Text>
+            </View>
+            <Switch
+              accessibilityLabel="Toggle spoken voice guidance"
+              value={settings.accessibility.voiceGuidanceEnabled}
+              onValueChange={(val) => {
+                updateAccessibility({ voiceGuidanceEnabled: val });
+                if (val) {
+                  speakSafetyMessage('Spoken voice guidance is now active on SafeTrip.', true);
+                }
+              }}
+              trackColor={{ false: COLORS.grayBorder, true: COLORS.tealPrimary }}
+              thumbColor={COLORS.white}
+            />
+          </View>
+
+          <View style={styles.divider} />
+
+          <View style={styles.settingRowToggle}>
+            <View style={styles.rowIconCircle}>
+              <Ionicons name="sunny-outline" size={18} color={COLORS.warningOrange} />
+            </View>
+            <View style={styles.rowTextCol}>
+              <Text style={styles.rowTitle}>Visual Flash Alerts</Text>
+              <Text style={styles.rowSubtitle}>High-visibility screen border pulse for deaf & hard-of-hearing alerts</Text>
+            </View>
+            <Switch
+              accessibilityLabel="Toggle visual flash alerts"
+              value={settings.accessibility.visualFlashAlerts}
+              onValueChange={(val) => updateAccessibility({ visualFlashAlerts: val })}
+              trackColor={{ false: COLORS.grayBorder, true: COLORS.tealPrimary }}
+              thumbColor={COLORS.white}
+            />
+          </View>
+
+          <View style={styles.divider} />
+
+          <View style={styles.settingRowToggle}>
+            <View style={styles.rowIconCircle}>
+              <Ionicons name="walk-outline" size={18} color={COLORS.bluePrimary} />
+            </View>
+            <View style={styles.rowTextCol}>
+              <Text style={styles.rowTitle}>Step-Free / Wheelchair Priority</Text>
+              <Text style={styles.rowSubtitle}>Prioritize ramp & elevator advisories and share support needs on live tracker</Text>
+            </View>
+            <Switch
+              accessibilityLabel="Toggle step-free and wheelchair priority"
+              value={settings.accessibility.wheelchairFriendlyMode}
+              onValueChange={(val) => updateAccessibility({ wheelchairFriendlyMode: val })}
               trackColor={{ false: COLORS.grayBorder, true: COLORS.tealPrimary }}
               thumbColor={COLORS.white}
             />

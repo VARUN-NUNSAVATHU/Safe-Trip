@@ -46,6 +46,12 @@
       <div id="sos-banner" class="sos-banner">EMERGENCY SOS TRIGGERED — Traveler requested immediate assistance!</div>
       <h1 style="font-size:22px;margin-bottom:4px;"><%= travelerName %> → <%= trip.destination?.name %></h1>
       <p style="color:#64748B;font-size:14px;">From <strong><%= trip.startLocation?.name || 'Home Zone' %></strong> • Real-time server-rendered tracker</p>
+      <% if (Array.isArray(trip.accessibilityNeeds) && trip.accessibilityNeeds.length > 0) { %>
+        <div style="margin-top:10px;display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;background:#EEF2FF;border:1px solid #C7D2FE;color:#1E3A8A;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;">
+          <span>Assistive Support Active:</span>
+          <span><%= trip.accessibilityNeeds.join(' • ') %></span>
+        </div>
+      <% } %>
 
       <div class="grid">
         <div class="card"><div class="label">Transport Mode</div><div class="val"><%= trip.transportMode || 'Car' %></div></div>

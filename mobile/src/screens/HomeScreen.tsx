@@ -39,7 +39,14 @@ export const HomeScreen: React.FC = () => {
     triggerGeofenceExitAlert,
     dismissGeofenceAlert,
     openAuthModal,
+    settings,
   } = useSafeRoute();
+
+  const activeAccessibilityCount = [
+    settings.accessibility.highContrastMode,
+    settings.accessibility.voiceGuidanceEnabled,
+    settings.accessibility.wheelchairFriendlyMode,
+  ].filter(Boolean).length;
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -244,6 +251,72 @@ export const HomeScreen: React.FC = () => {
           {/* Main Dashboard Columns (2-column on Wide Desktop Web, stacked on Phone) */}
           <View style={isWideDesktop ? styles.webColumnsRow : undefined}>
             <View style={isWideDesktop ? styles.webLeftCol : undefined}>
+              {/* Inclusive & Assistive Mode Quick Access Strip */}
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={() => (navigation as any).navigate('SettingsTab')}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  activeAccessibilityCount > 0
+                    ? `${activeAccessibilityCount} assistive travel features active. Tap to customize.`
+                    : 'Configure inclusive assistive travel options such as voice alerts, high contrast, or step-free guidance'
+                }
+                style={[
+                  {
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    backgroundColor: activeAccessibilityCount > 0 ? '#EEF2FF' : COLORS.white,
+                    borderWidth: settings.accessibility.highContrastMode ? 2 : 1,
+                    borderColor: settings.accessibility.highContrastMode
+                      ? '#0A0F1A'
+                      : activeAccessibilityCount > 0
+                      ? '#C7D2FE'
+                      : COLORS.borderLight,
+                    borderRadius: RADIUS.lg,
+                    paddingHorizontal: 14,
+                    paddingVertical: 11,
+                    marginHorizontal: isDesktopWeb ? 0 : SPACING.md,
+                    marginBottom: SPACING.sm,
+                    gap: 10,
+                  },
+                ]}
+              >
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
+                  <View
+                    style={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: 16,
+                      backgroundColor: activeAccessibilityCount > 0 ? '#1E3A8A' : COLORS.brandGreenSoft,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Ionicons
+                      name="accessibility"
+                      size={17}
+                      color={activeAccessibilityCount > 0 ? '#FFFFFF' : COLORS.brandGreenDark}
+                    />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontSize: 13, fontWeight: '700', color: COLORS.textPrimary }}>
+                      {activeAccessibilityCount > 0
+                        ? `Assistive Travel Active (${activeAccessibilityCount})`
+                        : 'Inclusive & Assistive Mode'}
+                    </Text>
+                    <Text style={{ fontSize: 11.5, color: COLORS.textSecondary }} numberOfLines={1}>
+                      {settings.accessibility.wheelchairFriendlyMode
+                        ? 'Step-free routes • Voice & large buttons ready'
+                        : 'Voice guidance, flash alerts, high contrast & step-free'}
+                    </Text>
+                  </View>
+                </View>
+                <Text style={{ fontSize: 12, fontWeight: '700', color: COLORS.brandGreenDark }}>
+                  {activeAccessibilityCount > 0 ? 'Manage' : 'Set up'} →
+                </Text>
+              </TouchableOpacity>
+
               {/* Current Safety Status Banner */}
               <SafetyCard
                 homeZone={homeZone}

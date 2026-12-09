@@ -93,6 +93,7 @@ export interface TripData {
   safetyScore?: number;
   transportMode?: string;
   notes?: string;
+  accessibilityNeeds?: string[];
   waypoints?: Array<{
     name: string;
     latitude: number;

@@ -67,6 +67,7 @@ export const createTrip = async (userId: string, tripData: any) => {
         elapsedMinutes: 0,
         transportMode: tripData.transportMode || 'Transit',
         notes: tripData.notes || '',
+        accessibilityNeeds: Array.isArray(tripData.accessibilityNeeds) ? tripData.accessibilityNeeds : [],
       });
 
       await trip.save();
@@ -126,6 +127,7 @@ export const createTrip = async (userId: string, tripData: any) => {
     elapsedMinutes: 0,
     transportMode: tripData.transportMode || 'Transit',
     notes: tripData.notes || '',
+    accessibilityNeeds: Array.isArray(tripData.accessibilityNeeds) ? tripData.accessibilityNeeds : [],
     waypoints: tripData.waypoints || [],
     activeLegIndex: tripData.activeLegIndex || 0,
   });

@@ -71,6 +71,7 @@ export interface Trip {
   contactsNotified?: string[];
   estimatedMinutes?: number;
   transportMode?: string;
+  accessibilityNeeds?: string[];
 }
 
 export interface ActiveTripState {

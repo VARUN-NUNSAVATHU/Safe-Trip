@@ -196,6 +196,7 @@ export class AISafetyAgent {
     distanceKm: number;
     hourOfDay?: number;
     userQuery?: string;
+    wheelchairFriendly?: boolean;
   }): Promise<SafetyPlanOutput> {
     const startMs = Date.now();
     const rawInput = `${params.destinationName} ${params.transportMode} ${params.userQuery || ''}`;
@@ -224,8 +225,9 @@ export class AISafetyAgent {
     // Step 2: Semantic Vector RAG Knowledge Retrieval
     const hour = typeof params.hourOfDay === 'number' ? params.hourOfDay : new Date().getHours();
     const timeCue = hour >= 20 || hour < 6 ? 'night late dark' : 'daytime commute';
-    const ragQuery = `${params.destinationName} ${params.transportMode} ${timeCue} ${params.userQuery || ''}`;
-    const ragDocs: RetrievedSafetyDoc[] = await retrieveSafetyKnowledge(ragQuery, 2);
+    const accessibilityCue = params.wheelchairFriendly ? 'wheelchair step-free accessible ramp elevator mobility' : '';
+    const ragQuery = `${params.destinationName} ${params.transportMode} ${timeCue} ${accessibilityCue} ${params.userQuery || ''}`.trim();
+    const ragDocs: RetrievedSafetyDoc[] = await retrieveSafetyKnowledge(ragQuery, params.wheelchairFriendly ? 3 : 2);
 
     // Step 3: Multi-Step Tool Execution (Live Weather, Emergency Services, Safety Index)
     const [weatherResult, emergencyResult] = await Promise.all([
@@ -252,6 +254,7 @@ export class AISafetyAgent {
       transportMode: params.transportMode,
       distanceKm: params.distanceKm,
       hourOfDay: hour,
+      wheelchairFriendly: params.wheelchairFriendly,
       ragContext: ragDocs,
       weatherObservation: weatherResult,
       safetyIndexObservation: indexResult,
@@ -309,6 +312,9 @@ export class AISafetyAgent {
         'Automated departure and arrival notifications are armed for your family contacts.',
         'Live WebSocket GPS telemetry active (8s / 15m battery-optimized intervals).',
       ];
+      if (params.wheelchairFriendly) {
+        precautions.push('Step-free priority enabled: allow extra boarding time and verify curb cuts and elevator access.');
+      }
       if (indexResult.riskLevel === 'HIGH' || indexResult.riskLevel === 'CRITICAL') {
         precautions.push('High-risk commute window detected: share live tracker link and keep SOS 1-tap ready.');
       }

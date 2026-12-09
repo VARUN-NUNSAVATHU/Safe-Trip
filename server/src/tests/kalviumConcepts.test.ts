@@ -321,4 +321,52 @@ describe('SafeTrip Production Architecture & Kalvium Concepts Verification Suite
       expect(taskStatus!.runCount).toBeGreaterThanOrEqual(1);
     });
   });
+
+  describe('5. Inclusive & Assistive Accessibility Support', () => {
+    it('POST /api/ai/safety-advice with wheelchairFriendly retrieves step-free RAG playbook', async () => {
+      const res = await request(app)
+        .post('/api/ai/safety-advice')
+        .send({
+          originName: 'Home Zone',
+          destinationName: 'Metro Station',
+          transportMode: 'Transit',
+          distanceKm: 4.5,
+          wheelchairFriendly: true,
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      const ragIds = (res.body.data?.ragSources || []).map((d: any) => d.id);
+      expect(ragIds).toContain('kb_accessible_transit');
+      const precautionsText = (res.body.data?.recommendedPrecautions || []).join(' ');
+      expect(precautionsText).toContain('Step-free priority enabled');
+    });
+
+    it('POST /api/trips/start persists accessibilityNeeds and renders badge on SSR /live/:tripId', async () => {
+      const startRes = await request(app)
+        .post('/api/trips/start')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({
+          destination: { name: 'Accessible Clinic', latitude: 16.51, longitude: 80.64 },
+          transportMode: 'Transit',
+          estimatedMinutes: 20,
+          accessibilityNeeds: ['Step-Free / Wheelchair', 'Voice Guidance'],
+        });
+
+      expect(startRes.status).toBe(201);
+      const accessibleTripId = startRes.body.data?.id;
+      expect(accessibleTripId).toBeDefined();
+      expect(startRes.body.data?.accessibilityNeeds).toEqual(['Step-Free / Wheelchair', 'Voice Guidance']);
+
+      const ssrRes = await request(app).get(`/live/${accessibleTripId}`);
+      expect(ssrRes.status).toBe(200);
+      expect(ssrRes.text).toContain('Assistive Support Active:');
+      expect(ssrRes.text).toContain('Step-Free / Wheelchair');
+
+      await request(app)
+        .post(`/api/trips/${accessibleTripId}/complete`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({});
+    });
+  });
 });

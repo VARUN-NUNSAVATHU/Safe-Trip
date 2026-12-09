@@ -39,6 +39,7 @@ export function buildSafetyCopilotPrompt(params: {
   transportMode: string;
   distanceKm: number;
   hourOfDay: number;
+  wheelchairFriendly?: boolean;
   ragContext: Array<{ id: string; category: string; content: string; similarity: number }>;
   weatherObservation: Record<string, any>;
   safetyIndexObservation: Record<string, any>;
@@ -56,6 +57,7 @@ export function buildSafetyCopilotPrompt(params: {
   <transport_mode>${params.transportMode}</transport_mode>
   <distance_km>${params.distanceKm.toFixed(1)}</distance_km>
   <local_hour>${params.hourOfDay}</local_hour>
+  <step_free_priority>${params.wheelchairFriendly ? 'true' : 'false'}</step_free_priority>
 </traveler_context>
 
 <retrieved_knowledge>

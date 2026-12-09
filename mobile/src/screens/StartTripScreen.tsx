@@ -27,6 +27,7 @@ import { destinationService, RouteEstimatesMap } from '../services/destinationSe
 import { API_BASE_URL } from '../services/apiConfig';
 import { authService } from '../services/authService';
 import { IMAGES } from '../utils/imageAssets';
+import { speakSafetyMessage } from '../utils/speechService';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'StartTrip'>;
 
@@ -81,8 +82,9 @@ const TRANSPORT_MODES: TransportModeOption[] = [
 
 export const StartTripScreen: React.FC<Props> = ({ route, navigation }) => {
   const { isDesktopWeb, isWideDesktop } = useResponsiveLayout();
-  const { user, homeZone, destinations, startTrip, openAuthModal } = useSafeRoute();
+  const { user, homeZone, destinations, startTrip, openAuthModal, settings, updateAccessibility } = useSafeRoute();
   const preselected = route.params?.preselectedDestination;
+  const wheelchairPriority = settings.accessibility.wheelchairFriendlyMode;
 
   // 1. Current Start Location state
   const [startLocation, setStartLocation] = useState<LocationPoint>({
@@ -401,6 +403,7 @@ export const StartTripScreen: React.FC<Props> = ({ route, navigation }) => {
             destinationLon: activeDestLon,
             transportMode,
             distanceKm: Math.max(0.5, activeDistanceKm || 5),
+            wheelchairFriendly: wheelchairPriority,
           }),
         })
       )
@@ -418,7 +421,7 @@ export const StartTripScreen: React.FC<Props> = ({ route, navigation }) => {
       .catch(() => {});
 
     return () => controller.abort();
-  }, [hasDestinationSelected, activeDestName, activeDestLat, activeDestLon, transportMode, activeDistanceKm, startLocation.name, startLocation.latitude, startLocation.longitude]);
+  }, [hasDestinationSelected, activeDestName, activeDestLat, activeDestLon, transportMode, activeDistanceKm, startLocation.name, startLocation.latitude, startLocation.longitude, wheelchairPriority]);
 
   const getModeDuration = (mode: TransportModeOption) => {
     if (!hasDestinationSelected) {
@@ -466,6 +469,12 @@ export const StartTripScreen: React.FC<Props> = ({ route, navigation }) => {
     };
 
     await startTrip(finalDestination as any, transportMode, startLocation);
+    if (settings.accessibility.voiceGuidanceEnabled) {
+      speakSafetyMessage(
+        `Journey started to ${activeDestName} by ${transportMode}. Estimated arrival at ${formattedArrivalTime}. Family contacts notified.`,
+        true
+      );
+    }
 
     setIsStarting(false);
     navigation.replace('ActiveTrip');
@@ -958,6 +967,48 @@ export const StartTripScreen: React.FC<Props> = ({ route, navigation }) => {
                 );
               })}
             </View>
+
+            {/* Assistive Step-Free & Wheelchair Route Priority */}
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => updateAccessibility({ wheelchairFriendlyMode: !wheelchairPriority })}
+              accessibilityRole="switch"
+              accessibilityState={{ checked: wheelchairPriority }}
+              accessibilityLabel="Step-free and wheelchair accessible route priority"
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                backgroundColor: wheelchairPriority ? '#EEF2FF' : COLORS.bgSecondary,
+                borderWidth: 1,
+                borderColor: wheelchairPriority ? '#6366F1' : COLORS.grayBorder,
+                borderRadius: RADIUS.md,
+                paddingHorizontal: 12,
+                paddingVertical: 10,
+                marginTop: 12,
+              }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
+                <Ionicons
+                  name="accessibility-outline"
+                  size={18}
+                  color={wheelchairPriority ? '#3730A3' : COLORS.textSecondary}
+                />
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: COLORS.textPrimary }}>
+                    Step-Free / Wheelchair Route Priority
+                  </Text>
+                  <Text style={{ fontSize: 11, color: COLORS.textSecondary }}>
+                    Includes elevator & curb-cut advisories and shows support badge on family tracker
+                  </Text>
+                </View>
+              </View>
+              <Ionicons
+                name={wheelchairPriority ? 'checkbox' : 'square-outline'}
+                size={20}
+                color={wheelchairPriority ? '#3730A3' : COLORS.textMuted}
+              />
+            </TouchableOpacity>
           </View>
             </View>
 
@@ -1013,6 +1064,21 @@ export const StartTripScreen: React.FC<Props> = ({ route, navigation }) => {
                   {typeof routeSafetyPreview.temperatureC === 'number' ? ` (${routeSafetyPreview.temperatureC}°C)` : ''} • Safety {routeSafetyPreview.safetyScore}/100
                 </Text>
               </View>
+              <TouchableOpacity
+                activeOpacity={0.75}
+                onPress={(e: any) => {
+                  e?.stopPropagation?.();
+                  speakSafetyMessage(
+                    `Weather is ${routeSafetyPreview.weatherStatus}. Route safety score ${routeSafetyPreview.safetyScore} out of 100. Risk level ${routeSafetyPreview.riskLevel}.`,
+                    true
+                  );
+                }}
+                accessibilityRole="button"
+                accessibilityLabel="Read pre-trip safety preview aloud"
+                style={{ paddingHorizontal: 8, paddingVertical: 4 }}
+              >
+                <Ionicons name="volume-high-outline" size={16} color={COLORS.brandGreenDark} />
+              </TouchableOpacity>
               <Text style={{ fontSize: 12, fontWeight: '700', color: COLORS.brandGreen }}>Details →</Text>
             </TouchableOpacity>
           )}

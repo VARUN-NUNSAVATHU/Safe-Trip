@@ -24,6 +24,22 @@ import { authService } from '../services/authService';
 import { contactService } from '../services/contactService';
 import { destinationService } from '../services/destinationService';
 
+export interface AccessibilityPreferences {
+  highContrastMode: boolean;
+  largeTouchTargets: boolean;
+  voiceGuidanceEnabled: boolean;
+  visualFlashAlerts: boolean;
+  wheelchairFriendlyMode: boolean;
+}
+
+export const DEFAULT_ACCESSIBILITY_PREFS: AccessibilityPreferences = {
+  highContrastMode: false,
+  largeTouchTargets: false,
+  voiceGuidanceEnabled: false,
+  visualFlashAlerts: true,
+  wheelchairFriendlyMode: false,
+};
+
 interface SafeRouteContextType {
   user: UserProfile;
   setUser: React.Dispatch<React.SetStateAction<UserProfile>>;
@@ -82,8 +98,10 @@ interface SafeRouteContextType {
     autoPromptOnExit: boolean;
     autoNotifyTimerSeconds: number;
     sensitivity: 'HIGH' | 'BALANCED' | 'BATTERY_SAVER';
+    accessibility: AccessibilityPreferences;
   };
   updateSettings: (newSettings: any) => void;
+  updateAccessibility: (prefs: Partial<AccessibilityPreferences>) => void;
 }
 
 export const getTripHistoryStorageKey = (email?: string): string => {
@@ -104,6 +122,11 @@ export const getHomeZoneStorageKey = (email?: string): string => {
 export const getDestinationsStorageKey = (email?: string): string => {
   const normalizedEmail = (email || '').trim().toLowerCase();
   return normalizedEmail ? `@saferoute_destinations_${normalizedEmail}` : '@saferoute_destinations_guest';
+};
+
+export const getAccessibilityStorageKey = (email?: string): string => {
+  const normalizedEmail = (email || '').trim().toLowerCase();
+  return normalizedEmail ? `@saferoute_accessibility_${normalizedEmail}` : '@saferoute_accessibility_guest';
 };
 
 export const formatTripDate = (dateInput?: Date | string | number): string => {
@@ -153,12 +176,20 @@ export const SafeRouteProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [isGeofenceAlertVisible, setIsGeofenceAlertVisible] = useState<boolean>(false);
   const [isGeofenceMonitoring, setIsGeofenceMonitoring] = useState<boolean>(true);
   const [locationTrackingError, setLocationTrackingError] = useState<LocationTrackingError | null>(null);
-  const [settings, setSettings] = useState({
+  const [settings, setSettings] = useState<{
+    alarmSoundEnabled: boolean;
+    vibrationEnabled: boolean;
+    autoPromptOnExit: boolean;
+    autoNotifyTimerSeconds: number;
+    sensitivity: 'HIGH' | 'BALANCED' | 'BATTERY_SAVER';
+    accessibility: AccessibilityPreferences;
+  }>({
     alarmSoundEnabled: true,
     vibrationEnabled: true,
     autoPromptOnExit: true,
     autoNotifyTimerSeconds: 60,
-    sensitivity: 'BALANCED' as const,
+    sensitivity: 'BALANCED',
+    accessibility: DEFAULT_ACCESSIBILITY_PREFS,
   });
   const [lastCompletedTripDetails, setLastCompletedTripDetails] = useState<{
     destinationName: string;
@@ -346,10 +377,27 @@ export const SafeRouteProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           geofenceService.startHomeGeofencing(savedHome).catch(console.warn);
         }
 
+        // Load user-isolated accessibility preferences
+        const accessKey = getAccessibilityStorageKey(cachedUser.email);
+        const savedAccess = await storage.getItem<AccessibilityPreferences>(accessKey);
+        if (savedAccess) {
+          setSettings((prev) => ({
+            ...prev,
+            accessibility: { ...DEFAULT_ACCESSIBILITY_PREFS, ...savedAccess },
+          }));
+        }
+
         if (contactData.isLive) setIsCloudSynced(true);
       } else {
         setTripHistory([]);
         setContacts([]);
+        const guestAccess = await storage.getItem<AccessibilityPreferences>(getAccessibilityStorageKey());
+        if (guestAccess) {
+          setSettings((prev) => ({
+            ...prev,
+            accessibility: { ...DEFAULT_ACCESSIBILITY_PREFS, ...guestAccess },
+          }));
+        }
       }
     });
     authService.getStoredToken().then((cachedToken) => {
@@ -724,6 +772,12 @@ export const SafeRouteProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const passedRoutePath =
       'routePath' in destination && Array.isArray(destination.routePath) ? destination.routePath : undefined;
 
+    const activeAccessibilityNeeds: string[] = [];
+    if (settings.accessibility.wheelchairFriendlyMode) activeAccessibilityNeeds.push('Step-Free / Wheelchair');
+    if (settings.accessibility.voiceGuidanceEnabled) activeAccessibilityNeeds.push('Voice Guidance');
+    if (settings.accessibility.visualFlashAlerts) activeAccessibilityNeeds.push('Visual Alert Mode');
+    if (settings.accessibility.highContrastMode) activeAccessibilityNeeds.push('High-Contrast UI');
+
     // 1. Create trip record & persist
     const tripRecord = await tripService.startTrip({
       userId: user.id || user.email || 'user_1',
@@ -732,6 +786,7 @@ export const SafeRouteProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       transportMode,
       estimatedMinutes,
       contactsNotified: notifiedNames,
+      accessibilityNeeds: activeAccessibilityNeeds,
     });
 
     const activeState: ActiveTripState = {
@@ -970,6 +1025,15 @@ export const SafeRouteProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setSettings((prev) => ({ ...prev, ...newSettings }));
   };
 
+  const updateAccessibility = useCallback((prefs: Partial<AccessibilityPreferences>) => {
+    setSettings((prev) => {
+      const nextAccess = { ...prev.accessibility, ...prefs };
+      const key = getAccessibilityStorageKey(userRef.current.email);
+      storage.saveItem(key, nextAccess).catch(() => {});
+      return { ...prev, accessibility: nextAccess };
+    });
+  }, []);
+
   const login = async (email: string, password: string) => {
     const result = await authService.login(email, password);
     if (result.success && result.user) {
@@ -1028,6 +1092,16 @@ export const SafeRouteProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         setActiveTrip(null);
       }
 
+      const savedAccess = await storage.getItem<AccessibilityPreferences>(
+        getAccessibilityStorageKey(result.user.email)
+      );
+      if (savedAccess) {
+        setSettings((prev) => ({
+          ...prev,
+          accessibility: { ...DEFAULT_ACCESSIBILITY_PREFS, ...savedAccess },
+        }));
+      }
+
       setIsCloudSynced(contactData.isLive);
     }
     return result;
@@ -1084,6 +1158,10 @@ export const SafeRouteProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setDestinations(INITIAL_DESTINATIONS);
     setActiveTrip(null);
     setHomeZone(INITIAL_HOME_ZONE);
+    setSettings((prev) => ({
+      ...prev,
+      accessibility: DEFAULT_ACCESSIBILITY_PREFS,
+    }));
   };
 
   const clearTripHistory = useCallback(async () => {
@@ -1145,6 +1223,7 @@ export const SafeRouteProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         advanceTripSimulation,
         settings,
         updateSettings,
+        updateAccessibility,
         isAuthModalOpen,
         authModalTab,
         openAuthModal,
@@ -1154,6 +1233,10 @@ export const SafeRouteProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       {children}
     </SafeRouteContext.Provider>
   );
+};
+
+export const useSafeRouteOptional = () => {
+  return useContext(SafeRouteContext);
 };
 
 export const useSafeRoute = () => {

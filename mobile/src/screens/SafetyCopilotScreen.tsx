@@ -22,6 +22,7 @@ import { LoadingState } from '../components/ui/LoadingState';
 import { ErrorBanner } from '../components/ui/ErrorBanner';
 import { SectionCard } from '../components/ui/SectionCard';
 import { useResponsiveLayout } from '../hooks/useResponsiveLayout';
+import { speakSafetyMessage } from '../utils/speechService';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SafetyCopilot'>;
 
@@ -38,7 +39,8 @@ const TRANSPORT_OPTIONS: Array<{
 
 export const SafetyCopilotScreen: React.FC<Props> = ({ navigation }) => {
   const { isDesktopWeb, isWideDesktop } = useResponsiveLayout();
-  const { homeZone, destinations } = useSafeRoute();
+  const { homeZone, destinations, settings, updateAccessibility } = useSafeRoute();
+  const wheelchairPriority = settings.accessibility.wheelchairFriendlyMode;
 
   const [destinationName, setDestinationName] = useState(
     destinations[0]?.name || 'KL University Campus'
@@ -98,6 +100,7 @@ export const SafetyCopilotScreen: React.FC<Props> = ({ navigation }) => {
           destinationLon: matchedDest?.longitude || 80.648,
           transportMode,
           distanceKm: Number(distanceKm) || 5.0,
+          wheelchairFriendly: wheelchairPriority,
           userQuery: userQuery.trim() || undefined,
         }),
       });
@@ -292,6 +295,42 @@ export const SafetyCopilotScreen: React.FC<Props> = ({ navigation }) => {
                   style={styles.input}
                 />
 
+                <TouchableOpacity
+                  activeOpacity={0.8}
+                  onPress={() => updateAccessibility({ wheelchairFriendlyMode: !wheelchairPriority })}
+                  accessibilityRole="switch"
+                  accessibilityState={{ checked: wheelchairPriority }}
+                  accessibilityLabel="Step-free and wheelchair accessible priority"
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    backgroundColor: wheelchairPriority ? '#EEF2FF' : COLORS.bgSecondary,
+                    borderWidth: 1,
+                    borderColor: wheelchairPriority ? '#6366F1' : COLORS.grayBorder,
+                    borderRadius: RADIUS.md,
+                    paddingHorizontal: 12,
+                    paddingVertical: 10,
+                    marginBottom: SPACING.md,
+                  }}
+                >
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
+                    <Ionicons
+                      name="accessibility-outline"
+                      size={18}
+                      color={wheelchairPriority ? '#3730A3' : COLORS.textSecondary}
+                    />
+                    <Text style={{ fontSize: 13, fontWeight: '600', color: COLORS.textPrimary }}>
+                      Step-free / Wheelchair priority
+                    </Text>
+                  </View>
+                  <Ionicons
+                    name={wheelchairPriority ? 'checkbox' : 'square-outline'}
+                    size={20}
+                    color={wheelchairPriority ? '#3730A3' : COLORS.textMuted}
+                  />
+                </TouchableOpacity>
+
                 <View style={styles.actionsStack}>
                   <SafeButton
                     title={isLoading ? 'Checking Route...' : 'Check Route Safety'}
@@ -375,6 +414,35 @@ export const SafetyCopilotScreen: React.FC<Props> = ({ navigation }) => {
                         <Text style={styles.listText}>{item}</Text>
                       </View>
                     ))}
+
+                    <TouchableOpacity
+                      activeOpacity={0.8}
+                      onPress={() =>
+                        speakSafetyMessage(
+                          `${plan.routeSummary}. Safety score ${plan.safetyScore} out of 100. ${(plan.advisories || []).slice(0, 2).join('. ')}`,
+                          true
+                        )
+                      }
+                      accessibilityRole="button"
+                      accessibilityLabel="Listen to safety summary aloud"
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: 8,
+                        marginTop: 12,
+                        paddingVertical: 10,
+                        borderRadius: RADIUS.full,
+                        backgroundColor: COLORS.brandGreenSoft,
+                        borderWidth: 1,
+                        borderColor: COLORS.borderGreen,
+                      }}
+                    >
+                      <Ionicons name="volume-high" size={16} color={COLORS.brandGreenDark} />
+                      <Text style={{ fontSize: 13, fontWeight: '700', color: COLORS.brandGreenDark }}>
+                        Listen to Safety Summary
+                      </Text>
+                    </TouchableOpacity>
                   </SectionCard>
 
                   <SectionCard

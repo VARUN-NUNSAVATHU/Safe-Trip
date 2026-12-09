@@ -13,6 +13,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, RADIUS, SPACING, SHADOWS } from '../utils/theme';
+import { useSafeRouteOptional } from '../hooks/useSafeRouteState';
 
 interface SafeButtonProps {
   title: string;
@@ -25,6 +26,8 @@ interface SafeButtonProps {
   style?: ViewStyle;
   textStyle?: TextStyle;
   showArrow?: boolean;
+  accessibilityLabel?: string;
+  accessibilityHint?: string;
 }
 
 export const SafeButton: React.FC<SafeButtonProps> = ({
@@ -38,7 +41,14 @@ export const SafeButton: React.FC<SafeButtonProps> = ({
   style,
   textStyle,
   showArrow = false,
+  accessibilityLabel,
+  accessibilityHint,
 }) => {
+  const safeRoute = useSafeRouteOptional();
+  const accessPrefs = safeRoute?.settings?.accessibility;
+  const highContrast = Boolean(accessPrefs?.highContrastMode);
+  const largeTargets = Boolean(accessPrefs?.largeTouchTargets);
+
   const handlePress = () => {
     try {
       if (Platform.OS !== 'web') {
@@ -51,24 +61,36 @@ export const SafeButton: React.FC<SafeButtonProps> = ({
   };
 
   const getPaddingStyle = (): ViewStyle => {
+    const minHeight = largeTargets ? 58 : size === 'sm' ? 38 : size === 'lg' ? 54 : 46;
     switch (size) {
       case 'sm':
-        return { paddingVertical: 8, paddingHorizontal: 16, borderRadius: RADIUS.full };
+        return {
+          paddingVertical: largeTargets ? 14 : 8,
+          paddingHorizontal: largeTargets ? 20 : 16,
+          minHeight,
+          borderRadius: RADIUS.full,
+        };
       case 'lg':
-        return { paddingVertical: 18, paddingHorizontal: 30, borderRadius: RADIUS.full };
+        return {
+          paddingVertical: largeTargets ? 20 : 18,
+          paddingHorizontal: 30,
+          minHeight: Math.max(minHeight, 56),
+          borderRadius: RADIUS.full,
+        };
       case 'md':
       default:
-        return { paddingVertical: 14, paddingHorizontal: 24, borderRadius: RADIUS.full };
+        return {
+          paddingVertical: largeTargets ? 17 : 14,
+          paddingHorizontal: 24,
+          minHeight,
+          borderRadius: RADIUS.full,
+        };
     }
   };
 
   const getFontSize = (): number => {
-    switch (size) {
-      case 'sm': return 13;
-      case 'lg': return 17;
-      case 'md':
-      default: return 15;
-    }
+    const base = size === 'sm' ? 13 : size === 'lg' ? 17 : 15;
+    return largeTargets ? base + 2 : base;
   };
 
   const getArrowSize = (): number => {
@@ -86,12 +108,24 @@ export const SafeButton: React.FC<SafeButtonProps> = ({
   const isGhost = variant === 'ghost';
 
   const textColor = isOutline || isGhost
-    ? (isOutline ? COLORS.textPrimary : COLORS.brandGreenDark)
+    ? (highContrast ? '#0A0F1A' : isOutline ? COLORS.textPrimary : COLORS.brandGreenDark)
     : COLORS.white;
 
   const padding = getPaddingStyle();
   const fontSize = getFontSize();
   const arrowSize = getArrowSize();
+
+  const accessibilityProps = {
+    accessible: true,
+    accessibilityRole: 'button' as const,
+    accessibilityLabel: accessibilityLabel || title,
+    ...(accessibilityHint ? { accessibilityHint } : {}),
+    accessibilityState: { disabled: Boolean(disabled || loading), busy: Boolean(loading) },
+  };
+
+  const highContrastBorder: ViewStyle = highContrast
+    ? { borderWidth: 2, borderColor: '#0A0F1A' }
+    : {};
 
   const innerContent = loading ? (
     <ActivityIndicator color={textColor} size="small" />
@@ -132,11 +166,12 @@ export const SafeButton: React.FC<SafeButtonProps> = ({
         activeOpacity={0.85}
         onPress={handlePress}
         disabled={disabled || loading}
-        style={[styles.base, disabled && styles.disabled, style]}
+        style={[styles.base, disabled && styles.disabled, highContrastBorder, style]}
+        {...accessibilityProps}
         {...webProps}
       >
         <LinearGradient
-          colors={['#52D14F', '#42B83F', '#2E8B2B']}
+          colors={highContrast ? ['#15803D', '#166534', '#14532D'] : ['#52D14F', '#42B83F', '#2E8B2B']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           pointerEvents="none"
@@ -168,11 +203,12 @@ export const SafeButton: React.FC<SafeButtonProps> = ({
         activeOpacity={0.85}
         onPress={handlePress}
         disabled={disabled || loading}
-        style={[styles.base, disabled && styles.disabled, style]}
+        style={[styles.base, disabled && styles.disabled, highContrastBorder, style]}
+        {...accessibilityProps}
         {...webProps}
       >
         <LinearGradient
-          colors={['#FB923C', '#F97316', '#EA580C']}
+          colors={highContrast ? ['#C2410C', '#9A3412', '#7C2D12'] : ['#FB923C', '#F97316', '#EA580C']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           pointerEvents="none"
@@ -206,9 +242,11 @@ export const SafeButton: React.FC<SafeButtonProps> = ({
           styles.base,
           styles.navyBtn,
           padding,
+          highContrastBorder,
           disabled && styles.disabled,
           style,
         ]}
+        {...accessibilityProps}
         {...webProps}
       >
         {innerContent}
@@ -226,9 +264,11 @@ export const SafeButton: React.FC<SafeButtonProps> = ({
           styles.base,
           styles.outlineBtn,
           padding,
+          highContrast && { borderWidth: 2, borderColor: '#0A0F1A', backgroundColor: '#FFFFFF' },
           disabled && styles.disabled,
           style,
         ]}
+        {...accessibilityProps}
         {...webProps}
       >
         {innerContent}
@@ -243,6 +283,7 @@ export const SafeButton: React.FC<SafeButtonProps> = ({
       onPress={handlePress}
       disabled={disabled || loading}
       style={[styles.base, padding, disabled && styles.disabled, style]}
+      {...accessibilityProps}
       {...webProps}
     >
       {innerContent}

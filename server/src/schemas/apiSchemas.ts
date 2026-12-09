@@ -89,6 +89,7 @@ export const startTripSchema = z.object({
   transportMode: z.enum(['Car', 'Transit', 'Walking', 'Bicycle']).optional().default('Transit'),
   notes: z.string().trim().max(500).optional().default(''),
   waypoints: z.array(z.any()).optional().default([]),
+  accessibilityNeeds: z.array(z.string().trim().max(60)).max(10).optional().default([]),
 });
 
 export const updateTripLocationSchema = z.object({
@@ -135,6 +136,7 @@ export const safetyAdviceSchema = z.object({
   distanceKm: z.coerce.number().min(0.1).max(2000).optional().default(5.0),
   hourOfDay: z.coerce.number().int().min(0).max(23).optional(),
   userQuery: z.string().trim().max(1000).optional(),
+  wheelchairFriendly: z.boolean().optional().default(false),
 });
 
 // Payment schemas

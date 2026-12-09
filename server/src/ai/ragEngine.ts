@@ -65,6 +65,24 @@ const SAFETY_KNOWLEDGE_BASE: SafetyDocument[] = [
     content:
       'On buses and metro: sit near the driver or populated carriages during off-peak hours, verify last-mile transport before alighting, and pre-arm arrival alerts.',
   },
+  {
+    id: 'kb_accessible_transit',
+    category: 'Mobility & Step-Free Access',
+    keywords: [
+      'wheelchair',
+      'step-free',
+      'accessible',
+      'accessibility',
+      'ramp',
+      'elevator',
+      'curb',
+      'disability',
+      'assistive',
+      'mobility',
+    ],
+    content:
+      'For step-free and assistive travel: prioritize level-boarding transit bays and curb-cut crossings, verify elevator status at major junctions, allow 25% extra transfer buffer time, and keep spoken or visual arrival alerts active.',
+  },
 ];
 
 const VECTOR_DIM = 64;

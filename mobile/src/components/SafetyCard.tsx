@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, StyleProp, ViewStyle } from '
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, RADIUS, SHADOWS, SPACING } from '../utils/theme';
 import { ActiveTripState, HomeZone } from '../types';
+import { useSafeRouteOptional } from '../hooks/useSafeRouteState';
 
 interface SafetyCardProps {
   homeZone: HomeZone;
@@ -19,6 +20,8 @@ export const SafetyCard: React.FC<SafetyCardProps> = ({
   onPressActiveTrip,
   containerStyle,
 }) => {
+  const safeRoute = useSafeRouteOptional();
+  const highContrast = Boolean(safeRoute?.settings?.accessibility?.highContrastMode);
   const isTripActive = !!activeTrip;
 
   return (
@@ -27,7 +30,14 @@ export const SafetyCard: React.FC<SafetyCardProps> = ({
         <TouchableOpacity
           activeOpacity={0.9}
           onPress={onPressActiveTrip}
-          style={[styles.contentBox, styles.activeTripBox]}
+          accessibilityRole="button"
+          accessibilityLabel={`Active trip heading to ${activeTrip.destination.name}, approximately ${activeTrip.estimatedArrivalMinutes} minutes remaining`}
+          accessibilityHint="Opens live GPS journey tracking and family safety controls"
+          style={[
+            styles.contentBox,
+            styles.activeTripBox,
+            highContrast && { borderWidth: 2.5, borderColor: '#0A0F1A' },
+          ]}
         >
           <View style={styles.topRow}>
             <View style={styles.badgeTripActive}>
@@ -60,7 +70,14 @@ export const SafetyCard: React.FC<SafetyCardProps> = ({
         <TouchableOpacity
           activeOpacity={0.9}
           onPress={onPressHomeZone}
-          style={[styles.contentBox, styles.safeBox]}
+          accessibilityRole="button"
+          accessibilityLabel={`${homeZone.name || 'Home Zone'} protected, perimeter ${homeZone.radiusMeters} meters`}
+          accessibilityHint="Opens Home Zone perimeter settings"
+          style={[
+            styles.contentBox,
+            styles.safeBox,
+            highContrast && { borderWidth: 2, borderColor: '#0A0F1A' },
+          ]}
         >
           <View style={styles.topRow}>
             <View style={styles.badgeSafe}>
