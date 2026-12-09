@@ -2,7 +2,7 @@
 # Builds TypeScript backend, generates Prisma Postgres Client, and packages EJS SSR views & assets
 
 # Stage 1: Build & Compile TypeScript
-FROM node:20-alpine AS builder
+FROM node:22-alpine AS builder
 
 WORKDIR /app
 
@@ -22,7 +22,7 @@ COPY server/data ./server/data
 RUN cd server && npm run build && mkdir -p dist/evals && cp src/evals/safetyEvalSet.json dist/evals/
 
 # Stage 2: Production Lightweight Image
-FROM node:20-alpine AS runner
+FROM node:22-alpine AS runner
 
 WORKDIR /app
 
