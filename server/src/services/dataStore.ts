@@ -167,41 +167,38 @@ function saveToDisk() {
 function loadFromDisk() {
   try {
     ensureDataDir();
-    if (!fs.existsSync(dataFilePath)) {
-      saveToDisk();
-      return;
-    }
+    if (fs.existsSync(dataFilePath)) {
+      const raw = fs.readFileSync(dataFilePath, 'utf8');
+      const data = JSON.parse(raw);
 
-    const raw = fs.readFileSync(dataFilePath, 'utf8');
-    const data = JSON.parse(raw);
-
-    if (Array.isArray(data.users) && data.users.length > 0) {
-      usersById.clear();
-      usersByEmail.clear();
-      for (const u of data.users) {
-        usersById.set(u._id, u);
-        usersByEmail.set(normalizeEmail(u.email), u);
+      if (Array.isArray(data.users) && data.users.length > 0) {
+        usersById.clear();
+        usersByEmail.clear();
+        for (const u of data.users) {
+          usersById.set(u._id, u);
+          usersByEmail.set(normalizeEmail(u.email), u);
+        }
       }
-    }
 
-    if (data.contacts) {
-      contactsByUserId.clear();
-      for (const [userId, contacts] of Object.entries(data.contacts)) {
-        contactsByUserId.set(userId, contacts as ContactData[]);
+      if (data.contacts) {
+        contactsByUserId.clear();
+        for (const [userId, contacts] of Object.entries(data.contacts)) {
+          contactsByUserId.set(userId, contacts as ContactData[]);
+        }
       }
-    }
 
-    if (data.trips) {
-      tripsByUserId.clear();
-      for (const [userId, trips] of Object.entries(data.trips)) {
-        tripsByUserId.set(userId, trips as TripData[]);
+      if (data.trips) {
+        tripsByUserId.clear();
+        for (const [userId, trips] of Object.entries(data.trips)) {
+          tripsByUserId.set(userId, trips as TripData[]);
+        }
       }
-    }
 
-    if (data.destinations) {
-      destinationsByUserId.clear();
-      for (const [userId, dests] of Object.entries(data.destinations)) {
-        destinationsByUserId.set(userId, dests as DestinationData[]);
+      if (data.destinations) {
+        destinationsByUserId.clear();
+        for (const [userId, dests] of Object.entries(data.destinations)) {
+          destinationsByUserId.set(userId, dests as DestinationData[]);
+        }
       }
     }
 
