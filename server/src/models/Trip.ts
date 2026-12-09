@@ -1,9 +1,17 @@
 import mongoose, { Schema, Document } from 'mongoose';
 
-export type TripStatus = 'PLANNED' | 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
+export type TripStatus = 'PLANNED' | 'ACTIVE' | 'SOS_ALERT' | 'COMPLETED' | 'CANCELLED';
 
+/**
+ * Trip MongoDB Schema
+ * Demonstrates Embedding vs Referencing:
+ * - REFERENCING: `userRef` references `User` collection via ObjectId (`ref: 'User'`) for `.populate()`
+ * - EMBEDDING: `startLocation`, `destination`, `waypoints`, `contactsNotified`, `sosEvents` are
+ *   embedded as snapshots so historical trip records remain immutable even if user edits contacts/destinations later.
+ */
 export interface ITrip extends Document {
   userId: string;
+  userRef?: mongoose.Types.ObjectId;
   startLocation: {
     name: string;
     latitude: number;
@@ -39,8 +47,25 @@ export interface ITrip extends Document {
     notifiedAt: Date;
     type: 'DEPARTURE' | 'ARRIVAL' | 'EMERGENCY';
   }>;
-  estimatedDurationMinutes?: number;
-  transportMode?: string;
+  sosEvents?: Array<{
+    triggeredAt: Date;
+    latitude: number;
+    longitude: number;
+    note?: string;
+  }>;
+  waypoints?: Array<{
+    name: string;
+    latitude: number;
+    longitude: number;
+    reached?: boolean;
+    reachedAt?: Date;
+  }>;
+  activeLegIndex?: number;
+  distanceKm: number;
+  estimatedDurationMinutes: number;
+  elapsedMinutes: number;
+  safetyScore?: number;
+  transportMode: string;
   notes?: string;
   createdAt: Date;
   updatedAt: Date;
@@ -49,6 +74,7 @@ export interface ITrip extends Document {
 const TripSchema: Schema = new Schema(
   {
     userId: { type: String, required: true, index: true },
+    userRef: { type: Schema.Types.ObjectId, ref: 'User', index: true },
     startLocation: {
       name: { type: String, default: 'Home' },
       latitude: { type: Number, required: true },
@@ -64,7 +90,7 @@ const TripSchema: Schema = new Schema(
     startTime: { type: Date, default: Date.now },
     status: {
       type: String,
-      enum: ['PLANNED', 'ACTIVE', 'COMPLETED', 'CANCELLED'],
+      enum: ['PLANNED', 'ACTIVE', 'SOS_ALERT', 'COMPLETED', 'CANCELLED'],
       default: 'ACTIVE',
       index: true,
     },
@@ -91,7 +117,28 @@ const TripSchema: Schema = new Schema(
         type: { type: String, enum: ['DEPARTURE', 'ARRIVAL', 'EMERGENCY'], default: 'DEPARTURE' },
       },
     ],
+    sosEvents: [
+      {
+        triggeredAt: { type: Date, default: Date.now },
+        latitude: { type: Number, required: true },
+        longitude: { type: Number, required: true },
+        note: { type: String, default: '' },
+      },
+    ],
+    waypoints: [
+      {
+        name: { type: String },
+        latitude: { type: Number },
+        longitude: { type: Number },
+        reached: { type: Boolean, default: false },
+        reachedAt: { type: Date },
+      },
+    ],
+    activeLegIndex: { type: Number, default: 0 },
+    distanceKm: { type: Number, default: 5.0 },
     estimatedDurationMinutes: { type: Number, default: 25 },
+    elapsedMinutes: { type: Number, default: 0 },
+    safetyScore: { type: Number },
     transportMode: { type: String, default: 'Transit' },
     notes: { type: String, default: '' },
   },
@@ -108,5 +155,8 @@ const TripSchema: Schema = new Schema(
     },
   }
 );
+
+TripSchema.index({ userId: 1, status: 1, createdAt: -1 });
+TripSchema.index({ transportMode: 1, status: 1 });
 
 export const Trip = mongoose.model<ITrip>('Trip', TripSchema);

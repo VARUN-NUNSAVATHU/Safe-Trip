@@ -14,8 +14,11 @@ export interface UserData {
   name: string;
   email: string;
   password?: string;
+  role?: 'user' | 'admin' | 'moderator';
   phone?: string;
+  avatarUrl?: string;
   pushToken?: string;
+  subscriptionTier?: 'FREE' | 'FAMILY_SHIELD_PLUS';
   homeZone: {
     name: string;
     latitude: number;
@@ -71,9 +74,18 @@ export interface TripData {
   endLocation?: any;
   startTime: Date | string;
   endTime?: Date | string;
-  status: 'ACTIVE' | 'COMPLETED' | 'CANCELLED' | 'PLANNED';
+  status: 'ACTIVE' | 'SOS_ALERT' | 'COMPLETED' | 'CANCELLED' | 'PLANNED';
   contactsNotified?: any[];
+  sosEvents?: Array<{
+    triggeredAt: Date | string;
+    latitude: number;
+    longitude: number;
+    note?: string;
+  }>;
+  distanceKm?: number;
   estimatedDurationMinutes?: number;
+  elapsedMinutes?: number;
+  safetyScore?: number;
   transportMode?: string;
   notes?: string;
   waypoints?: Array<{
@@ -294,6 +306,10 @@ export const dataStore = {
     return usersByEmail.get(normalizeEmail(email)) || null;
   },
 
+  getAllUsers(): UserData[] {
+    return Array.from(usersById.values());
+  },
+
   updateUser(userId: string, partial: Partial<UserData>): UserData | null {
     const existing = usersById.get(userId);
     if (!existing) return null;
@@ -355,9 +371,25 @@ export const dataStore = {
     return tripsByUserId.get(userId) || [];
   },
 
+  getAllTrips(): TripData[] {
+    const all: TripData[] = [];
+    for (const list of tripsByUserId.values()) {
+      all.push(...list);
+    }
+    return all;
+  },
+
+  findTripById(tripId: string): TripData | null {
+    for (const list of tripsByUserId.values()) {
+      const found = list.find((t) => t._id === tripId || t.id === tripId);
+      if (found) return found;
+    }
+    return null;
+  },
+
   getActiveTrip(userId: string): TripData | null {
     const list = tripsByUserId.get(userId) || [];
-    return list.find((t) => t.status === 'ACTIVE') || null;
+    return list.find((t) => t.status === 'ACTIVE' || t.status === 'SOS_ALERT') || null;
   },
 
   addUserTrip(userId: string, trip: Omit<TripData, '_id' | 'id' | 'userId'>): TripData {
