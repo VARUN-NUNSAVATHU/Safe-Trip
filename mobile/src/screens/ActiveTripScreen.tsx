@@ -7,6 +7,8 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Share,
+  Platform,
+  Linking,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -223,18 +225,41 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
     }
   };
 
-  // Share Live Ride (links to Server-Side Rendered Live Family Tracker)
+  // Share Live Ride (links to Server-Side Rendered Live Family Tracker with clipboard fallback on Desktop Web)
   const handleShareLiveRide = async () => {
+    const liveUrl = socketClient.getLiveTrackerUrl(activeTrip.id || 'current');
+    const shareMessage = `I am travelling to ${activeTrip.destination.name}. Expected arrival: ${formattedArrivalTime}. Track my live journey on SafeTrip: ${liveUrl}`;
+
+    let shared = false;
     try {
-      const liveUrl = socketClient.getLiveTrackerUrl(activeTrip.id || 'current');
-      await Share.share({
-        title: 'SafeTrip Live Ride Tracking',
-        message: `I am travelling to ${activeTrip.destination.name}. Expected arrival: ${formattedArrivalTime}. Track my live journey on SafeTrip: ${liveUrl}`,
-      });
+      if (Platform.OS !== 'web' || (typeof navigator !== 'undefined' && typeof (navigator as any).share === 'function')) {
+        await Share.share({
+          title: 'SafeTrip Live Ride Tracking',
+          message: shareMessage,
+        });
+        shared = true;
+      }
+    } catch {
+      // Fall back to clipboard on desktop web
+    }
+
+    if (!shared && Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.clipboard) {
+      await navigator.clipboard.writeText(liveUrl).catch(() => {});
+      shared = true;
+    }
+
+    if (shared) {
       setShareSuccess(true);
       setTimeout(() => setShareSuccess(false), 3000);
-    } catch {
-      // dismissed
+    }
+  };
+
+  const handleOpenLiveTrackerPreview = () => {
+    const liveUrl = socketClient.getLiveTrackerUrl(activeTrip.id || 'current');
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      window.open(liveUrl, '_blank', 'noopener,noreferrer');
+    } else {
+      Linking.openURL(liveUrl).catch(() => {});
     }
   };
 
@@ -649,6 +674,28 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
                 <Text style={styles.sosAlertBtnText}>Emergency SOS</Text>
               </TouchableOpacity>
             </View>
+
+            <TouchableOpacity
+              activeOpacity={0.75}
+              onPress={handleOpenLiveTrackerPreview}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 6,
+                marginTop: 10,
+                paddingVertical: 8,
+                borderRadius: RADIUS.md,
+                backgroundColor: COLORS.bgSecondary,
+                borderWidth: 1,
+                borderColor: COLORS.grayBorder,
+              }}
+            >
+              <Ionicons name="open-outline" size={14} color={COLORS.brandGreenDark} />
+              <Text style={{ fontSize: 12.5, fontWeight: '700', color: COLORS.brandGreenDark }}>
+                Preview Live Family Tracker
+              </Text>
+            </TouchableOpacity>
           </View>
 
           {/* Emergency SOS Notice */}
