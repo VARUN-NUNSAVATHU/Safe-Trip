@@ -1,10 +1,19 @@
 import { Router } from 'express';
 import { requireAuth } from '../middleware/auth.js';
+import { validateBody, validateParams } from '../middleware/validate.js';
+import {
+  startTripSchema,
+  updateTripLocationSchema,
+  completeTripSchema,
+  sosTriggerSchema,
+  idParamSchema,
+} from '../schemas/apiSchemas.js';
 import {
   startTrip,
   advanceTripLeg,
   finishTrip,
   cancelTripHandler,
+  triggerSosHandler,
   updateLocation,
   getActiveTrip,
   getTripHistory,
@@ -14,15 +23,15 @@ import {
 
 const router = Router();
 
-// In MVP foundation, auth is supported with soft fallback for local development & testing
-router.post('/start', requireAuth, startTrip);
-router.post('/:id/advance-leg', requireAuth, advanceTripLeg);
-router.post('/:id/location', requireAuth, updateLocation);
-router.post('/:id/complete', requireAuth, finishTrip);
-router.post('/:id/cancel', requireAuth, cancelTripHandler);
+router.post('/start', requireAuth, validateBody(startTripSchema), startTrip);
+router.post('/:id/advance-leg', requireAuth, validateParams(idParamSchema), advanceTripLeg);
+router.post('/:id/location', requireAuth, validateParams(idParamSchema), validateBody(updateTripLocationSchema), updateLocation);
+router.post('/:id/sos', requireAuth, validateParams(idParamSchema), validateBody(sosTriggerSchema), triggerSosHandler);
+router.post('/:id/complete', requireAuth, validateParams(idParamSchema), validateBody(completeTripSchema), finishTrip);
+router.post('/:id/cancel', requireAuth, validateParams(idParamSchema), cancelTripHandler);
 router.get('/active', requireAuth, getActiveTrip);
 router.get('/history', requireAuth, getTripHistory);
 router.delete('/history/clear', requireAuth, clearTripHistoryHandler);
-router.delete('/:id', requireAuth, deleteTripHandler);
+router.delete('/:id', requireAuth, validateParams(idParamSchema), deleteTripHandler);
 
 export default router;

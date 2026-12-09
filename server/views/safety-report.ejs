@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeTrip Safety Report — <%= tripId %></title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #F7FBF7; color: #101828; padding: 24px; }
+    .container { max-width: 760px; margin: 0 auto; background: #fff; padding: 28px; border-radius: 16px; border: 1px solid #E4E7EC; }
+    h1 { color: #369E33; font-size: 22px; margin-bottom: 8px; }
+    .meta { color: #64748B; font-size: 14px; margin-bottom: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    th, td { border-bottom: 1px solid #E2E8F0; text-align: left; padding: 10px 8px; font-size: 14px; }
+    th { color: #475569; font-size: 12px; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <div class="container" data-ssr="true">
+    <h1>SafeTrip Journey Safety Certificate</h1>
+    <p class="meta">Server-Side Rendered Audit • Trip ID: <code><%= tripId %></code></p>
+    <% if (found && trip) { %>
+      <p><strong>Traveler:</strong> <%= travelerName %></p>
+      <p><strong>Route:</strong> <%= trip.startLocation?.name || 'Origin' %> → <%= trip.destination?.name %></p>
+      <p><strong>Status:</strong> <%= trip.status %> | <strong>Mode:</strong> <%= trip.transportMode %></p>
+      <p><strong>Safety Score:</strong> <%= trip.safetyScore ?? 92 %>/100</p>
+    <% } else { %>
+      <p>Trip <code><%= tripId %></code> was not found.</p>
+    <% } %>
+
+    <h3 style="margin-top:24px;">Platform Relational Safety Summary (<%= relationalSummary.source %>)</h3>
+    <table>
+      <thead><tr><th>Traveler</th><th>Total Trips</th><th>Distance (km)</th><th>Completed</th></tr></thead>
+      <tbody>
+        <% for (const row of relationalSummary.rows.slice(0, 10)) { %>
+          <tr>
+            <td><%= row.userName %></td>
+            <td><%= row.totalTrips %></td>
+            <td><%= row.totalDistanceKm %></td>
+            <td><%= row.completedTripsCount %></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>
