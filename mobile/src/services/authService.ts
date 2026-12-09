@@ -72,6 +72,8 @@ export const authService = {
           name: rawUser.name && rawUser.name !== 'Alex Johnson' ? rawUser.name : fallbackName,
           email: rawUser.email || cleanEmail,
           phone: rawUser.phone || '',
+          avatarUrl: rawUser.avatarUrl || '',
+          subscriptionTier: rawUser.subscriptionTier || 'FREE',
           homeZone: rawUser.homeZone,
         };
 
@@ -166,6 +168,8 @@ export const authService = {
           name: rawUser.name || name,
           email: rawUser.email || email,
           phone: rawUser.phone || phone,
+          avatarUrl: rawUser.avatarUrl || '',
+          subscriptionTier: rawUser.subscriptionTier || 'FREE',
           homeZone: rawUser.homeZone,
         };
 

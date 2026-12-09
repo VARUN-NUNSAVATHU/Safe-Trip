@@ -24,6 +24,8 @@ import { WebHeader } from '../components/WebHeader';
 import { useResponsiveLayout } from '../hooks/useResponsiveLayout';
 import { locationService } from '../services/locationService';
 import { destinationService, RouteEstimatesMap } from '../services/destinationService';
+import { API_BASE_URL } from '../services/apiConfig';
+import { authService } from '../services/authService';
 import { IMAGES } from '../utils/imageAssets';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'StartTrip'>;
@@ -137,6 +139,12 @@ export const StartTripScreen: React.FC<Props> = ({ route, navigation }) => {
   const [routeEstimates, setRouteEstimates] = useState<RouteEstimatesMap | null>(null);
   const [isCalculatingRoute, setIsCalculatingRoute] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
+  const [routeSafetyPreview, setRouteSafetyPreview] = useState<{
+    safetyScore: number;
+    riskLevel: string;
+    weatherStatus: string;
+    temperatureC?: number;
+  } | null>(null);
 
   // Prevent search dropdown re-opening or geocoding overwrite right after selecting a suggestion
   const suppressSearchRef = useRef(false);
@@ -365,6 +373,52 @@ export const StartTripScreen: React.FC<Props> = ({ route, navigation }) => {
   const formattedArrivalTime = arrivalDate
     ? arrivalDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     : '--:--';
+
+  // Fetch compact route weather & safety indicator whenever destination or mode changes
+  useEffect(() => {
+    if (!hasDestinationSelected) {
+      setRouteSafetyPreview(null);
+      return;
+    }
+
+    const controller = new AbortController();
+    authService
+      .getStoredToken()
+      .then((token) =>
+        fetch(`${API_BASE_URL}/ai/safety-advice`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          signal: controller.signal,
+          body: JSON.stringify({
+            originName: startLocation.name || 'Home Zone',
+            originLat: startLocation.latitude,
+            originLon: startLocation.longitude,
+            destinationName: activeDestName,
+            destinationLat: activeDestLat,
+            destinationLon: activeDestLon,
+            transportMode,
+            distanceKm: Math.max(0.5, activeDistanceKm || 5),
+          }),
+        })
+      )
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (json?.success && json.data) {
+          setRouteSafetyPreview({
+            safetyScore: json.data.safetyScore,
+            riskLevel: json.data.riskLevel,
+            weatherStatus: json.data.weatherCondition?.status || 'Clear',
+            temperatureC: json.data.weatherCondition?.temperatureC,
+          });
+        }
+      })
+      .catch(() => {});
+
+    return () => controller.abort();
+  }, [hasDestinationSelected, activeDestName, activeDestLat, activeDestLon, transportMode, activeDistanceKm, startLocation.name, startLocation.latitude, startLocation.longitude]);
 
   const getModeDuration = (mode: TransportModeOption) => {
     if (!hasDestinationSelected) {
@@ -933,6 +987,35 @@ export const StartTripScreen: React.FC<Props> = ({ route, navigation }) => {
               height={isWideDesktop ? 410 : 340}
             />
           </View>
+
+          {/* Compact Pre-Trip Weather & Safety Indicator */}
+          {hasDestinationSelected && routeSafetyPreview && (
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => navigation.navigate('SafetyCopilot')}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                backgroundColor: COLORS.white,
+                borderWidth: 1,
+                borderColor: COLORS.grayBorder,
+                borderRadius: RADIUS.md,
+                paddingHorizontal: 14,
+                paddingVertical: 10,
+                marginBottom: SPACING.sm,
+              }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
+                <Ionicons name="partly-sunny-outline" size={16} color={COLORS.brandGreen} />
+                <Text style={{ fontSize: 12.5, fontWeight: '600', color: COLORS.textPrimary }} numberOfLines={1}>
+                  {routeSafetyPreview.weatherStatus}
+                  {typeof routeSafetyPreview.temperatureC === 'number' ? ` (${routeSafetyPreview.temperatureC}°C)` : ''} • Safety {routeSafetyPreview.safetyScore}/100
+                </Text>
+              </View>
+              <Text style={{ fontSize: 12, fontWeight: '700', color: COLORS.brandGreen }}>Details →</Text>
+            </TouchableOpacity>
+          )}
 
           {/* ========================================================
               4. FAMILY SAFEGUARD SUMMARY

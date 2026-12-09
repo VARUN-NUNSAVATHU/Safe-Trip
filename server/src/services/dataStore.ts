@@ -82,6 +82,11 @@ export interface TripData {
     longitude: number;
     note?: string;
   }>;
+  locationHistory?: Array<{
+    latitude: number;
+    longitude: number;
+    timestamp: Date | string;
+  }>;
   distanceKm?: number;
   estimatedDurationMinutes?: number;
   elapsedMinutes?: number;
@@ -199,12 +204,19 @@ function loadFromDisk() {
       }
     }
 
+    const DEMO_HASH = '$2b$10$llIJVdoSKDFDx/VdSoGvGuHwWvwEV99UNOP9RbtzOznwFaqJjhiV.';
+    const existingDemo = usersByEmail.get('demo@safetrip.app');
+    if (existingDemo && existingDemo.password === '$2b$10$Z7.yTyaLz/1oe.erYeCMC.ZX8O.oyfKXlUwxJtHylXMljlFWhSo7W') {
+      existingDemo.password = DEMO_HASH;
+      saveToDisk();
+    }
+
     if (!usersByEmail.has('demo@safetrip.app')) {
       const demoUser: UserData = {
         _id: 'user_demo_account',
         name: 'Demo Commuter',
         email: 'demo@safetrip.app',
-        password: '$2b$10$Z7.yTyaLz/1oe.erYeCMC.ZX8O.oyfKXlUwxJtHylXMljlFWhSo7W',
+        password: DEMO_HASH,
         phone: '+1 (555) 014-4920',
         homeZone: {
           name: 'Home Sanctuary',

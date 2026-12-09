@@ -18,6 +18,7 @@ import { ContactItem } from '../components/ContactItem';
 import { SafeButton } from '../components/SafeButton';
 import { WebHeader } from '../components/WebHeader';
 import { useResponsiveLayout } from '../hooks/useResponsiveLayout';
+import { ErrorBanner } from '../components/ui/ErrorBanner';
 import { IMAGES } from '../utils/imageAssets';
 
 export const ContactsScreen: React.FC = () => {
@@ -35,9 +36,10 @@ export const ContactsScreen: React.FC = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [relationship, setRelationship] = useState<FamilyContact['relationship']>('Parent' as any);
+  const [relationship, setRelationship] = useState<FamilyContact['relationship']>('Mother');
   const [isSaving, setIsSaving] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const relationshipOptions: FamilyContact['relationship'][] = [
     'Mother',
@@ -50,8 +52,12 @@ export const ContactsScreen: React.FC = () => {
   ];
 
   const handleSaveContact = async () => {
-    if (!name.trim() || !phone.trim()) return;
+    if (!name.trim() || !phone.trim()) {
+      setErrorMsg('Please enter both a contact name and phone number.');
+      return;
+    }
 
+    setErrorMsg(null);
     setIsSaving(true);
     try {
       await addContact({
@@ -66,8 +72,8 @@ export const ContactsScreen: React.FC = () => {
       setName('');
       setPhone('');
       setModalVisible(false);
-    } catch (e) {
-      console.warn('[ContactsScreen] Error adding contact:', e);
+    } catch (e: any) {
+      setErrorMsg(e?.message || 'Unable to save family contact.');
     } finally {
       setIsSaving(false);
     }
@@ -103,6 +109,13 @@ export const ContactsScreen: React.FC = () => {
         showsVerticalScrollIndicator={false}
       >
         <View style={[styles.responsiveShell, isDesktopWeb && styles.webResponsiveShell]}>
+          {errorMsg && (
+            <ErrorBanner
+              title="Contact Notice"
+              message={errorMsg}
+              onDismiss={() => setErrorMsg(null)}
+            />
+          )}
           {!isDesktopWeb && (
             <ScreenHeader
               title="Family Contacts"

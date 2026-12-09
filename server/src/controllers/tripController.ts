@@ -5,6 +5,7 @@ import {
   completeTrip,
   cancelTrip,
   triggerTripSOS,
+  checkInTrip,
   updateTripLocation,
   getActiveTripService,
   getTripHistoryService,
@@ -110,6 +111,23 @@ export const triggerSosHandler = async (req: AuthRequest, res: Response, next: N
     res.status(200).json({
       success: true,
       message: 'Emergency SOS broadcast sent to family contacts & live tracker',
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const checkInTripHandler = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const userId = req.user!.userId;
+    const id = String(req.params.id);
+    const { extraMinutes, note } = req.body;
+    const result = await checkInTrip(id, userId, extraMinutes, note);
+
+    res.status(200).json({
+      success: true,
+      message: 'Safety check-in confirmed and shared with family.',
       data: result,
     });
   } catch (error) {

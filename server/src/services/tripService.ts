@@ -54,6 +54,13 @@ export const createTrip = async (userId: string, tripData: any) => {
         startTime,
         status,
         currentLocation: tripData.currentLocation || tripData.startLocation,
+        locationHistory: [
+          {
+            latitude: (tripData.currentLocation || tripData.startLocation).latitude,
+            longitude: (tripData.currentLocation || tripData.startLocation).longitude,
+            timestamp: startTime,
+          },
+        ],
         contactsNotified: notifiedList,
         distanceKm,
         estimatedDurationMinutes: tripData.estimatedDurationMinutes || 25,
@@ -103,6 +110,13 @@ export const createTrip = async (userId: string, tripData: any) => {
     startTime,
     status,
     currentLocation: tripData.currentLocation || tripData.startLocation,
+    locationHistory: [
+      {
+        latitude: (tripData.currentLocation || tripData.startLocation).latitude,
+        longitude: (tripData.currentLocation || tripData.startLocation).longitude,
+        timestamp: startTime,
+      },
+    ],
     contactsNotified:
       notifiedList.length > 0
         ? notifiedList
@@ -154,6 +168,13 @@ export const updateTripLocation = async (
 
       if (trip) {
         trip.currentLocation = locUpdate as any;
+        const history = trip.locationHistory || [];
+        history.push({
+          latitude: location.latitude,
+          longitude: location.longitude,
+          timestamp: locUpdate.timestamp,
+        });
+        trip.locationHistory = history.slice(-50);
         trip.elapsedMinutes = Math.max(
           0,
           Math.round((Date.now() - new Date(trip.startTime).getTime()) / 60000)
@@ -164,10 +185,70 @@ export const updateTripLocation = async (
     } catch {}
   }
 
-  const memTrip = dataStore.updateUserTrip(tripId, userId, { currentLocation: locUpdate });
+  const existingMem = dataStore.getUserTrips(userId).find((t) => t.id === tripId || t._id === tripId);
+  const nextHistory = [
+    ...(existingMem?.locationHistory || []),
+    {
+      latitude: location.latitude,
+      longitude: location.longitude,
+      timestamp: locUpdate.timestamp,
+    },
+  ].slice(-50);
+
+  const memTrip = dataStore.updateUserTrip(tripId, userId, {
+    currentLocation: locUpdate,
+    locationHistory: nextHistory,
+  });
   if (memTrip) return memTrip;
 
   return { id: tripId, currentLocation: locUpdate };
+};
+
+export const checkInTrip = async (
+  tripId: string,
+  userId: string,
+  extraMinutes = 15,
+  note?: string
+) => {
+  const existingMem = dataStore.getUserTrips(userId).find((t) => t.id === tripId || t._id === tripId);
+  let updatedEta = (existingMem?.estimatedDurationMinutes || 25) + extraMinutes;
+
+  if (isDbConnected() && mongoose.isValidObjectId(tripId)) {
+    try {
+      const trip = await Trip.findOne({ _id: tripId, userId });
+      if (trip) {
+        trip.estimatedDurationMinutes = (trip.estimatedDurationMinutes || 25) + extraMinutes;
+        if (trip.status === 'SOS_ALERT') {
+          assertValidTripTransition(trip.status, 'ACTIVE');
+          trip.status = 'ACTIVE';
+        }
+        await trip.save();
+        updatedEta = trip.estimatedDurationMinutes;
+      }
+    } catch {}
+  }
+
+  if (existingMem) {
+    const nextStatus = existingMem.status === 'SOS_ALERT' ? 'ACTIVE' : existingMem.status;
+    dataStore.updateUserTrip(tripId, userId, {
+      estimatedDurationMinutes: updatedEta,
+      status: nextStatus,
+    });
+  }
+
+  socketService.emitTripStatus({
+    tripId,
+    status: 'ACTIVE',
+    message: note || `Traveler checked in safe (+${extraMinutes} min added to ETA).`,
+    timestamp: new Date().toISOString(),
+  });
+
+  return {
+    tripId,
+    status: 'ACTIVE',
+    estimatedDurationMinutes: updatedEta,
+    checkedInAt: new Date().toISOString(),
+  };
 };
 
 export const triggerTripSOS = async (

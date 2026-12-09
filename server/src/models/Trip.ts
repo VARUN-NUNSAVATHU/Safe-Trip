@@ -53,6 +53,11 @@ export interface ITrip extends Document {
     longitude: number;
     note?: string;
   }>;
+  locationHistory?: Array<{
+    latitude: number;
+    longitude: number;
+    timestamp: Date;
+  }>;
   waypoints?: Array<{
     name: string;
     latitude: number;
@@ -123,6 +128,13 @@ const TripSchema: Schema = new Schema(
         latitude: { type: Number, required: true },
         longitude: { type: Number, required: true },
         note: { type: String, default: '' },
+      },
+    ],
+    locationHistory: [
+      {
+        latitude: { type: Number, required: true },
+        longitude: { type: Number, required: true },
+        timestamp: { type: Date, default: Date.now },
       },
     ],
     waypoints: [

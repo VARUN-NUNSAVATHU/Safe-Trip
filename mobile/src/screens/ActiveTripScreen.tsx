@@ -49,6 +49,9 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
   const [isCompleting, setIsCompleting] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
   const [shareSuccess, setShareSuccess] = useState(false);
+  const [checkInPromptVisible, setCheckInPromptVisible] = useState(false);
+  const [isCheckingIn, setIsCheckingIn] = useState(false);
+  const [checkInConfirmed, setCheckInConfirmed] = useState(false);
 
   // Automated destination arrival listener: seamlessly navigates to TripCompleted
   useEffect(() => {
@@ -85,21 +88,33 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
     const tripId = activeTrip.id;
     let activeSocket: any = null;
 
-    socketClient
+      socketClient
       .joinTripRoom(tripId)
       .then((socket) => {
         activeSocket = socket;
         socket.on('trip:sos', () => {
           setShowEmergencyNotice(true);
         });
+        socket.on('trip:stale_warning', () => {
+          setCheckInPromptVisible(true);
+        });
       })
       .catch(() => {});
 
     return () => {
       activeSocket?.off('trip:sos');
+      activeSocket?.off('trip:stale_warning');
       socketClient.leaveTripRoom(tripId);
     };
   }, [activeTrip?.id]);
+
+  // Surface a calm check-in prompt if journey exceeds expected ETA by >5 minutes
+  useEffect(() => {
+    if (!activeTrip || checkInConfirmed) return;
+    if (elapsedMinutes >= (activeTrip.estimatedArrivalMinutes || 25) + 5) {
+      setCheckInPromptVisible(true);
+    }
+  }, [activeTrip, elapsedMinutes, checkInConfirmed]);
 
   // Stream live GPS location pings over WebSocket whenever position updates
   useEffect(() => {
@@ -220,6 +235,31 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
       setTimeout(() => setShareSuccess(false), 3000);
     } catch {
       // dismissed
+    }
+  };
+
+  // Confirm traveler is safe and extend ETA by 15 minutes
+  const handleSafetyCheckIn = async () => {
+    if (!activeTrip?.id || isCheckingIn) return;
+    setIsCheckingIn(true);
+    try {
+      const token = await authService.getStoredToken();
+      if (token) {
+        await fetch(`${API_BASE_URL}/trips/${activeTrip.id}/checkin`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ extraMinutes: 15 }),
+        });
+      }
+      setCheckInPromptVisible(false);
+      setCheckInConfirmed(true);
+    } catch {
+      setCheckInPromptVisible(false);
+    } finally {
+      setIsCheckingIn(false);
     }
   };
 
@@ -542,6 +582,29 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
                 </TouchableOpacity>
               </View>
             </View>
+
+            {/* Safety Check-In Banner when trip runs past expected ETA */}
+            {checkInPromptVisible && (
+              <View style={styles.emergencyNoticeBox}>
+                <View style={styles.emergencyNoticeHeader}>
+                  <Ionicons name="time-outline" size={20} color={COLORS.warningOrange} />
+                  <Text style={styles.emergencyNoticeTitle}>Running a little late?</Text>
+                </View>
+                <Text style={styles.emergencyNoticeBody}>
+                  Your trip passed its estimated arrival time. Let your family circle know you are safe and add 15 minutes.
+                </Text>
+                <TouchableOpacity
+                  activeOpacity={0.8}
+                  disabled={isCheckingIn}
+                  onPress={handleSafetyCheckIn}
+                  style={[styles.dismissNoticeBtn, { backgroundColor: COLORS.brandGreen, borderColor: COLORS.brandGreen }]}
+                >
+                  <Text style={[styles.dismissNoticeText, { color: COLORS.white }]}>
+                    {isCheckingIn ? 'Updating family...' : "I'm Safe (+15 min)"}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
 
             {/* Battery Optimization Strategy Note */}
             <View style={styles.batteryNoteBox}>
