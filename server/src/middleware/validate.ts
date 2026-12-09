@@ -15,12 +15,13 @@ export function validateRequest<T extends ZodTypeAny>(schema: T, target: Validat
   return (req: Request, res: Response, next: NextFunction): void => {
     const result = schema.safeParse(req[target]);
     if (!result.success) {
+      const details = formatZodIssues(result.error);
       res.status(400).json({
         success: false,
         statusCode: 400,
         error: 'Validation Error',
-        message: `Invalid request ${target}`,
-        details: formatZodIssues(result.error),
+        message: details[0]?.message || `Invalid request ${target}`,
+        details,
       });
       return;
     }

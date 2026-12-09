@@ -55,7 +55,10 @@
       </div>
 
       <div id="map"></div>
-      <div class="feed" id="ws-feed">Connecting to live WebSocket telemetry room <code>trip:<%= tripId %></code>...</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:14px;">
+        <div class="feed" id="ws-feed" style="margin-top:0;flex:1;">Connecting to live tracker...</div>
+        <a id="gmaps-link" href="https://maps.google.com/?q=<%= Number(trip.currentLocation?.latitude ?? trip.startLocation?.latitude ?? 16.4614) %>,<%= Number(trip.currentLocation?.longitude ?? trip.startLocation?.longitude ?? 80.5069) %>" target="_blank" rel="noopener noreferrer" style="background:#42B83F;color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:700;font-size:13px;">Open in Google Maps</a>
+      </div>
 
       <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
       <script src="/socket.io/socket.io.js"></script>
@@ -65,9 +68,13 @@
           var startLon = <%= Number(trip.currentLocation?.longitude ?? trip.startLocation?.longitude ?? 80.5069) %>;
           var destLat = <%= Number(trip.destination?.latitude ?? 16.5062) %>;
           var destLon = <%= Number(trip.destination?.longitude ?? 80.6480) %>;
+          var initialTrail = <%- JSON.stringify((trip.locationHistory || []).map(function(p) { return [p.latitude, p.longitude]; })) %>;
+          if (!initialTrail.length) initialTrail = [[startLat, startLon]];
 
           var map = L.map('map').setView([startLat, startLon], 13);
           L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+          var trailLine = L.polyline(initialTrail, { color: '#42B83F', weight: 4 }).addTo(map);
+          var plannedLine = L.polyline([[startLat, startLon], [destLat, destLon]], { color: '#98A2B3', weight: 2, dashArray: '6, 6' }).addTo(map);
           var marker = L.marker([startLat, startLon]).addTo(map).bindPopup('Traveler Live Position').openPopup();
           L.marker([destLat, destLon]).addTo(map).bindPopup('Destination');
 
@@ -75,18 +82,24 @@
             var socket = io();
             socket.emit('trip:join', '<%= tripId %>');
             socket.on('trip:joined', function() {
-              document.getElementById('ws-feed').textContent = 'Connected to live GPS stream. Waiting for position updates...';
+              document.getElementById('ws-feed').textContent = 'Live tracking connected. Waiting for next GPS update...';
             });
             socket.on('trip:location', function(loc) {
               marker.setLatLng([loc.latitude, loc.longitude]);
+              trailLine.addLatLng([loc.latitude, loc.longitude]);
+              plannedLine.setLatLngs([[loc.latitude, loc.longitude], [destLat, destLon]]);
               map.panTo([loc.latitude, loc.longitude]);
               document.getElementById('live-coords').textContent = loc.latitude.toFixed(4) + ', ' + loc.longitude.toFixed(4);
-              document.getElementById('ws-feed').textContent = 'Live GPS update @ ' + new Date(loc.timestamp).toLocaleTimeString();
+              document.getElementById('gmaps-link').href = 'https://maps.google.com/?q=' + loc.latitude + ',' + loc.longitude;
+              document.getElementById('ws-feed').textContent = 'Last updated @ ' + new Date(loc.timestamp).toLocaleTimeString();
             });
             socket.on('trip:status', function(ev) {
               var badge = document.getElementById('trip-status-badge');
               badge.textContent = ev.status;
               badge.className = 'badge ' + ev.status.toLowerCase();
+              if (ev.message) {
+                document.getElementById('ws-feed').textContent = ev.message;
+              }
             });
             socket.on('trip:sos', function() {
               document.getElementById('sos-banner').style.display = 'block';

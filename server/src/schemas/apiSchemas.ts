@@ -105,6 +105,11 @@ export const sosTriggerSchema = z.object({
   note: z.string().trim().max(300).optional(),
 });
 
+export const tripCheckInSchema = z.object({
+  extraMinutes: z.coerce.number().int().min(5).max(120).optional().default(15),
+  note: z.string().trim().max(200).optional(),
+});
+
 // User schemas
 export const updateHomeZoneSchema = z.object({
   name: z.string().trim().min(1).max(100).optional().default('Home'),

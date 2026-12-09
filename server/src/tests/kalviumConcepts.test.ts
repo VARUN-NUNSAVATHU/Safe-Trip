@@ -182,6 +182,22 @@ describe('SafeTrip Production Architecture & Kalvium Concepts Verification Suite
       expect(sosRes.status).toBe(200);
       expect(sosRes.body.data.status).toBe('SOS_ALERT');
 
+      // Check-In "I'm Safe (+15 min)" recovers from SOS_ALERT back to ACTIVE and extends ETA
+      const checkInRes = await request(app)
+        .post(`/api/trips/${createdTripId}/checkin`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ extraMinutes: 15, note: 'Traffic delay, all safe' });
+      expect(checkInRes.status).toBe(200);
+      expect(checkInRes.body.data.status).toBe('ACTIVE');
+      expect(checkInRes.body.data.estimatedDurationMinutes).toBe(37);
+
+      // Demo account login succeeds with real JWT
+      const demoRes = await request(app)
+        .post('/api/auth/login')
+        .send({ email: 'demo@safetrip.app', password: 'demo123' });
+      expect(demoRes.status).toBe(200);
+      expect(demoRes.body.token).toBeDefined();
+
       // Complete trip and verify invalid state transition afterward returns 409
       const completeRes = await request(app)
         .post(`/api/trips/${createdTripId}/complete`)

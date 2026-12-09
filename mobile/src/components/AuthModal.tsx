@@ -74,9 +74,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       setErrorMsg('Please enter your email and password, or use Quick Demo Mode below.');
       return;
     }
-    if (tab === 'register' && !name.trim()) {
-      setErrorMsg('Please enter your full name.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setErrorMsg('Please enter a valid email address.');
       return;
+    }
+    if (tab === 'register') {
+      if (!name.trim() || name.trim().length < 2) {
+        setErrorMsg('Please enter your full name (at least 2 characters).');
+        return;
+      }
+      if (password.length < 8) {
+        setErrorMsg('Password must be at least 8 characters.');
+        return;
+      }
     }
     setLoading(true);
     try {
