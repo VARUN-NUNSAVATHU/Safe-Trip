@@ -39,6 +39,8 @@ server/.env
 # Runtime / Test data
 server/data/*.json
 !server/data/.gitkeep
+server/uploads/
+uploads/
 
 # Temporary & backup folders
 backup_website_version/

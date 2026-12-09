@@ -19,46 +19,51 @@ SafeTrip implements and demonstrates 100% of the mandatory and optional competen
 | Concept Category | Specific Competency Demonstrated | Code / Architecture Reference |
 | :--- | :--- | :--- |
 | **AI App Eng** | Function calling / tool use | [`server/src/services/aiService.ts`](server/src/services/aiService.ts) (`SAFETY_TOOLS`) |
-| **AI App Eng** | LLM API integration | [`server/src/services/aiService.ts`](server/src/services/aiService.ts) |
-| **AI App Eng** | Structured outputs | [`server/src/routes/aiRoutes.ts`](server/src/routes/aiRoutes.ts) (`SafetyPlanOutput`) |
-| **AI App Eng** | Streaming responses (SSE) | [`server/src/routes/aiRoutes.ts`](server/src/routes/aiRoutes.ts) (`/stream-briefing`) |
-| **AI App Eng** | Prompt engineering | [`server/src/services/aiService.ts`](server/src/services/aiService.ts) |
-| **AI App Eng** | Prompt injection defenses | [`server/src/services/aiService.ts`](server/src/services/aiService.ts) (`validatePromptSafety`) |
-| **AI App Eng** | RAG — vector embeddings & retrieval | [`server/src/services/aiService.ts`](server/src/services/aiService.ts) (`retrieveSafetyKnowledge`) |
+| **AI App Eng** | LLM API integration | [`server/src/services/aiService.ts`](server/src/services/aiService.ts) (`@google/genai` `gemini-3.8-flash`) |
+| **AI App Eng** | Structured outputs | [`server/src/services/aiService.ts`](server/src/services/aiService.ts) & [`server/src/routes/aiRoutes.ts`](server/src/routes/aiRoutes.ts) (Zod-validated JSON schema) |
+| **AI App Eng** | Streaming responses (SSE) | [`server/src/routes/aiRoutes.ts`](server/src/routes/aiRoutes.ts) (`/api/ai/stream-briefing`) |
+| **AI App Eng** | Prompt engineering | [`server/src/ai/prompts.ts`](server/src/ai/prompts.ts) (Versioned XML-isolated templates & few-shot rubric) |
+| **AI App Eng** | Prompt injection defenses | [`server/src/ai/injectionDefense.ts`](server/src/ai/injectionDefense.ts) (Unicode, base64, delimiter & role-hijack defense) |
+| **AI App Eng** | RAG — vector embeddings & retrieval | [`server/src/ai/ragEngine.ts`](server/src/ai/ragEngine.ts) (`gemini-embedding-001` & dense cosine vector similarity) |
 | **AI App Eng** | Multi-step agent | [`server/src/services/aiService.ts`](server/src/services/aiService.ts) (`AISafetyAgent.generateSafetyPlan`) |
-| **AI App Eng** | Token & cost monitoring | [`server/src/services/aiService.ts`](server/src/services/aiService.ts) (`calculateTokenCost`) |
-| **AI App Eng** | LLM evaluation sets | [`server/src/routes/aiRoutes.ts`](server/src/routes/aiRoutes.ts) (`/api/ai/eval`) & Jest tests |
+| **AI App Eng** | Token & cost monitoring | [`server/src/services/aiService.ts`](server/src/services/aiService.ts) (`AiUsageLog` + `/api/ai/usage`) |
+| **AI App Eng** | LLM evaluation sets | [`server/src/evals/safetyEvalSet.json`](server/src/evals/safetyEvalSet.json) & [`evalRunner.ts`](server/src/evals/evalRunner.ts) (12/12 Passing) |
 | **Auth & Security** | Password hashing | [`server/src/controllers/authController.ts`](server/src/controllers/authController.ts) (Bcrypt with salt rounds) |
-| **Auth & Security** | JWT issuance & verification | [`server/src/middleware/auth.ts`](server/src/middleware/auth.ts) |
+| **Auth & Security** | JWT issuance & verification | [`server/src/middleware/auth.ts`](server/src/middleware/auth.ts) (Strict `requireAuth` & `optionalAuth`) |
 | **Auth & Security** | OAuth / 3rd-party login | [`server/src/routes/oauthRoutes.ts`](server/src/routes/oauthRoutes.ts) (`/api/oauth/google`) |
 | **Auth & Security** | Rate limiting | [`server/src/middleware/rateLimiter.ts`](server/src/middleware/rateLimiter.ts) (`authRateLimiter`, `aiRateLimiter`) |
-| **Auth & Security** | Role-based authorization (RBAC) | [`server/src/middleware/roleAuth.ts`](server/src/middleware/roleAuth.ts) (`requireRole`) |
-| **Auth & Security** | Input sanitization & injection defense | [`server/src/middleware/sanitizer.ts`](server/src/middleware/sanitizer.ts) (`sanitizeInput`) |
+| **Auth & Security** | Role-based authorization (RBAC) | [`server/src/middleware/roleAuth.ts`](server/src/middleware/roleAuth.ts) & [`adminRoutes.ts`](server/src/routes/adminRoutes.ts) |
+| **Auth & Security** | Input sanitization & injection defense | [`server/src/middleware/sanitizer.ts`](server/src/middleware/sanitizer.ts) (XSS, NoSQL `$`, prototype pollution, SQLi) |
+| **Backend & System Design**| Problem modeling & state machine | [`server/src/domain/tripStateMachine.ts`](server/src/domain/tripStateMachine.ts) (`assertValidTripTransition`) |
+| **Backend & System Design**| Request body validation | [`server/src/middleware/validate.ts`](server/src/middleware/validate.ts) & [`apiSchemas.ts`](server/src/schemas/apiSchemas.ts) (Zod) |
 | **Backend & System Design**| RESTful endpoint design | [`server/src/routes/`](server/src/routes/) (CRUD resources with standard verbs) |
-| **Backend & System Design**| HTTP status codes (200, 201, 400, 401, 415, 429) | All controllers & error handling middleware |
+| **Backend & System Design**| HTTP status codes (200, 201, 400, 401, 403, 409, 415, 429) | All controllers & central error handler |
 | **Backend & System Design**| Server-side error handling & Middleware | [`server/src/middleware/errorHandler.ts`](server/src/middleware/errorHandler.ts) |
-| **Backend & System Design**| File upload handling | [`server/src/routes/uploadRoutes.ts`](server/src/routes/uploadRoutes.ts) (`/api/upload/avatar`) |
+| **Backend & System Design**| File upload handling | [`server/src/routes/uploadRoutes.ts`](server/src/routes/uploadRoutes.ts) (Multer multipart disk storage + MIME checks) |
 | **Backend & System Design**| System design: Front, back, DB & 3rd-party | Complete polyglot monorepo architecture |
-| **Engineering Practices** | Automated API testing / unit tests | [`server/src/tests/api.test.ts`](server/src/tests/api.test.ts) & [`server/src/tests/kalviumConcepts.test.ts`](server/src/tests/kalviumConcepts.test.ts) (39/39 Passing) |
+| **Engineering Practices** | Automated API testing / unit tests | [`server/src/tests/api.test.ts`](server/src/tests/api.test.ts) & [`server/src/tests/kalviumConcepts.test.ts`](server/src/tests/kalviumConcepts.test.ts) (44/44 Passing) |
 | **Engineering Practices** | Containerization with Docker | [`Dockerfile`](Dockerfile) & [`docker-compose.yml`](docker-compose.yml) |
 | **Engineering Practices** | Environment variables & secrets | [`server/src/config/env.ts`](server/src/config/env.ts) & [`server/.env.example`](server/.env.example) |
-| **Engineering Practices** | Git workflow | Clean feature branch, typed commits & detailed documentation |
-| **Frontend** | React Native component composition | [`mobile/src/components/`](mobile/src/components/) |
+| **Engineering Practices** | Git workflow & CI/CD | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) & [`CONTRIBUTING.md`](CONTRIBUTING.md) |
+| **Frontend** | Client-side routing | [`mobile/src/navigation/RootNavigator.tsx`](mobile/src/navigation/RootNavigator.tsx) (Web URL `linking` + Deep Links) |
+| **Frontend** | React component composition & Loading/Error UI | [`mobile/src/components/ui/`](mobile/src/components/ui/) (`SectionCard`, `LoadingState`, `ErrorBanner`) |
 | **Frontend** | Responsive layout & styling | [`mobile/src/hooks/useResponsiveLayout.ts`](mobile/src/hooks/useResponsiveLayout.ts) |
 | **Frontend** | State management (`useState`, custom Context)| [`mobile/src/hooks/useSafeRouteState.tsx`](mobile/src/hooks/useSafeRouteState.tsx) |
-| **Frontend** | Side effects with `useEffect` | Lifecycle listeners in all screens |
-| **Frontend** | Form handling & validation | Controlled inputs across Login, Register, Destination & Contact screens |
-| **Frontend** | Async data fetching with async/await | [`mobile/src/services/api.ts`](mobile/src/services/api.ts) |
-| **NoSQL (Mongo)** | Aggregation pipelines | [`server/src/controllers/analyticsController.ts`](server/src/controllers/analyticsController.ts) (`$match`, `$group`, `$sort`, `$project`) |
-| **NoSQL (Mongo)** | CRUD operations | `Trip`, `User`, `Destination`, `Contact` models |
-| **NoSQL (Mongo)** | Compound Indexing | Indexes on `userId`, `email`, and `latitude, longitude` |
+| **Frontend** | Side effects with `useEffect` | Lifecycle & WebSocket cleanup across screens |
+| **Frontend** | Form handling & validation | Controlled inputs across Login, Register, Copilot, Destination & Contact screens |
+| **Frontend** | Async data fetching with async/await | [`mobile/src/services/api.ts`](mobile/src/services/api.ts), [`SafetyCopilotScreen.tsx`](mobile/src/screens/SafetyCopilotScreen.tsx), [`AnalyticsScreen.tsx`](mobile/src/screens/AnalyticsScreen.tsx) |
+| **NoSQL (Mongo)** | Aggregation pipelines | [`server/src/controllers/analyticsController.ts`](server/src/controllers/analyticsController.ts) (`$match`, `$group`, `$facet`, `$sort`, `$project`) |
+| **NoSQL (Mongo)** | Embedding vs referencing | [`server/src/models/Trip.ts`](server/src/models/Trip.ts) (`userRef` `.populate()` + embedded snapshots) |
+| **NoSQL (Mongo)** | CRUD operations & Compound Indexing | `Trip`, `User`, `Destination`, `Contact`, `AiUsageLog`, `Subscription` models |
 | **SQL (Postgres)** | Relational schema design with PK/FK | [`server/prisma/schema.prisma`](server/prisma/schema.prisma) |
-| **SQL (Postgres)** | SQL JOINs & Grouping | [`server/src/services/sqlService.ts`](server/src/services/sqlService.ts) (`getAnalyticalReportQuery`) |
-| **SQL (Postgres)** | Multi-table ACID Transactions | [`server/src/services/sqlService.ts`](server/src/services/sqlService.ts) (`executeTripCompletionTransaction`) |
-| **System & Integration** | 3rd-party API integration | OSRM routing, Nominatim OpenStreetMap, Twilio SMS, Expo Push |
-| **System & Integration** | Caching with Redis (Cache-Aside) | [`server/src/services/cacheService.ts`](server/src/services/cacheService.ts) |
-| **System & Integration** | Scheduled jobs / cron | [`server/src/services/cronService.ts`](server/src/services/cronService.ts) |
-| **System & Integration** | Payment gateway integration | [`server/src/services/paymentService.ts`](server/src/services/paymentService.ts) & [`server/src/routes/paymentRoutes.ts`](server/src/routes/paymentRoutes.ts) |
+| **SQL (Postgres)** | SQL JOINs, Filtering, Grouping & Ordering | [`server/src/services/sqlService.ts`](server/src/services/sqlService.ts) (Prisma ORM + `$queryRaw`) |
+| **SQL (Postgres)** | Multi-table ACID Transactions | [`server/src/services/sqlService.ts`](server/src/services/sqlService.ts) (`prisma.$transaction`) |
+| **System & Integration** | WebSocket / Real-time communication | [`server/src/services/socketService.ts`](server/src/services/socketService.ts) & [`mobile/src/services/socketClient.ts`](mobile/src/services/socketClient.ts) |
+| **System & Integration** | Server-side rendering (SSR) | [`server/src/routes/ssrRoutes.ts`](server/src/routes/ssrRoutes.ts) & [`server/views/live-trip.ejs`](server/views/live-trip.ejs) |
+| **System & Integration** | 3rd-party API integration | [`server/src/services/thirdPartyService.ts`](server/src/services/thirdPartyService.ts) (Open-Meteo, Overpass, OSRM, Twilio, Expo) |
+| **System & Integration** | Caching with Redis (Cache-Aside) | [`server/src/services/cacheService.ts`](server/src/services/cacheService.ts) (`ioredis` + TTL + invalidation) |
+| **System & Integration** | Scheduled jobs / cron | [`server/src/services/cronService.ts`](server/src/services/cronService.ts) (`node-cron`) |
+| **System & Integration** | Payment gateway integration | [`server/src/services/paymentService.ts`](server/src/services/paymentService.ts) & [`server/src/routes/paymentRoutes.ts`](server/src/routes/paymentRoutes.ts) (Stripe SDK + HMAC) |
 
 ---
 
@@ -79,8 +84,9 @@ npm install
 npm --prefix server install
 npm --prefix mobile install
 
-# Run the complete test suite (39/39 passing)
+# Run the complete test suite (44/44 passing) & AI evals (12/12 passing)
 npm --prefix server test
+npm --prefix server run eval
 
 # Start the Backend Server (Port 5000)
 npm run server
