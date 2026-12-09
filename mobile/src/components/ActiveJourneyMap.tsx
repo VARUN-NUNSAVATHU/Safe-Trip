@@ -574,7 +574,7 @@ export const ActiveJourneyMap: React.FC<ActiveJourneyMapProps> = ({
 
       // Inner Coral route line
       L.polyline(routePoints, {
-        color: '#C98267',
+        color: '#DE6E48',
         weight: 5,
         opacity: 0.96,
         lineCap: 'round',

@@ -32,8 +32,8 @@ export default function App() {
             height: 100%;
             width: 100%;
             overflow-x: hidden;
-            background-color: #FFFDF9;
-            color: #34363C;
+            background-color: #F4E8DC;
+            color: #1E232C;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             -webkit-font-smoothing: antialiased;
           }
@@ -43,7 +43,7 @@ export default function App() {
             width: 100%;
           }
           button:focus-visible, [role="button"]:focus-visible, input:focus-visible, a:focus-visible {
-            outline: 2px solid #C98267 !important;
+            outline: 2px solid #DE6E48 !important;
             outline-offset: 2px;
           }
           /* Sandstone Warm Scrollbar */
@@ -52,14 +52,14 @@ export default function App() {
             height: 8px;
           }
           ::-webkit-scrollbar-track {
-            background: #F6F2EB;
+            background: #F4E8DC;
           }
           ::-webkit-scrollbar-thumb {
-            background: #D8C6B6;
+            background: #D4BFB0;
             border-radius: 4px;
           }
           ::-webkit-scrollbar-thumb:hover {
-            background: #C98267;
+            background: #DE6E48;
           }
         `;
         document.head.appendChild(style);
@@ -135,7 +135,7 @@ export default function App() {
 const styles = StyleSheet.create({
   appContainer: {
     flex: 1,
-    backgroundColor: '#FFFDF9',
+    backgroundColor: '#F4E8DC',
     width: '100%',
     height: '100%',
   },
