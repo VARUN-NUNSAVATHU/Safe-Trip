@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -34,6 +34,7 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
   const {
     homeZone,
     activeTrip,
+    contacts,
     completeActiveTrip,
     cancelActiveTrip,
     locationTrackingError,
@@ -48,10 +49,13 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
 
   const accessPrefs = settings.accessibility;
   const isLargeTargets = accessPrefs.largeTouchTargets || accessPrefs.highContrastMode;
+  const primaryEmergencyContact = contacts.find((c) => c.isEmergencyContact) || contacts[0] || null;
 
   const [elapsedMinutes, setElapsedMinutes] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [showEmergencyNotice, setShowEmergencyNotice] = useState(false);
+  const [sosFlashPhase, setSosFlashPhase] = useState(false);
+  const [showRouteSimulator, setShowRouteSimulator] = useState(false);
   const [isRefreshingLocation, setIsRefreshingLocation] = useState(false);
   const [isCompleting, setIsCompleting] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
@@ -59,6 +63,7 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
   const [checkInPromptVisible, setCheckInPromptVisible] = useState(false);
   const [isCheckingIn, setIsCheckingIn] = useState(false);
   const [checkInConfirmed, setCheckInConfirmed] = useState(false);
+  const lastSpokenMilestoneRef = useRef<number>(0);
 
   // Automated destination arrival listener: seamlessly navigates to TripCompleted
   useEffect(() => {
@@ -122,6 +127,45 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
       setCheckInPromptVisible(true);
     }
   }, [activeTrip, elapsedMinutes, checkInConfirmed]);
+
+  // Spoken milestone feedback for hands-free & visually impaired travelers
+  useEffect(() => {
+    if (!activeTrip?.id) {
+      lastSpokenMilestoneRef.current = 0;
+      return;
+    }
+    if (!accessPrefs.voiceGuidanceEnabled) return;
+
+    const pct = activeTrip.journeyProgressPercent || 0;
+    const milestone = [75, 50, 25].find((m) => pct >= m);
+    if (milestone && milestone > lastSpokenMilestoneRef.current) {
+      lastSpokenMilestoneRef.current = milestone;
+      const minsLeft = Math.max((activeTrip.estimatedArrivalMinutes || 25) - elapsedMinutes, 1);
+      speakSafetyMessage(
+        `${milestone} percent complete toward ${activeTrip.destination.name}. About ${minsLeft} minutes remaining.`,
+        true
+      );
+    }
+  }, [
+    activeTrip?.id,
+    activeTrip?.journeyProgressPercent,
+    activeTrip?.destination?.name,
+    activeTrip?.estimatedArrivalMinutes,
+    elapsedMinutes,
+    accessPrefs.voiceGuidanceEnabled,
+  ]);
+
+  // Visual pulse feedback during active SOS alerts (accessible visual alert cue)
+  useEffect(() => {
+    if (!showEmergencyNotice || !accessPrefs.visualFlashAlerts) {
+      setSosFlashPhase(false);
+      return;
+    }
+    const timer = setInterval(() => {
+      setSosFlashPhase((prev) => !prev);
+    }, 550);
+    return () => clearInterval(timer);
+  }, [showEmergencyNotice, accessPrefs.visualFlashAlerts]);
 
   // Stream live GPS location pings over WebSocket whenever position updates
   useEffect(() => {
@@ -291,6 +335,25 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
     } finally {
       setIsCheckingIn(false);
     }
+  };
+
+  const handleCallTrustedContact = (phone?: string) => {
+    const cleaned = (phone || '').replace(/[^\d+]/g, '');
+    if (!cleaned) return;
+    Linking.openURL(`tel:${cleaned}`).catch(() => {});
+  };
+
+  const handleSendEmergencySms = (phone?: string) => {
+    const cleaned = (phone || '').replace(/[^\d+]/g, '');
+    const lat = activeTrip.currentLocation?.latitude?.toFixed(5) || '0';
+    const lon = activeTrip.currentLocation?.longitude?.toFixed(5) || '0';
+    const liveUrl = socketClient.getLiveTrackerUrl(activeTrip.id || 'current');
+    const smsBody = encodeURIComponent(
+      `Safe-Trip Alert: Heading to ${activeTrip.destination.name}. Live GPS: https://maps.google.com/?q=${lat},${lon} • Live Tracker: ${liveUrl}`
+    );
+    const separator = Platform.OS === 'ios' ? '&' : '?';
+    const target = cleaned ? `sms:${cleaned}${separator}body=${smsBody}` : `sms:${separator}body=${smsBody}`;
+    Linking.openURL(target).catch(() => {});
   };
 
   // Trigger real Emergency SOS broadcast via backend REST + WebSocket
@@ -627,34 +690,47 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
               </View>
             </View>
 
-            {/* Testing / Stationary Movement Simulator */}
-            <View style={styles.simCardWrapper}>
-              <View style={styles.simHeaderRow}>
-                <View style={styles.simBadge}>
-                  <Ionicons name="flash" size={13} color={COLORS.warningOrange} />
-                  <Text style={styles.simBadgeText}>TESTING & DEMO</Text>
+            {/* Quiet optional route simulation drawer for desktop/indoor verification */}
+            <TouchableOpacity
+              activeOpacity={0.75}
+              onPress={() => setShowRouteSimulator((prev) => !prev)}
+              accessibilityRole="button"
+              accessibilityLabel="Toggle route progress simulation controls"
+              style={styles.simToggleHeaderBtn}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Ionicons name="speedometer-outline" size={14} color={COLORS.textSecondary} />
+                <Text style={styles.simHintText}>Stationary Route Controls</Text>
+              </View>
+              <Ionicons
+                name={showRouteSimulator ? 'chevron-up' : 'chevron-down'}
+                size={14}
+                color={COLORS.textSecondary}
+              />
+            </TouchableOpacity>
+
+            {showRouteSimulator && (
+              <View style={styles.simCardWrapper}>
+                <View style={styles.simButtonsRow}>
+                  <TouchableOpacity
+                    activeOpacity={0.8}
+                    onPress={() => advanceTripSimulation(20)}
+                    style={styles.simStepBtn}
+                  >
+                    <Ionicons name="play-forward" size={14} color={COLORS.white} />
+                    <Text style={styles.simStepBtnText}>Advance +20% Route</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    activeOpacity={0.8}
+                    onPress={() => advanceTripSimulation(100)}
+                    style={styles.simArriveBtn}
+                  >
+                    <Ionicons name="checkmark-done" size={14} color={COLORS.tealPrimary} />
+                    <Text style={styles.simArriveBtnText}>Complete Arrival</Text>
+                  </TouchableOpacity>
                 </View>
-                <Text style={styles.simHintText}>Stationary test movement</Text>
               </View>
-              <View style={styles.simButtonsRow}>
-                <TouchableOpacity
-                  activeOpacity={0.8}
-                  onPress={() => advanceTripSimulation(20)}
-                  style={styles.simStepBtn}
-                >
-                  <Ionicons name="play-forward" size={14} color={COLORS.white} />
-                  <Text style={styles.simStepBtnText}>Advance +20% Along Route</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  activeOpacity={0.8}
-                  onPress={() => advanceTripSimulation(100)}
-                  style={styles.simArriveBtn}
-                >
-                  <Ionicons name="checkmark-done" size={14} color={COLORS.tealPrimary} />
-                  <Text style={styles.simArriveBtnText}>Simulate Arrival (100%)</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
+            )}
 
             {/* Safety Check-In Banner when trip runs past expected ETA */}
             {checkInPromptVisible && (
@@ -734,6 +810,35 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
               </TouchableOpacity>
             </View>
 
+            {primaryEmergencyContact && (
+              <View style={styles.trustedDispatchRow}>
+                <TouchableOpacity
+                  activeOpacity={0.8}
+                  onPress={() => handleCallTrustedContact(primaryEmergencyContact.phone)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Call ${primaryEmergencyContact.name}`}
+                  style={[styles.trustedDispatchBtn, isLargeTargets && { minHeight: 50 }]}
+                >
+                  <Ionicons name="call-outline" size={15} color={COLORS.charcoal} />
+                  <Text style={styles.trustedDispatchText} numberOfLines={1}>
+                    Call {primaryEmergencyContact.name.split(' ')[0]}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  activeOpacity={0.8}
+                  onPress={() => handleSendEmergencySms(primaryEmergencyContact.phone)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Send live GPS SMS to ${primaryEmergencyContact.name}`}
+                  style={[styles.trustedDispatchBtn, isLargeTargets && { minHeight: 50 }]}
+                >
+                  <Ionicons name="chatbubble-ellipses-outline" size={15} color={COLORS.coralDark} />
+                  <Text style={[styles.trustedDispatchText, { color: COLORS.coralDark }]} numberOfLines={1}>
+                    SMS Live GPS
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
+
             <TouchableOpacity
               activeOpacity={0.75}
               onPress={handleOpenLiveTrackerPreview}
@@ -762,16 +867,40 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
             <View
               style={[
                 styles.emergencyNoticeBox,
-                accessPrefs.visualFlashAlerts && { borderWidth: 3, borderColor: '#EA580C' },
+                accessPrefs.visualFlashAlerts && sosFlashPhase && { borderWidth: 3, borderColor: COLORS.emergencyRed },
               ]}
             >
               <View style={styles.emergencyNoticeHeader}>
-                <Ionicons name="warning" size={20} color={COLORS.warningOrange} />
-                <Text style={styles.emergencyNoticeTitle}>Emergency Alert Broadcast</Text>
+                <Ionicons name="warning" size={20} color={COLORS.emergencyRed} />
+                <Text style={[styles.emergencyNoticeTitle, { color: COLORS.emergencyRed }]}>
+                  Emergency Alert Broadcast
+                </Text>
               </View>
               <Text style={styles.emergencyNoticeBody}>
                 SafeTrip has dispatched your live GPS coordinates to all emergency family contacts.
               </Text>
+              {primaryEmergencyContact && (
+                <View style={styles.trustedDispatchRow}>
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    onPress={() => handleCallTrustedContact(primaryEmergencyContact.phone)}
+                    style={[styles.trustedDispatchBtn, { backgroundColor: COLORS.emergencyRed, borderColor: COLORS.emergencyRed }]}
+                  >
+                    <Ionicons name="call" size={14} color={COLORS.white} />
+                    <Text style={[styles.trustedDispatchText, { color: COLORS.white }]}>
+                      Call {primaryEmergencyContact.name.split(' ')[0]} Now
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    onPress={() => handleSendEmergencySms(primaryEmergencyContact.phone)}
+                    style={styles.trustedDispatchBtn}
+                  >
+                    <Ionicons name="navigate-outline" size={14} color={COLORS.charcoal} />
+                    <Text style={styles.trustedDispatchText}>Send GPS SMS</Text>
+                  </TouchableOpacity>
+                </View>
+              )}
               <TouchableOpacity
                 activeOpacity={0.7}
                 onPress={() => setShowEmergencyNotice(false)}
@@ -1221,13 +1350,48 @@ const styles = StyleSheet.create({
     color: COLORS.grayTextMuted,
     marginTop: 2,
   },
+  simToggleHeaderBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: SPACING.md,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.porcelain,
+    borderWidth: 1,
+    borderColor: COLORS.sand,
+  },
   simCardWrapper: {
     backgroundColor: COLORS.porcelain,
     borderRadius: RADIUS.lg,
     padding: SPACING.sm,
-    marginTop: SPACING.md,
+    marginTop: 8,
     borderWidth: 1,
     borderColor: COLORS.sand,
+  },
+  trustedDispatchRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 10,
+  },
+  trustedDispatchBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 9,
+    paddingHorizontal: 10,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.porcelain,
+    borderWidth: 1,
+    borderColor: COLORS.sand,
+  },
+  trustedDispatchText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: COLORS.charcoal,
   },
   simHeaderRow: {
     flexDirection: 'row',

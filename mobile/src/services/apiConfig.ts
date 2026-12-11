@@ -41,7 +41,9 @@ export const getApiBaseUrl = (): string => {
 
   if (Platform.OS === 'web' || (typeof window !== 'undefined' && window.location)) {
     const host = window.location?.hostname || 'localhost';
-    if (window.location?.port === '5000' || (window.location?.protocol === 'https:' && !window.location?.port)) {
+    const port = window.location?.port || '';
+    const isExpoDevServer = port === '8081' || port === '19006' || port === '19000';
+    if (!isExpoDevServer && window.location?.origin) {
       return `${window.location.origin}/api`;
     }
     return `http://${host}:5000/api`;
