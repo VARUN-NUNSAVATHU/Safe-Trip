@@ -27,8 +27,34 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
  * Client-side Web & Deep-Link Routing Configuration
  * Maps clean URL paths to React Navigation screens and nested tabs.
  */
+const ROUTE_DOCUMENT_TITLES: Record<string, string> = {
+  Splash: 'Safe-Trip — Travel with confidence',
+  Onboarding: 'Welcome — Safe-Trip',
+  Login: 'Sign In — Safe-Trip',
+  Register: 'Create Account — Safe-Trip',
+  MainTabs: 'Dashboard — Safe-Trip',
+  HomeTab: 'Dashboard — Safe-Trip',
+  DestinationsTab: 'Destinations — Safe-Trip',
+  ContactsTab: 'Family Circle — Safe-Trip',
+  SettingsTab: 'Settings — Safe-Trip',
+  SetHomeLocation: 'Home Safety Zone — Safe-Trip',
+  Destinations: 'Destinations — Safe-Trip',
+  StartTrip: 'Plan Journey — Safe-Trip',
+  ActiveTrip: 'Live Journey — Safe-Trip',
+  TripCompleted: 'Arrival Confirmed — Safe-Trip',
+  SafetyCopilot: 'Safety Check — Safe-Trip',
+  Analytics: 'Journey Insights — Safe-Trip',
+};
+
 const linking: LinkingOptions<RootStackParamList> = {
-  prefixes: ['safetrip://', 'http://localhost:8081', 'http://localhost:5000', 'https://safetrip.app'],
+  prefixes: [
+    'safetrip://',
+    'http://localhost:8081',
+    'http://localhost:5000',
+    'https://safetrip-production.onrender.com',
+    'https://safe-trip.onrender.com',
+    'https://safetrip.app',
+  ],
   config: {
     screens: {
       Splash: '',
@@ -63,6 +89,15 @@ const AppNavigator: React.FC = () => {
       <NavigationContainer
         ref={navigationRef}
         linking={linking}
+        documentTitle={{
+          formatter: (options, route) => {
+            const name = route?.name || '';
+            if (ROUTE_DOCUMENT_TITLES[name]) {
+              return ROUTE_DOCUMENT_TITLES[name];
+            }
+            return options?.title ? `${options.title} — Safe-Trip` : 'Safe-Trip — Travel with confidence';
+          },
+        }}
         onStateChange={async () => {
           try {
             const currentRoute = navigationRef.getCurrentRoute();
@@ -87,18 +122,18 @@ const AppNavigator: React.FC = () => {
             animation: 'fade_from_bottom',
           }}
         >
-          <Stack.Screen name="Splash" component={SplashScreen} />
-          <Stack.Screen name="Onboarding" component={OnboardingScreen} />
-          <Stack.Screen name="Login" component={LoginScreen} />
-          <Stack.Screen name="Register" component={RegisterScreen} />
-          <Stack.Screen name="MainTabs" component={TabNavigator} />
-          <Stack.Screen name="SetHomeLocation" component={HomeZoneScreen} />
-          <Stack.Screen name="Destinations" component={DestinationsScreen} />
-          <Stack.Screen name="StartTrip" component={StartTripScreen} />
-          <Stack.Screen name="ActiveTrip" component={ActiveTripScreen} />
-          <Stack.Screen name="TripCompleted" component={TripCompletedScreen} />
-          <Stack.Screen name="SafetyCopilot" component={SafetyCopilotScreen} />
-          <Stack.Screen name="Analytics" component={AnalyticsScreen} />
+          <Stack.Screen name="Splash" component={SplashScreen} options={{ title: 'Safe-Trip' }} />
+          <Stack.Screen name="Onboarding" component={OnboardingScreen} options={{ title: 'Welcome' }} />
+          <Stack.Screen name="Login" component={LoginScreen} options={{ title: 'Sign In' }} />
+          <Stack.Screen name="Register" component={RegisterScreen} options={{ title: 'Create Account' }} />
+          <Stack.Screen name="MainTabs" component={TabNavigator} options={{ title: 'Dashboard' }} />
+          <Stack.Screen name="SetHomeLocation" component={HomeZoneScreen} options={{ title: 'Home Safety Zone' }} />
+          <Stack.Screen name="Destinations" component={DestinationsScreen} options={{ title: 'Destinations' }} />
+          <Stack.Screen name="StartTrip" component={StartTripScreen} options={{ title: 'Plan Journey' }} />
+          <Stack.Screen name="ActiveTrip" component={ActiveTripScreen} options={{ title: 'Live Journey' }} />
+          <Stack.Screen name="TripCompleted" component={TripCompletedScreen} options={{ title: 'Arrival Confirmed' }} />
+          <Stack.Screen name="SafetyCopilot" component={SafetyCopilotScreen} options={{ title: 'Safety Check' }} />
+          <Stack.Screen name="Analytics" component={AnalyticsScreen} options={{ title: 'Journey Insights' }} />
         </Stack.Navigator>
       </NavigationContainer>
       <AuthModal
