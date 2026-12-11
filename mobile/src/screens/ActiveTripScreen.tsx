@@ -208,7 +208,7 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
             <Ionicons name="shield-outline" size={54} color={COLORS.grayTextMuted} />
             <Text style={styles.noActiveTitle}>No Trip Currently Active</Text>
             <Text style={styles.noActiveSubtitle}>
-              Start a trip from the dashboard to activate live GPS tracking and safeguard your journey.
+              Start a trip from Home to activate live GPS tracking and safeguard your journey.
             </Text>
             <SafeButton
               title="Start a New Trip"

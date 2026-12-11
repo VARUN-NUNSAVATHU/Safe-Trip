@@ -32,8 +32,8 @@ const ROUTE_DOCUMENT_TITLES: Record<string, string> = {
   Onboarding: 'Welcome — Safe-Trip',
   Login: 'Sign In — Safe-Trip',
   Register: 'Create Account — Safe-Trip',
-  MainTabs: 'Dashboard — Safe-Trip',
-  HomeTab: 'Dashboard — Safe-Trip',
+  MainTabs: 'Home — Safe-Trip',
+  HomeTab: 'Home — Safe-Trip',
   DestinationsTab: 'Destinations — Safe-Trip',
   ContactsTab: 'Family Circle — Safe-Trip',
   SettingsTab: 'Settings — Safe-Trip',
@@ -64,7 +64,7 @@ const linking: LinkingOptions<RootStackParamList> = {
       MainTabs: {
         path: 'app',
         screens: {
-          HomeTab: 'dashboard',
+          HomeTab: 'home',
           DestinationsTab: 'destinations',
           ContactsTab: 'contacts',
           SettingsTab: 'settings',
@@ -126,7 +126,7 @@ const AppNavigator: React.FC = () => {
           <Stack.Screen name="Onboarding" component={OnboardingScreen} options={{ title: 'Welcome' }} />
           <Stack.Screen name="Login" component={LoginScreen} options={{ title: 'Sign In' }} />
           <Stack.Screen name="Register" component={RegisterScreen} options={{ title: 'Create Account' }} />
-          <Stack.Screen name="MainTabs" component={TabNavigator} options={{ title: 'Dashboard' }} />
+          <Stack.Screen name="MainTabs" component={TabNavigator} options={{ title: 'Home' }} />
           <Stack.Screen name="SetHomeLocation" component={HomeZoneScreen} options={{ title: 'Home Safety Zone' }} />
           <Stack.Screen name="Destinations" component={DestinationsScreen} options={{ title: 'Destinations' }} />
           <Stack.Screen name="StartTrip" component={StartTripScreen} options={{ title: 'Plan Journey' }} />

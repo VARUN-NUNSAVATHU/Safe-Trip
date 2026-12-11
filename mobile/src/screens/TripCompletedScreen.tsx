@@ -96,7 +96,7 @@ export const TripCompletedScreen: React.FC<Props> = ({ route, navigation }) => {
 
         {/* Action Button */}
         <SafeButton
-          title="Back to Home Dashboard"
+          title="Back to Home"
           variant="teal"
           size="lg"
           onPress={handleDone}

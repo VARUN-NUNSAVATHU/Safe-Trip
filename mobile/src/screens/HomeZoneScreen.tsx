@@ -470,7 +470,7 @@ export const HomeZoneScreen: React.FC<Props> = ({ navigation }) => {
             <View style={styles.successTexts}>
               <Text style={styles.successTitle}>Home Location Confirmed & Saved!</Text>
               <Text style={styles.successSub}>
-                Perimeter set to {radiusMeters}m. Returning to dashboard...
+                Perimeter set to {radiusMeters}m. Returning Home...
               </Text>
             </View>
           </View>

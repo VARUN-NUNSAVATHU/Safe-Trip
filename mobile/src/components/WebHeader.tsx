@@ -39,7 +39,7 @@ export const WebHeader: React.FC<WebHeaderProps> = ({
     : 'Guest';
 
   const navItems = [
-    { label: 'Dashboard', route: 'HomeTab', isTab: true, icon: 'grid-outline' as const },
+    { label: 'Home', route: 'HomeTab', isTab: true, icon: 'home-outline' as const },
     { label: 'Plan Journey', route: 'StartTrip', isTab: false, icon: 'navigate-outline' as const },
     { label: 'Safety Check', route: 'SafetyCopilot', isTab: false, icon: 'shield-checkmark-outline' as const },
     { label: 'Insights', route: 'Analytics', isTab: false, icon: 'stats-chart-outline' as const },

@@ -123,7 +123,7 @@ export const TabNavigator: React.FC = () => {
         headerShown: false,
       }}
     >
-      <Tab.Screen name="HomeTab" component={HomeScreen} options={{ title: 'Dashboard', tabBarLabel: 'Home' }} />
+      <Tab.Screen name="HomeTab" component={HomeScreen} options={{ title: 'Home', tabBarLabel: 'Home' }} />
       <Tab.Screen name="DestinationsTab" component={DestinationsScreen} options={{ title: 'Destinations', tabBarLabel: 'Places' }} />
       <Tab.Screen name="ContactsTab" component={ContactsScreen} options={{ title: 'Family Circle', tabBarLabel: 'Family' }} />
       <Tab.Screen name="SettingsTab" component={SettingsScreen} options={{ title: 'Settings', tabBarLabel: 'Settings' }} />
