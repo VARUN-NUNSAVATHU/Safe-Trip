@@ -8,6 +8,7 @@ import { SafeButton } from '../components/SafeButton';
 import { useResponsiveLayout } from '../hooks/useResponsiveLayout';
 import { IMAGES } from '../utils/imageAssets';
 import { useSafeRoute } from '../hooks/useSafeRouteState';
+import { BrandMark } from '../components/BrandMark';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Onboarding'>;
 
@@ -78,19 +79,7 @@ export const OnboardingScreen: React.FC<Props> = ({ navigation }) => {
             onPress={() => navigation.replace('Splash')}
             style={styles.webBrandRow}
           >
-            <View
-              style={{
-                width: 32,
-                height: 32,
-                borderRadius: 10,
-                backgroundColor: COLORS.coral,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Ionicons name="location" size={16} color={COLORS.cream} />
-            </View>
-            <Text style={styles.webBrandText}>Safe-Trip</Text>
+            <BrandMark variant="lockup" size={34} />
           </TouchableOpacity>
           <View style={styles.webNavRight}>
             <TouchableOpacity activeOpacity={0.7} onPress={() => openAuthModal('login')}>

@@ -100,7 +100,7 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
     const tripId = activeTrip.id;
     let activeSocket: any = null;
 
-      socketClient
+    socketClient
       .joinTripRoom(tripId)
       .then((socket) => {
         activeSocket = socket;
@@ -111,7 +111,7 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
           setCheckInPromptVisible(true);
         });
       })
-      .catch(() => {});
+      .catch(() => { });
 
     return () => {
       activeSocket?.off('trip:sos');
@@ -243,14 +243,14 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
   const displayDistanceKm = activeTrip.distanceRemainingKm > 0
     ? activeTrip.distanceRemainingKm
     : Math.max(
-        locationService.calculateDistanceKm(
-          activeTrip.currentLocation?.latitude || 16.4613,
-          activeTrip.currentLocation?.longitude || 80.5069,
-          destLat,
-          destLon
-        ),
-        0.5
-      );
+      locationService.calculateDistanceKm(
+        activeTrip.currentLocation?.latitude || 16.4613,
+        activeTrip.currentLocation?.longitude || 80.5069,
+        destLat,
+        destLon
+      ),
+      0.5
+    );
 
   // Manual GPS refresh trigger with live activeTrip state update
   const handleManualRefreshLocation = async () => {
@@ -293,7 +293,7 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
     }
 
     if (!shared && Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.clipboard) {
-      await navigator.clipboard.writeText(liveUrl).catch(() => {});
+      await navigator.clipboard.writeText(liveUrl).catch(() => { });
       shared = true;
     }
 
@@ -308,7 +308,7 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       window.open(liveUrl, '_blank', 'noopener,noreferrer');
     } else {
-      Linking.openURL(liveUrl).catch(() => {});
+      Linking.openURL(liveUrl).catch(() => { });
     }
   };
 
@@ -340,7 +340,7 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
   const handleCallTrustedContact = (phone?: string) => {
     const cleaned = (phone || '').replace(/[^\d+]/g, '');
     if (!cleaned) return;
-    Linking.openURL(`tel:${cleaned}`).catch(() => {});
+    Linking.openURL(`tel:${cleaned}`).catch(() => { });
   };
 
   const handleSendEmergencySms = (phone?: string) => {
@@ -353,7 +353,7 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
     );
     const separator = Platform.OS === 'ios' ? '&' : '?';
     const target = cleaned ? `sms:${cleaned}${separator}body=${smsBody}` : `sms:${separator}body=${smsBody}`;
-    Linking.openURL(target).catch(() => {});
+    Linking.openURL(target).catch(() => { });
   };
 
   // Trigger real Emergency SOS broadcast via backend REST + WebSocket
@@ -442,8 +442,8 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
                   {locationTrackingError.type === 'GPS_DISABLED'
                     ? 'Device GPS is Disabled'
                     : locationTrackingError.type === 'PERMISSION_DENIED'
-                    ? 'Location Permission Denied'
-                    : 'Location Tracking Issue'}
+                      ? 'Location Permission Denied'
+                      : 'Location Tracking Issue'}
                 </Text>
               </View>
               <Text style={styles.errorMessage}>{locationTrackingError.message}</Text>
@@ -474,474 +474,474 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
 
           <View style={isWideDesktop ? styles.webColumnsRow : undefined}>
             <View style={isWideDesktop ? styles.webLeftCol : undefined}>
-          {/* ========================================================
+              {/* ========================================================
               0. LIVE GOOGLE MAP INTERACTIVE NAVIGATION
              ======================================================== */}
-          <ActiveJourneyMap
-            origin={{
-              latitude: activeTrip.startLocation?.latitude || homeZone.latitude || 16.4614,
-              longitude: activeTrip.startLocation?.longitude || homeZone.longitude || 80.5069,
-              name: activeTrip.startLocation?.name || homeZone.name || 'Home Zone (Departure)',
-              address: activeTrip.startLocation?.address || homeZone.address || 'Departure Point',
-            }}
-            destination={{
-              latitude: destLat,
-              longitude: destLon,
-              name: activeTrip.destination.name,
-              address: activeTrip.destination.address,
-            }}
-            currentLocation={activeTrip.currentLocation}
-            progressPercent={progressPercent}
-            transportMode={activeTrip.transportMode}
-            remainingMinutes={remainingMinutes}
-            remainingDistanceKm={parseFloat(displayDistanceKm.toFixed(1))}
-            routePath={activeTrip.routePath}
-            height={isWideDesktop ? 450 : 380}
-          />
+              <ActiveJourneyMap
+                origin={{
+                  latitude: activeTrip.startLocation?.latitude || homeZone.latitude || 16.4614,
+                  longitude: activeTrip.startLocation?.longitude || homeZone.longitude || 80.5069,
+                  name: activeTrip.startLocation?.name || homeZone.name || 'Home Zone (Departure)',
+                  address: activeTrip.startLocation?.address || homeZone.address || 'Departure Point',
+                }}
+                destination={{
+                  latitude: destLat,
+                  longitude: destLon,
+                  name: activeTrip.destination.name,
+                  address: activeTrip.destination.address,
+                }}
+                currentLocation={activeTrip.currentLocation}
+                progressPercent={progressPercent}
+                transportMode={activeTrip.transportMode}
+                remainingMinutes={remainingMinutes}
+                remainingDistanceKm={parseFloat(displayDistanceKm.toFixed(1))}
+                routePath={activeTrip.routePath}
+                height={isWideDesktop ? 450 : 380}
+              />
             </View>
 
             <View style={isWideDesktop ? styles.webRightCol : undefined}>
 
-          {/* ========================================================
+              {/* ========================================================
               1. CHARCOAL JOURNEY CONTROL PANEL (SANDSTONE SIGNATURE)
              ======================================================== */}
-          <View style={styles.journeyCockpitCard}>
-            {/* Header Route & Status Row */}
-            <View style={styles.cockpitHeaderRow}>
-              <View style={{ flex: 1, marginRight: 8 }}>
-                <Text style={styles.destMainTitle} numberOfLines={1}>
-                  {activeTrip.startLocation?.name || homeZone.name || 'Home'} → {activeTrip.destination.name}
-                </Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
-                  <View style={styles.pulseDotGreen} />
-                  <Text style={styles.statusBadgeText}>Live Tracking</Text>
-                  <Text style={styles.destSubAddress} numberOfLines={1}>
-                    • {activeTrip.destination.address || 'Destination'}
+              <View style={styles.journeyCockpitCard}>
+                {/* Header Route & Status Row */}
+                <View style={styles.cockpitHeaderRow}>
+                  <View style={{ flex: 1, marginRight: 8 }}>
+                    <Text style={styles.destMainTitle} numberOfLines={1}>
+                      {activeTrip.startLocation?.name || homeZone.name || 'Home'} → {activeTrip.destination.name}
+                    </Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
+                      <View style={styles.pulseDotGreen} />
+                      <Text style={styles.statusBadgeText}>Live Tracking</Text>
+                      <Text style={styles.destSubAddress} numberOfLines={1}>
+                        • {activeTrip.destination.address || 'Destination'}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View style={styles.modeBadge}>
+                    <Ionicons
+                      name={activeTrip.transportMode === 'Bicycle' ? 'bicycle' : activeTrip.transportMode === 'Walking' ? 'walk' : 'car'}
+                      size={13}
+                      color={COLORS.coralLight}
+                    />
+                    <Text style={styles.modeBadgeText}>{activeTrip.transportMode}</Text>
+                  </View>
+                </View>
+
+                {/* Graphical Journey Progress Bar */}
+                <View style={styles.routeContainer}>
+                  <View style={styles.routeLineBackground}>
+                    <View style={[styles.routeLineProgress, { width: `${Math.min(Math.max(progressPercent, 8), 100)}%` }]} />
+                  </View>
+                </View>
+
+                {/* Large Editorial ETA & Distance Row */}
+                <View style={styles.arrivalClockBanner}>
+                  <View style={styles.clockLeftBlock}>
+                    <Text style={styles.clockMainTime}>{remainingMinutes} min</Text>
+                    <Text style={styles.clockMicroLabel}>ETA • {formattedArrivalTime}</Text>
+                  </View>
+
+                  <View style={styles.clockRightBlock}>
+                    <Text style={styles.clockMainTime}>{displayDistanceKm.toFixed(1)} km</Text>
+                    <Text style={styles.clockMicroLabel}>REMAINING</Text>
+                  </View>
+                </View>
+
+                {/* Three Tactile Controls: Share Live | SOS | End Trip */}
+                <View style={styles.charcoalActionGrid}>
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    onPress={handleShareLiveRide}
+                    accessibilityRole="button"
+                    accessibilityLabel={shareSuccess ? 'Live trip link copied' : 'Share live ride link'}
+                    style={[styles.charcoalTileBtn, isLargeTargets && { minHeight: 74 }]}
+                  >
+                    <Ionicons name="people-outline" size={isLargeTargets ? 22 : 19} color={COLORS.cream} />
+                    <Text style={styles.charcoalTileLabel}>{shareSuccess ? 'Copied!' : 'Share Live'}</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    onPress={handleTriggerSOS}
+                    accessibilityRole="button"
+                    accessibilityLabel="Emergency SOS alert"
+                    style={[
+                      styles.charcoalSosTileBtn,
+                      isLargeTargets && { minHeight: 74, borderWidth: 2, borderColor: COLORS.cream },
+                    ]}
+                  >
+                    <Ionicons name="call" size={isLargeTargets ? 22 : 19} color={COLORS.cream} />
+                    <Text style={styles.charcoalSosLabel}>SOS</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    onPress={handleStopTripReachedSafely}
+                    disabled={isCompleting}
+                    accessibilityRole="button"
+                    accessibilityLabel="End trip and confirm arrival"
+                    style={[styles.charcoalTileBtn, isLargeTargets && { minHeight: 74 }]}
+                  >
+                    {isCompleting ? (
+                      <ActivityIndicator size="small" color={COLORS.cream} />
+                    ) : (
+                      <>
+                        <Ionicons name="flag-outline" size={isLargeTargets ? 22 : 19} color={COLORS.cream} />
+                        <Text style={styles.charcoalTileLabel}>End Trip</Text>
+                      </>
+                    )}
+                  </TouchableOpacity>
+                </View>
+
+                {/* Secondary Telemetry Strip */}
+                <View style={styles.metricsRow}>
+                  <View style={styles.metricItem}>
+                    <Text style={styles.metricLabel}>Departed</Text>
+                    <Text style={styles.metricValue}>{formattedStartTime}</Text>
+                  </View>
+
+                  <View style={styles.metricDivider} />
+
+                  <View style={styles.metricItem}>
+                    <Text style={styles.metricLabel}>Elapsed</Text>
+                    <Text style={styles.metricValue}>
+                      {elapsedMinutes}m {elapsedSeconds.toString().padStart(2, '0')}s
+                    </Text>
+                  </View>
+
+                  <View style={styles.metricDivider} />
+
+                  <View style={styles.metricItem}>
+                    <Text style={styles.metricLabel}>Progress</Text>
+                    <Text style={[styles.metricValue, { color: COLORS.coralLight }]}>{progressPercent}%</Text>
+                  </View>
+                </View>
+              </View>
+
+              {/* ========================================================
+              2. LIVE CURRENT LOCATION CARD
+             ======================================================== */}
+              <View style={styles.sectionCard}>
+                <View style={styles.sectionHeaderRow}>
+                  <View style={styles.liveLocTitleWrap}>
+                    <View style={styles.pulseDotGreenSolid} />
+                    <Text style={styles.sectionTitle}>Live GPS Telemetry</Text>
+                  </View>
+
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <TouchableOpacity
+                      activeOpacity={0.75}
+                      onPress={() =>
+                        speakSafetyMessage(
+                          `Heading to ${activeTrip.destination.name}. ${displayDistanceKm.toFixed(1)} kilometers remaining. Estimated arrival ${formattedArrivalTime}.`,
+                          true
+                        )
+                      }
+                      accessibilityRole="button"
+                      accessibilityLabel="Speak live trip status update"
+                      style={[styles.refreshLocBtn, isLargeTargets && { minHeight: 44, paddingHorizontal: 12 }]}
+                    >
+                      <Ionicons name="volume-high-outline" size={14} color={COLORS.tealPrimary} />
+                      <Text style={styles.refreshLocText}>Voice</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      activeOpacity={0.7}
+                      onPress={handleManualRefreshLocation}
+                      disabled={isRefreshingLocation}
+                      style={styles.refreshLocBtn}
+                    >
+                      {isRefreshingLocation ? (
+                        <ActivityIndicator size="small" color={COLORS.tealPrimary} />
+                      ) : (
+                        <>
+                          <Ionicons name="locate" size={14} color={COLORS.tealPrimary} />
+                          <Text style={styles.refreshLocText}>Refresh GPS</Text>
+                        </>
+                      )}
+                    </TouchableOpacity>
+                  </View>
+                </View>
+
+                <View style={styles.currentLocBox}>
+                  <View style={styles.locIconCircle}>
+                    <Ionicons name="navigate-circle" size={28} color={COLORS.tealPrimary} />
+                  </View>
+
+                  <View style={styles.locTextColumn}>
+                    <Text style={styles.locAddressText} numberOfLines={2}>
+                      {activeTrip.currentLocation?.address || 'Detecting current street address...'}
+                    </Text>
+                    <Text style={styles.locCoordinatesText}>
+                      GPS: {Math.abs(activeTrip.currentLocation?.latitude || 0).toFixed(4)}°{' '}
+                      {(activeTrip.currentLocation?.latitude || 0) >= 0 ? 'N' : 'S'},{' '}
+                      {Math.abs(activeTrip.currentLocation?.longitude || 0).toFixed(4)}°{' '}
+                      {(activeTrip.currentLocation?.longitude || 0) >= 0 ? 'E' : 'W'}
+                      {activeTrip.currentLocation?.accuracy ? ` (±${Math.round(activeTrip.currentLocation.accuracy)}m)` : ''}
+                    </Text>
+                    <Text style={styles.locUpdateMeta}>
+                      Status: <Text style={{ color: COLORS.tealPrimary, fontWeight: '800' }}>Live Active Ping</Text> •{' '}
+                      {activeTrip.lastLocationUpdate}
+                    </Text>
+                  </View>
+                </View>
+
+                {/* Quiet optional route simulation drawer for desktop/indoor verification */}
+                <TouchableOpacity
+                  activeOpacity={0.75}
+                  onPress={() => setShowRouteSimulator((prev) => !prev)}
+                  accessibilityRole="button"
+                  accessibilityLabel="Toggle route progress simulation controls"
+                  style={styles.simToggleHeaderBtn}
+                >
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <Ionicons name="speedometer-outline" size={14} color={COLORS.textSecondary} />
+                    <Text style={styles.simHintText}>Stationary Route Controls</Text>
+                  </View>
+                  <Ionicons
+                    name={showRouteSimulator ? 'chevron-up' : 'chevron-down'}
+                    size={14}
+                    color={COLORS.textSecondary}
+                  />
+                </TouchableOpacity>
+
+                {showRouteSimulator && (
+                  <View style={styles.simCardWrapper}>
+                    <View style={styles.simButtonsRow}>
+                      <TouchableOpacity
+                        activeOpacity={0.8}
+                        onPress={() => advanceTripSimulation(20)}
+                        style={styles.simStepBtn}
+                      >
+                        <Ionicons name="play-forward" size={14} color={COLORS.white} />
+                        <Text style={styles.simStepBtnText}>Advance +20% Route</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        activeOpacity={0.8}
+                        onPress={() => advanceTripSimulation(100)}
+                        style={styles.simArriveBtn}
+                      >
+                        <Ionicons name="checkmark-done" size={14} color={COLORS.tealPrimary} />
+                        <Text style={styles.simArriveBtnText}>Complete Arrival</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                )}
+
+                {/* Safety Check-In Banner when trip runs past expected ETA */}
+                {checkInPromptVisible && (
+                  <View style={styles.emergencyNoticeBox}>
+                    <View style={styles.emergencyNoticeHeader}>
+                      <Ionicons name="time-outline" size={20} color={COLORS.warningOrange} />
+                      <Text style={styles.emergencyNoticeTitle}>Running a little late?</Text>
+                    </View>
+                    <Text style={styles.emergencyNoticeBody}>
+                      Your trip passed its estimated arrival time. Let your family circle know you are safe and add 15 minutes.
+                    </Text>
+                    <TouchableOpacity
+                      activeOpacity={0.8}
+                      disabled={isCheckingIn}
+                      onPress={handleSafetyCheckIn}
+                      style={[styles.dismissNoticeBtn, { backgroundColor: COLORS.brandGreen, borderColor: COLORS.brandGreen }]}
+                    >
+                      <Text style={[styles.dismissNoticeText, { color: COLORS.white }]}>
+                        {isCheckingIn ? 'Updating family...' : "I'm Safe (+15 min)"}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+
+                {/* Battery Optimization Strategy Note */}
+                <View style={styles.batteryNoteBox}>
+                  <Ionicons name="leaf-outline" size={16} color={COLORS.tealPrimary} style={{ marginRight: 6 }} />
+                  <Text style={styles.batteryNoteText}>
+                    Battery Saver Active: Coordinates poll every 8 seconds or 15 meters. Zero tracking occurs when trip is inactive.
                   </Text>
                 </View>
               </View>
 
-              <View style={styles.modeBadge}>
-                <Ionicons
-                  name={activeTrip.transportMode === 'Bicycle' ? 'bicycle' : activeTrip.transportMode === 'Walking' ? 'walk' : 'car'}
-                  size={13}
-                  color={COLORS.coralLight}
-                />
-                <Text style={styles.modeBadgeText}>{activeTrip.transportMode}</Text>
-              </View>
-            </View>
-
-            {/* Graphical Journey Progress Bar */}
-            <View style={styles.routeContainer}>
-              <View style={styles.routeLineBackground}>
-                <View style={[styles.routeLineProgress, { width: `${Math.min(Math.max(progressPercent, 8), 100)}%` }]} />
-              </View>
-            </View>
-
-            {/* Large Editorial ETA & Distance Row */}
-            <View style={styles.arrivalClockBanner}>
-              <View style={styles.clockLeftBlock}>
-                <Text style={styles.clockMainTime}>{remainingMinutes} min</Text>
-                <Text style={styles.clockMicroLabel}>ETA • {formattedArrivalTime}</Text>
-              </View>
-
-              <View style={styles.clockRightBlock}>
-                <Text style={styles.clockMainTime}>{displayDistanceKm.toFixed(1)} km</Text>
-                <Text style={styles.clockMicroLabel}>REMAINING</Text>
-              </View>
-            </View>
-
-            {/* Three Tactile Controls: Share Live | SOS | End Trip */}
-            <View style={styles.charcoalActionGrid}>
-              <TouchableOpacity
-                activeOpacity={0.85}
-                onPress={handleShareLiveRide}
-                accessibilityRole="button"
-                accessibilityLabel={shareSuccess ? 'Live trip link copied' : 'Share live ride link'}
-                style={[styles.charcoalTileBtn, isLargeTargets && { minHeight: 74 }]}
-              >
-                <Ionicons name="people-outline" size={isLargeTargets ? 22 : 19} color={COLORS.cream} />
-                <Text style={styles.charcoalTileLabel}>{shareSuccess ? 'Copied!' : 'Share Live'}</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                activeOpacity={0.85}
-                onPress={handleTriggerSOS}
-                accessibilityRole="button"
-                accessibilityLabel="Emergency SOS alert"
-                style={[
-                  styles.charcoalSosTileBtn,
-                  isLargeTargets && { minHeight: 74, borderWidth: 2, borderColor: COLORS.cream },
-                ]}
-              >
-                <Ionicons name="call" size={isLargeTargets ? 22 : 19} color={COLORS.cream} />
-                <Text style={styles.charcoalSosLabel}>SOS</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                activeOpacity={0.85}
-                onPress={handleStopTripReachedSafely}
-                disabled={isCompleting}
-                accessibilityRole="button"
-                accessibilityLabel="End trip and confirm arrival"
-                style={[styles.charcoalTileBtn, isLargeTargets && { minHeight: 74 }]}
-              >
-                {isCompleting ? (
-                  <ActivityIndicator size="small" color={COLORS.cream} />
-                ) : (
-                  <>
-                    <Ionicons name="flag-outline" size={isLargeTargets ? 22 : 19} color={COLORS.cream} />
-                    <Text style={styles.charcoalTileLabel}>End Trip</Text>
-                  </>
-                )}
-              </TouchableOpacity>
-            </View>
-
-            {/* Secondary Telemetry Strip */}
-            <View style={styles.metricsRow}>
-              <View style={styles.metricItem}>
-                <Text style={styles.metricLabel}>Departed</Text>
-                <Text style={styles.metricValue}>{formattedStartTime}</Text>
-              </View>
-
-              <View style={styles.metricDivider} />
-
-              <View style={styles.metricItem}>
-                <Text style={styles.metricLabel}>Elapsed</Text>
-                <Text style={styles.metricValue}>
-                  {elapsedMinutes}m {elapsedSeconds.toString().padStart(2, '0')}s
-                </Text>
-              </View>
-
-              <View style={styles.metricDivider} />
-
-              <View style={styles.metricItem}>
-                <Text style={styles.metricLabel}>Progress</Text>
-                <Text style={[styles.metricValue, { color: COLORS.coralLight }]}>{progressPercent}%</Text>
-              </View>
-            </View>
-          </View>
-
-          {/* ========================================================
-              2. LIVE CURRENT LOCATION CARD
+              {/* ========================================================
+              3. FAMILY SAFEGUARD ALERT STATUS & ACTIONS
              ======================================================== */}
-          <View style={styles.sectionCard}>
-            <View style={styles.sectionHeaderRow}>
-              <View style={styles.liveLocTitleWrap}>
-                <View style={styles.pulseDotGreenSolid} />
-                <Text style={styles.sectionTitle}>Live GPS Telemetry</Text>
-              </View>
+              <View style={styles.familyAlertCard}>
+                <View style={styles.familyAlertHeader}>
+                  <Ionicons name="shield-checkmark" size={20} color={COLORS.tealPrimary} />
+                  <Text style={styles.familyAlertTitle}>Family Safeguard Active</Text>
+                </View>
+                <Text style={styles.familyAlertDesc}>
+                  Departure notification was automatically sent to{' '}
+                  <Text style={styles.boldText}>{activeTrip.notifiedContacts?.join(' & ') || 'Family Contacts'}</Text> at {formattedStartTime}.
+                </Text>
 
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <View style={styles.quickActionButtonsRow}>
+                  <TouchableOpacity
+                    activeOpacity={0.8}
+                    onPress={handleShareLiveRide}
+                    accessibilityRole="button"
+                    accessibilityLabel={shareSuccess ? 'Live trip link copied' : 'Share live ride link with family'}
+                    style={[
+                      styles.shareRideBtn,
+                      isLargeTargets && { minHeight: 56, borderWidth: 2, borderColor: '#0A0F1A' },
+                    ]}
+                  >
+                    <Ionicons name="share-social" size={isLargeTargets ? 20 : 16} color={COLORS.tealPrimary} />
+                    <Text style={[styles.shareRideBtnText, isLargeTargets && { fontSize: 15 }]}>
+                      {shareSuccess ? 'Link Copied!' : 'Share Live Ride'}
+                    </Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    activeOpacity={0.8}
+                    onPress={handleTriggerSOS}
+                    accessibilityRole="button"
+                    accessibilityLabel="Emergency SOS alert button"
+                    accessibilityHint="Sends your live GPS coordinates to emergency family contacts immediately"
+                    style={[
+                      styles.sosAlertBtn,
+                      isLargeTargets && { minHeight: 56, borderWidth: 2.5, borderColor: '#0A0F1A' },
+                    ]}
+                  >
+                    <Ionicons name="alert-circle" size={isLargeTargets ? 20 : 16} color={COLORS.white} />
+                    <Text style={[styles.sosAlertBtnText, isLargeTargets && { fontSize: 15 }]}>Emergency SOS</Text>
+                  </TouchableOpacity>
+                </View>
+
+                {primaryEmergencyContact && (
+                  <View style={styles.trustedDispatchRow}>
+                    <TouchableOpacity
+                      activeOpacity={0.8}
+                      onPress={() => handleCallTrustedContact(primaryEmergencyContact.phone)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Call ${primaryEmergencyContact.name}`}
+                      style={[styles.trustedDispatchBtn, isLargeTargets && { minHeight: 50 }]}
+                    >
+                      <Ionicons name="call-outline" size={15} color={COLORS.charcoal} />
+                      <Text style={styles.trustedDispatchText} numberOfLines={1}>
+                        Call {primaryEmergencyContact.name.split(' ')[0]}
+                      </Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      activeOpacity={0.8}
+                      onPress={() => handleSendEmergencySms(primaryEmergencyContact.phone)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Send live GPS SMS to ${primaryEmergencyContact.name}`}
+                      style={[styles.trustedDispatchBtn, isLargeTargets && { minHeight: 50 }]}
+                    >
+                      <Ionicons name="chatbubble-ellipses-outline" size={15} color={COLORS.coralDark} />
+                      <Text style={[styles.trustedDispatchText, { color: COLORS.coralDark }]} numberOfLines={1}>
+                        SMS Live GPS
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+
                 <TouchableOpacity
                   activeOpacity={0.75}
-                  onPress={() =>
-                    speakSafetyMessage(
-                      `Heading to ${activeTrip.destination.name}. ${displayDistanceKm.toFixed(1)} kilometers remaining. Estimated arrival ${formattedArrivalTime}.`,
-                      true
-                    )
-                  }
-                  accessibilityRole="button"
-                  accessibilityLabel="Speak live trip status update"
-                  style={[styles.refreshLocBtn, isLargeTargets && { minHeight: 44, paddingHorizontal: 12 }]}
+                  onPress={handleOpenLiveTrackerPreview}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 6,
+                    marginTop: 10,
+                    paddingVertical: 8,
+                    borderRadius: RADIUS.md,
+                    backgroundColor: COLORS.bgSecondary,
+                    borderWidth: 1,
+                    borderColor: COLORS.grayBorder,
+                  }}
                 >
-                  <Ionicons name="volume-high-outline" size={14} color={COLORS.tealPrimary} />
-                  <Text style={styles.refreshLocText}>Voice</Text>
+                  <Ionicons name="open-outline" size={14} color={COLORS.brandGreenDark} />
+                  <Text style={{ fontSize: 12.5, fontWeight: '700', color: COLORS.brandGreenDark }}>
+                    Preview Live Family Tracker
+                  </Text>
                 </TouchableOpacity>
+              </View>
+
+              {/* Emergency SOS Notice */}
+              {showEmergencyNotice && (
+                <View
+                  style={[
+                    styles.emergencyNoticeBox,
+                    accessPrefs.visualFlashAlerts && sosFlashPhase && { borderWidth: 3, borderColor: COLORS.emergencyRed },
+                  ]}
+                >
+                  <View style={styles.emergencyNoticeHeader}>
+                    <Ionicons name="warning" size={20} color={COLORS.emergencyRed} />
+                    <Text style={[styles.emergencyNoticeTitle, { color: COLORS.emergencyRed }]}>
+                      Emergency Alert Broadcast
+                    </Text>
+                  </View>
+                  <Text style={styles.emergencyNoticeBody}>
+                    SafeTrip has dispatched your live GPS coordinates to all emergency family contacts.
+                  </Text>
+                  {primaryEmergencyContact && (
+                    <View style={styles.trustedDispatchRow}>
+                      <TouchableOpacity
+                        activeOpacity={0.85}
+                        onPress={() => handleCallTrustedContact(primaryEmergencyContact.phone)}
+                        style={[styles.trustedDispatchBtn, { backgroundColor: COLORS.emergencyRed, borderColor: COLORS.emergencyRed }]}
+                      >
+                        <Ionicons name="call" size={14} color={COLORS.white} />
+                        <Text style={[styles.trustedDispatchText, { color: COLORS.white }]}>
+                          Call {primaryEmergencyContact.name.split(' ')[0]} Now
+                        </Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        activeOpacity={0.85}
+                        onPress={() => handleSendEmergencySms(primaryEmergencyContact.phone)}
+                        style={styles.trustedDispatchBtn}
+                      >
+                        <Ionicons name="navigate-outline" size={14} color={COLORS.charcoal} />
+                        <Text style={styles.trustedDispatchText}>Send GPS SMS</Text>
+                      </TouchableOpacity>
+                    </View>
+                  )}
+                  <TouchableOpacity
+                    activeOpacity={0.7}
+                    onPress={() => setShowEmergencyNotice(false)}
+                    style={styles.dismissNoticeBtn}
+                  >
+                    <Text style={styles.dismissNoticeText}>Dismiss Notice</Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+
+              {/* ========================================================
+              4. PRIMARY ACTIONS (STOP TRIP / CANCEL)
+             ======================================================== */}
+              <View style={styles.actionsContainer}>
+                <SafeButton
+                  title="Stop Trip (I Reached Safely)"
+                  variant="teal"
+                  size="lg"
+                  loading={isCompleting}
+                  onPress={handleStopTripReachedSafely}
+                  showArrow
+                  icon={<Ionicons name="checkmark-circle" size={22} color={COLORS.white} />}
+                  style={styles.actionBtn}
+                />
 
                 <TouchableOpacity
                   activeOpacity={0.7}
-                  onPress={handleManualRefreshLocation}
-                  disabled={isRefreshingLocation}
-                  style={styles.refreshLocBtn}
+                  onPress={handleStopTripCancel}
+                  disabled={isCancelling}
+                  style={styles.stopCancelBtn}
                 >
-                  {isRefreshingLocation ? (
-                    <ActivityIndicator size="small" color={COLORS.tealPrimary} />
+                  {isCancelling ? (
+                    <ActivityIndicator size="small" color={COLORS.grayTextSecondary} />
                   ) : (
                     <>
-                      <Ionicons name="locate" size={14} color={COLORS.tealPrimary} />
-                      <Text style={styles.refreshLocText}>Refresh GPS</Text>
+                      <Ionicons name="stop-circle-outline" size={16} color={COLORS.grayTextSecondary} style={{ marginRight: 6 }} />
+                      <Text style={styles.stopCancelBtnText}>Stop Trip & Cancel Tracking</Text>
                     </>
                   )}
                 </TouchableOpacity>
               </View>
-            </View>
-
-            <View style={styles.currentLocBox}>
-              <View style={styles.locIconCircle}>
-                <Ionicons name="navigate-circle" size={28} color={COLORS.tealPrimary} />
-              </View>
-
-              <View style={styles.locTextColumn}>
-                <Text style={styles.locAddressText} numberOfLines={2}>
-                  {activeTrip.currentLocation?.address || 'Detecting current street address...'}
-                </Text>
-                <Text style={styles.locCoordinatesText}>
-                  GPS: {Math.abs(activeTrip.currentLocation?.latitude || 0).toFixed(4)}°{' '}
-                  {(activeTrip.currentLocation?.latitude || 0) >= 0 ? 'N' : 'S'},{' '}
-                  {Math.abs(activeTrip.currentLocation?.longitude || 0).toFixed(4)}°{' '}
-                  {(activeTrip.currentLocation?.longitude || 0) >= 0 ? 'E' : 'W'}
-                  {activeTrip.currentLocation?.accuracy ? ` (±${Math.round(activeTrip.currentLocation.accuracy)}m)` : ''}
-                </Text>
-                <Text style={styles.locUpdateMeta}>
-                  Status: <Text style={{ color: COLORS.tealPrimary, fontWeight: '800' }}>Live Active Ping</Text> •{' '}
-                  {activeTrip.lastLocationUpdate}
-                </Text>
-              </View>
-            </View>
-
-            {/* Quiet optional route simulation drawer for desktop/indoor verification */}
-            <TouchableOpacity
-              activeOpacity={0.75}
-              onPress={() => setShowRouteSimulator((prev) => !prev)}
-              accessibilityRole="button"
-              accessibilityLabel="Toggle route progress simulation controls"
-              style={styles.simToggleHeaderBtn}
-            >
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Ionicons name="speedometer-outline" size={14} color={COLORS.textSecondary} />
-                <Text style={styles.simHintText}>Stationary Route Controls</Text>
-              </View>
-              <Ionicons
-                name={showRouteSimulator ? 'chevron-up' : 'chevron-down'}
-                size={14}
-                color={COLORS.textSecondary}
-              />
-            </TouchableOpacity>
-
-            {showRouteSimulator && (
-              <View style={styles.simCardWrapper}>
-                <View style={styles.simButtonsRow}>
-                  <TouchableOpacity
-                    activeOpacity={0.8}
-                    onPress={() => advanceTripSimulation(20)}
-                    style={styles.simStepBtn}
-                  >
-                    <Ionicons name="play-forward" size={14} color={COLORS.white} />
-                    <Text style={styles.simStepBtnText}>Advance +20% Route</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    activeOpacity={0.8}
-                    onPress={() => advanceTripSimulation(100)}
-                    style={styles.simArriveBtn}
-                  >
-                    <Ionicons name="checkmark-done" size={14} color={COLORS.tealPrimary} />
-                    <Text style={styles.simArriveBtnText}>Complete Arrival</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            )}
-
-            {/* Safety Check-In Banner when trip runs past expected ETA */}
-            {checkInPromptVisible && (
-              <View style={styles.emergencyNoticeBox}>
-                <View style={styles.emergencyNoticeHeader}>
-                  <Ionicons name="time-outline" size={20} color={COLORS.warningOrange} />
-                  <Text style={styles.emergencyNoticeTitle}>Running a little late?</Text>
-                </View>
-                <Text style={styles.emergencyNoticeBody}>
-                  Your trip passed its estimated arrival time. Let your family circle know you are safe and add 15 minutes.
-                </Text>
-                <TouchableOpacity
-                  activeOpacity={0.8}
-                  disabled={isCheckingIn}
-                  onPress={handleSafetyCheckIn}
-                  style={[styles.dismissNoticeBtn, { backgroundColor: COLORS.brandGreen, borderColor: COLORS.brandGreen }]}
-                >
-                  <Text style={[styles.dismissNoticeText, { color: COLORS.white }]}>
-                    {isCheckingIn ? 'Updating family...' : "I'm Safe (+15 min)"}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            )}
-
-            {/* Battery Optimization Strategy Note */}
-            <View style={styles.batteryNoteBox}>
-              <Ionicons name="leaf-outline" size={16} color={COLORS.tealPrimary} style={{ marginRight: 6 }} />
-              <Text style={styles.batteryNoteText}>
-                Battery Saver Active: Coordinates poll every 8 seconds or 15 meters. Zero tracking occurs when trip is inactive.
-              </Text>
-            </View>
-          </View>
-
-          {/* ========================================================
-              3. FAMILY SAFEGUARD ALERT STATUS & ACTIONS
-             ======================================================== */}
-          <View style={styles.familyAlertCard}>
-            <View style={styles.familyAlertHeader}>
-              <Ionicons name="shield-checkmark" size={20} color={COLORS.tealPrimary} />
-              <Text style={styles.familyAlertTitle}>Family Safeguard Active</Text>
-            </View>
-            <Text style={styles.familyAlertDesc}>
-              Departure notification was automatically sent to{' '}
-              <Text style={styles.boldText}>{activeTrip.notifiedContacts?.join(' & ') || 'Family Contacts'}</Text> at {formattedStartTime}.
-            </Text>
-
-            <View style={styles.quickActionButtonsRow}>
-              <TouchableOpacity
-                activeOpacity={0.8}
-                onPress={handleShareLiveRide}
-                accessibilityRole="button"
-                accessibilityLabel={shareSuccess ? 'Live trip link copied' : 'Share live ride link with family'}
-                style={[
-                  styles.shareRideBtn,
-                  isLargeTargets && { minHeight: 56, borderWidth: 2, borderColor: '#0A0F1A' },
-                ]}
-              >
-                <Ionicons name="share-social" size={isLargeTargets ? 20 : 16} color={COLORS.tealPrimary} />
-                <Text style={[styles.shareRideBtnText, isLargeTargets && { fontSize: 15 }]}>
-                  {shareSuccess ? 'Link Copied!' : 'Share Live Ride'}
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                activeOpacity={0.8}
-                onPress={handleTriggerSOS}
-                accessibilityRole="button"
-                accessibilityLabel="Emergency SOS alert button"
-                accessibilityHint="Sends your live GPS coordinates to emergency family contacts immediately"
-                style={[
-                  styles.sosAlertBtn,
-                  isLargeTargets && { minHeight: 56, borderWidth: 2.5, borderColor: '#0A0F1A' },
-                ]}
-              >
-                <Ionicons name="alert-circle" size={isLargeTargets ? 20 : 16} color={COLORS.white} />
-                <Text style={[styles.sosAlertBtnText, isLargeTargets && { fontSize: 15 }]}>Emergency SOS</Text>
-              </TouchableOpacity>
-            </View>
-
-            {primaryEmergencyContact && (
-              <View style={styles.trustedDispatchRow}>
-                <TouchableOpacity
-                  activeOpacity={0.8}
-                  onPress={() => handleCallTrustedContact(primaryEmergencyContact.phone)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Call ${primaryEmergencyContact.name}`}
-                  style={[styles.trustedDispatchBtn, isLargeTargets && { minHeight: 50 }]}
-                >
-                  <Ionicons name="call-outline" size={15} color={COLORS.charcoal} />
-                  <Text style={styles.trustedDispatchText} numberOfLines={1}>
-                    Call {primaryEmergencyContact.name.split(' ')[0]}
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  activeOpacity={0.8}
-                  onPress={() => handleSendEmergencySms(primaryEmergencyContact.phone)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Send live GPS SMS to ${primaryEmergencyContact.name}`}
-                  style={[styles.trustedDispatchBtn, isLargeTargets && { minHeight: 50 }]}
-                >
-                  <Ionicons name="chatbubble-ellipses-outline" size={15} color={COLORS.coralDark} />
-                  <Text style={[styles.trustedDispatchText, { color: COLORS.coralDark }]} numberOfLines={1}>
-                    SMS Live GPS
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            )}
-
-            <TouchableOpacity
-              activeOpacity={0.75}
-              onPress={handleOpenLiveTrackerPreview}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 6,
-                marginTop: 10,
-                paddingVertical: 8,
-                borderRadius: RADIUS.md,
-                backgroundColor: COLORS.bgSecondary,
-                borderWidth: 1,
-                borderColor: COLORS.grayBorder,
-              }}
-            >
-              <Ionicons name="open-outline" size={14} color={COLORS.brandGreenDark} />
-              <Text style={{ fontSize: 12.5, fontWeight: '700', color: COLORS.brandGreenDark }}>
-                Preview Live Family Tracker
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* Emergency SOS Notice */}
-          {showEmergencyNotice && (
-            <View
-              style={[
-                styles.emergencyNoticeBox,
-                accessPrefs.visualFlashAlerts && sosFlashPhase && { borderWidth: 3, borderColor: COLORS.emergencyRed },
-              ]}
-            >
-              <View style={styles.emergencyNoticeHeader}>
-                <Ionicons name="warning" size={20} color={COLORS.emergencyRed} />
-                <Text style={[styles.emergencyNoticeTitle, { color: COLORS.emergencyRed }]}>
-                  Emergency Alert Broadcast
-                </Text>
-              </View>
-              <Text style={styles.emergencyNoticeBody}>
-                SafeTrip has dispatched your live GPS coordinates to all emergency family contacts.
-              </Text>
-              {primaryEmergencyContact && (
-                <View style={styles.trustedDispatchRow}>
-                  <TouchableOpacity
-                    activeOpacity={0.85}
-                    onPress={() => handleCallTrustedContact(primaryEmergencyContact.phone)}
-                    style={[styles.trustedDispatchBtn, { backgroundColor: COLORS.emergencyRed, borderColor: COLORS.emergencyRed }]}
-                  >
-                    <Ionicons name="call" size={14} color={COLORS.white} />
-                    <Text style={[styles.trustedDispatchText, { color: COLORS.white }]}>
-                      Call {primaryEmergencyContact.name.split(' ')[0]} Now
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    activeOpacity={0.85}
-                    onPress={() => handleSendEmergencySms(primaryEmergencyContact.phone)}
-                    style={styles.trustedDispatchBtn}
-                  >
-                    <Ionicons name="navigate-outline" size={14} color={COLORS.charcoal} />
-                    <Text style={styles.trustedDispatchText}>Send GPS SMS</Text>
-                  </TouchableOpacity>
-                </View>
-              )}
-              <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={() => setShowEmergencyNotice(false)}
-                style={styles.dismissNoticeBtn}
-              >
-                <Text style={styles.dismissNoticeText}>Dismiss Notice</Text>
-              </TouchableOpacity>
-            </View>
-          )}
-
-          {/* ========================================================
-              4. PRIMARY ACTIONS (STOP TRIP / CANCEL)
-             ======================================================== */}
-          <View style={styles.actionsContainer}>
-            <SafeButton
-              title="Stop Trip (I Reached Safely)"
-              variant="teal"
-              size="lg"
-              loading={isCompleting}
-              onPress={handleStopTripReachedSafely}
-              showArrow
-              icon={<Ionicons name="checkmark-circle" size={22} color={COLORS.white} />}
-              style={styles.actionBtn}
-            />
-
-            <TouchableOpacity
-              activeOpacity={0.7}
-              onPress={handleStopTripCancel}
-              disabled={isCancelling}
-              style={styles.stopCancelBtn}
-            >
-              {isCancelling ? (
-                <ActivityIndicator size="small" color={COLORS.grayTextSecondary} />
-              ) : (
-                <>
-                  <Ionicons name="stop-circle-outline" size={16} color={COLORS.grayTextSecondary} style={{ marginRight: 6 }} />
-                  <Text style={styles.stopCancelBtnText}>Stop Trip & Cancel Tracking</Text>
-                </>
-              )}
-            </TouchableOpacity>
-          </View>
             </View>
           </View>
         </View>

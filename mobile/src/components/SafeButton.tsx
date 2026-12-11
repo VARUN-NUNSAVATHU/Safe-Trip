@@ -166,12 +166,18 @@ export const SafeButton: React.FC<SafeButtonProps> = ({
         activeOpacity={0.85}
         onPress={handlePress}
         disabled={disabled || loading}
-        style={[styles.base, disabled && styles.disabled, highContrastBorder, style]}
+        style={[
+          styles.base,
+          !highContrast && SHADOWS.glowCoral,
+          disabled && styles.disabled,
+          highContrastBorder,
+          style,
+        ]}
         {...accessibilityProps}
         {...webProps}
       >
         <LinearGradient
-          colors={highContrast ? ['#232A38', '#30394A', '#1B212C'] : ['#DE9B82', '#C98267', '#B36B50']}
+          colors={highContrast ? ['#232A38', '#30394A', '#1B212C'] : ['#EB835D', '#DE6E48', '#C45733']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           pointerEvents="none"
@@ -179,15 +185,12 @@ export const SafeButton: React.FC<SafeButtonProps> = ({
             styles.gradientInner,
             padding,
             {
-              borderTopColor: 'rgba(255,255,255,0.35)',
+              borderTopColor: 'rgba(255,255,255,0.28)',
               borderTopWidth: 1,
-              borderLeftColor: 'rgba(255,255,255,0.15)',
+              borderLeftColor: 'rgba(255,255,255,0.12)',
               borderLeftWidth: 1,
-              borderBottomColor: 'transparent',
-              borderRightColor: 'transparent',
               borderBottomWidth: 0,
               borderRightWidth: 0,
-              ...SHADOWS.glowCoral,
             },
           ]}
         >
@@ -296,6 +299,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: RADIUS.full,
     overflow: 'hidden',
     ...(Platform.OS === 'web' ? ({ cursor: 'pointer', userSelect: 'none' } as any) : {}),
   },

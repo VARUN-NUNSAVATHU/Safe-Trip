@@ -20,6 +20,7 @@ import { GeofenceAlertModal } from '../components/GeofenceAlertModal';
 import { WebHeader } from '../components/WebHeader';
 import { useResponsiveLayout } from '../hooks/useResponsiveLayout';
 import { getDestinationPhoto, IMAGES } from '../utils/imageAssets';
+import { BrandMark } from '../components/BrandMark';
 
 export const HomeScreen: React.FC = () => {
   const { isDesktopWeb, isWideDesktop } = useResponsiveLayout();
@@ -174,9 +175,7 @@ export const HomeScreen: React.FC = () => {
             <View style={styles.topHeader}>
               <View style={{ flex: 1, marginRight: 8 }}>
                 <View style={styles.headerBrandRow}>
-                  <View style={styles.mobileHeaderIconCircle}>
-                    <Ionicons name="location" size={13} color={COLORS.cream} />
-                  </View>
+                  <BrandMark variant="icon" size={24} />
                   <Text style={styles.headerBrandTitle}>Safe-Trip</Text>
                   <View style={styles.headerShieldChip}>
                     <View style={styles.pulseDotGreen} />
@@ -318,12 +317,12 @@ export const HomeScreen: React.FC = () => {
                     flexDirection: 'row',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    backgroundColor: activeAccessibilityCount > 0 ? '#EEF2FF' : COLORS.white,
+                    backgroundColor: activeAccessibilityCount > 0 ? COLORS.coralSoft : COLORS.white,
                     borderWidth: settings.accessibility.highContrastMode ? 2 : 1,
                     borderColor: settings.accessibility.highContrastMode
-                      ? '#0A0F1A'
+                      ? COLORS.charcoal
                       : activeAccessibilityCount > 0
-                      ? '#C7D2FE'
+                      ? COLORS.coralMuted
                       : COLORS.borderLight,
                     borderRadius: RADIUS.lg,
                     paddingHorizontal: 14,
@@ -340,7 +339,7 @@ export const HomeScreen: React.FC = () => {
                       width: 32,
                       height: 32,
                       borderRadius: 16,
-                      backgroundColor: activeAccessibilityCount > 0 ? '#1E3A8A' : COLORS.brandGreenSoft,
+                      backgroundColor: activeAccessibilityCount > 0 ? COLORS.charcoal : COLORS.coralSoft,
                       alignItems: 'center',
                       justifyContent: 'center',
                     }}
@@ -348,7 +347,7 @@ export const HomeScreen: React.FC = () => {
                     <Ionicons
                       name="accessibility"
                       size={17}
-                      color={activeAccessibilityCount > 0 ? '#FFFFFF' : COLORS.brandGreenDark}
+                      color={activeAccessibilityCount > 0 ? COLORS.cream : COLORS.coralDark}
                     />
                   </View>
                   <View style={{ flex: 1 }}>
@@ -804,21 +803,21 @@ const styles = StyleSheet.create({
   },
   webScrollContent: {
     paddingHorizontal: 24,
-    paddingTop: 22,
-    paddingBottom: 110,
+    paddingTop: 16,
+    paddingBottom: 96,
   },
   webHeroCard: {
     backgroundColor: COLORS.cream,
     borderRadius: RADIUS.xl,
-    padding: 24,
-    marginBottom: 20,
+    padding: 18,
+    marginBottom: 14,
     borderWidth: 1,
     borderColor: COLORS.sand,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     flexWrap: 'wrap',
-    gap: 16,
+    gap: 14,
     ...SHADOWS.subtle,
   },
   webHeroBadgeRow: {
@@ -1032,11 +1031,11 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.lg,
     borderWidth: 1,
     borderColor: COLORS.sand,
-    paddingVertical: 14,
+    paddingVertical: 11,
     paddingHorizontal: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: 6,
     ...SHADOWS.subtle,
   },
   quickTripIconWrap: {

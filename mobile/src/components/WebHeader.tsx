@@ -8,6 +8,7 @@ import { COLORS } from '../utils/theme';
 import { useSafeRoute } from '../hooks/useSafeRouteState';
 import { useResponsiveLayout } from '../hooks/useResponsiveLayout';
 import { IMAGES } from '../utils/imageAssets';
+import { BrandMark } from './BrandMark';
 
 interface WebHeaderProps {
   activeRoute?: string;
@@ -62,19 +63,13 @@ export const WebHeader: React.FC<WebHeaderProps> = ({
   return (
     <View style={styles.headerWrapper}>
       <View style={[styles.headerInner, !isWideDesktop && styles.headerInnerCompact]}>
-      {/* Left: Safe-Trip Coral Pin & Charcoal Wordmark */}
+      {/* Left: Safe-Trip Sandstone Shield-Compass Brand Lockup */}
         <TouchableOpacity
           activeOpacity={0.8}
           onPress={() => (navigation as any).navigate('MainTabs', { screen: 'HomeTab' })}
           style={styles.brandBlock}
         >
-          <View style={styles.brandIconWrap}>
-            <Ionicons name="location" size={19} color={COLORS.coral} />
-          </View>
-          <View>
-            <Text style={styles.brandTitle}>Safe-Trip</Text>
-            <Text style={styles.brandTagline}>Travel with confidence</Text>
-          </View>
+          <BrandMark variant="lockup" size={36} />
         </TouchableOpacity>
 
         {/* Center: Desktop Website Navigation Links */}

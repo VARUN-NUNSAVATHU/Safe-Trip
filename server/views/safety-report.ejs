@@ -3,20 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SafeTrip Safety Report — <%= tripId %></title>
+  <link rel="icon" href="/favicon.ico" />
+  <title>Safe-Trip Safety Certificate — <%= tripId %></title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #F7FBF7; color: #101828; padding: 24px; }
-    .container { max-width: 760px; margin: 0 auto; background: #fff; padding: 28px; border-radius: 16px; border: 1px solid #E4E7EC; }
-    h1 { color: #369E33; font-size: 22px; margin-bottom: 8px; }
-    .meta { color: #64748B; font-size: 14px; margin-bottom: 20px; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #F4E8DC; color: #1E232C; padding: 24px; }
+    .container { max-width: 760px; margin: 0 auto; background: #FFFDF9; padding: 28px; border-radius: 22px; border: 1px solid #D4BFB0; box-shadow: 0 12px 32px rgba(40, 49, 66, 0.08); }
+    h1 { color: #283142; font-size: 24px; margin-bottom: 8px; letter-spacing: -0.4px; }
+    .meta { color: #5A524C; font-size: 14px; margin-bottom: 20px; }
     table { width: 100%; border-collapse: collapse; margin-top: 16px; }
-    th, td { border-bottom: 1px solid #E2E8F0; text-align: left; padding: 10px 8px; font-size: 14px; }
-    th { color: #475569; font-size: 12px; text-transform: uppercase; }
+    th, td { border-bottom: 1px solid #E8DACD; text-align: left; padding: 10px 8px; font-size: 14px; }
+    th { color: #5A524C; font-size: 12px; text-transform: uppercase; }
   </style>
 </head>
 <body>
   <div class="container" data-ssr="true">
-    <h1>SafeTrip Journey Safety Certificate</h1>
+    <h1>Safe-Trip Journey Safety Certificate</h1>
     <p class="meta">Server-Side Rendered Audit • Trip ID: <code><%= tripId %></code></p>
     <% if (found && trip) { %>
       <p><strong>Traveler:</strong> <%= travelerName %></p>

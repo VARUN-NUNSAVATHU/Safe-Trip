@@ -15,6 +15,7 @@ export const IMAGES = {
   mall: require('../../assets/dest_mall.jpg'),
 
   // Family & Landscape Artwork
+  heroJourney: require('../../assets/hero_journey.jpg'),
   family: require('../../assets/family_sunset.jpg'),
   landscape: require('../../assets/green_landscape.jpg'),
 
@@ -27,6 +28,7 @@ export const IMAGES = {
 
 // Web / HTML URLs for Leaflet Map markers and iframes
 export const WEB_IMAGE_URLS = {
+  heroJourney: '/assets/hero_journey.jpg',
   vijayawada: '/assets/vijayawada.png',
   college: '/assets/dest_college.jpg',
   gym: '/assets/dest_gym.jpg',

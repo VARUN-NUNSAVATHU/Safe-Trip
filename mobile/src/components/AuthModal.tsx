@@ -192,11 +192,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           contentContainerStyle={styles.cardContent}
           keyboardShouldPersistTaps="handled"
         >
-          {/* Official SafeTrip Brand Logo Badge */}
+          {/* Official Safe-Trip Brand Logo Badge */}
           <View style={styles.logoBadgeContainer}>
             <View style={styles.logoGlowUnderlay} />
             <LinearGradient
-              colors={['#FFFFFF', '#F0FDF4']}
+              colors={['#FFFFFF', '#FDE9DE']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.logoGlassBadge}
@@ -211,7 +211,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </LinearGradient>
           </View>
 
-          <Text style={styles.title}>SafeTrip</Text>
+          <Text style={styles.title}>Safe-Trip</Text>
           <Text style={styles.subtitle}>
             {tab === 'login'
               ? 'Sign in to access your synchronized journeys'
@@ -533,8 +533,9 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   logoImg: {
-    width: 44,
-    height: 44,
+    width: 48,
+    height: 48,
+    borderRadius: 12,
   },
   title: {
     fontSize: 24,
