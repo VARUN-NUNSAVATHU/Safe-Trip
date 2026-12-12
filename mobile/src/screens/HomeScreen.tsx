@@ -25,7 +25,7 @@ import { BrandMark } from '../components/BrandMark';
 export const HomeScreen: React.FC = () => {
   const { isDesktopWeb, isWideDesktop } = useResponsiveLayout();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { colors, isDark } = useAppTheme();
+  const { colors, isDark, toggleDarkMode } = useAppTheme();
   const [showAllTrips, setShowAllTrips] = useState(false);
   const [recordsTab, setRecordsTab] = useState<'ALL' | 'ACTIVE' | 'SUCCESS'>('ALL');
   const {
@@ -92,6 +92,14 @@ export const HomeScreen: React.FC = () => {
   }, [allRecords, recordsTab, showAllTrips]);
 
   const displayName = user.name || (user.email ? user.email.split('@')[0] : 'Traveler');
+  const firstWord = displayName.trim().split(/\s+/)[0] || 'Traveler';
+  const friendlyFirstName =
+    firstWord.length > 1 && firstWord === firstWord.toUpperCase()
+      ? firstWord.charAt(0).toUpperCase() + firstWord.slice(1).toLowerCase()
+      : firstWord.charAt(0).toUpperCase() + firstWord.slice(1);
+  const welcomeGreetingText = user.email
+    ? `Hello, ${friendlyFirstName} — ${getGreeting()}! Welcome back.`
+    : `Hello, ${friendlyFirstName} — Welcome to Safe-Trip.`;
 
   const handleStartTripNavigation = (dest?: any) => {
     if (!user.email) {
@@ -145,11 +153,14 @@ export const HomeScreen: React.FC = () => {
                     </View>
                   ) : null}
                 </View>
+                <Text style={{ fontSize: 14, fontWeight: '700', color: colors.coral, marginBottom: 4 }}>
+                  {welcomeGreetingText}
+                </Text>
                 <Text style={[styles.webHeroHeadline, { color: colors.textPrimary }]}>
                   Where are we <Text style={{ color: colors.coral }}>heading today?</Text>
                 </Text>
                 <Text style={[styles.webHeroSubtext, { color: colors.textSecondary }]}>
-                  {getGreeting()}, {displayName}. Real-time tracking, safe-zone alerts, and loved ones always in the loop.
+                  Real-time tracking, safe-zone alerts, and your loved ones always in the loop.
                 </Text>
               </View>
 
@@ -183,6 +194,9 @@ export const HomeScreen: React.FC = () => {
                     <Text style={[styles.headerShieldText, { color: colors.forest }]}>{homeZone.radiusMeters || 200}m Armed</Text>
                   </View>
                 </View>
+                <Text style={{ fontSize: 13, fontWeight: '700', color: colors.coral, marginTop: 8 }}>
+                  {welcomeGreetingText}
+                </Text>
                 <Text style={[styles.editorialHeadline, { color: colors.textPrimary }]}>
                   Where are we{'\n'}
                   <Text style={{ color: colors.coral }}>heading today?</Text>
@@ -192,22 +206,32 @@ export const HomeScreen: React.FC = () => {
               <View style={styles.headerRightRow}>
                 <TouchableOpacity
                   activeOpacity={0.75}
+                  onPress={toggleDarkMode}
+                  accessibilityRole="button"
+                  accessibilityLabel={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                  style={[styles.profileBtn, { backgroundColor: colors.cream, borderColor: colors.sand }]}
+                >
+                  <Ionicons name={isDark ? 'sunny-outline' : 'moon-outline'} size={17} color={isDark ? colors.amber : colors.textPrimary} />
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  activeOpacity={0.75}
                   onPress={triggerGeofenceExitAlert}
                   accessibilityRole="button"
                   accessibilityLabel="Notification and geofence test"
-                  style={styles.profileBtn}
+                  style={[styles.profileBtn, { backgroundColor: colors.cream, borderColor: colors.sand }]}
                 >
-                  <Ionicons name="notifications-outline" size={18} color={COLORS.charcoal} />
+                  <Ionicons name="notifications-outline" size={18} color={colors.textPrimary} />
                   <View style={styles.notifDotBadge} />
                 </TouchableOpacity>
 
                 <TouchableOpacity
                   activeOpacity={0.7}
                   onPress={() => (navigation as any).navigate('SettingsTab')}
-                  style={styles.profileBtn}
+                  style={[styles.profileBtn, { backgroundColor: colors.cream, borderColor: colors.sand }]}
                   accessibilityLabel="View Profile"
                 >
-                  <Ionicons name="person-outline" size={18} color={COLORS.charcoal} />
+                  <Ionicons name="person-outline" size={18} color={colors.textPrimary} />
                 </TouchableOpacity>
               </View>
             </View>

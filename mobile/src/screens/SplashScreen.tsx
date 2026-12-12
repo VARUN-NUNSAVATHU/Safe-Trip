@@ -114,7 +114,7 @@ export const SplashScreen: React.FC<Props> = ({ navigation }) => {
               <View style={styles.webHeroLeft}>
                 <View style={[styles.eyebrowPill, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
                   <View style={[styles.eyebrowDot, { backgroundColor: colors.coral }]} />
-                  <Text style={[styles.eyebrowText, { color: colors.textPrimary }]}>PERSONAL SAFETY & JOURNEY INTELLIGENCE</Text>
+                  <Text style={[styles.eyebrowText, { color: colors.textPrimary }]}>WELCOME TO SAFE-TRIP • PERSONAL SAFETY COMPANION</Text>
                 </View>
 
                 <Text style={[styles.webHeroHeadline, { color: colors.textPrimary }]}>
@@ -418,6 +418,9 @@ export const SplashScreen: React.FC<Props> = ({ navigation }) => {
 
           {/* Bottom Editorial Statement & CTA */}
           <View style={styles.mobileFooter}>
+            <Text style={{ fontSize: 13, fontWeight: '700', color: COLORS.coralLight, letterSpacing: 0.4, marginBottom: 6 }}>
+              HELLO, TRAVELER • WELCOME TO SAFE-TRIP
+            </Text>
             <Text style={styles.mobileTitle}>
               Every{'\n'}Journey,{'\n'}A Safer One.
             </Text>
