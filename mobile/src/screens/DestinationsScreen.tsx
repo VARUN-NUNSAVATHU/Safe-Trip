@@ -15,7 +15,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Destination, RootStackParamList } from '../types';
 import { COLORS, RADIUS, SHADOWS, SPACING } from '../utils/theme';
-import { useSafeRoute } from '../hooks/useSafeRouteState';
+import { useSafeRoute, useAppTheme } from '../hooks/useSafeRouteState';
 import { destinationService } from '../services/destinationService';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { DestinationCard } from '../components/DestinationCard';
@@ -26,6 +26,7 @@ import { useResponsiveLayout } from '../hooks/useResponsiveLayout';
 export const DestinationsScreen: React.FC = () => {
   const { isDesktopWeb } = useResponsiveLayout();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { colors } = useAppTheme();
   const { destinations, addDestination, deleteDestination, homeZone } = useSafeRoute();
 
   const [modalVisible, setModalVisible] = useState(false);
@@ -178,7 +179,7 @@ export const DestinationsScreen: React.FC = () => {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.porcelain }]}>
       <WebHeader
         activeRoute="DestinationsTab"
         title="Saved Destinations"
@@ -224,20 +225,20 @@ export const DestinationsScreen: React.FC = () => {
             />
           )}
 
-          <View style={styles.infoBanner}>
-            <Ionicons name="shield-checkmark-outline" size={20} color={COLORS.tealPrimary} style={styles.infoIcon} />
-            <Text style={styles.infoText}>
+          <View style={[styles.infoBanner, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
+            <Ionicons name="shield-checkmark-outline" size={20} color={colors.coral} style={styles.infoIcon} />
+            <Text style={[styles.infoText, { color: colors.textSecondary }]}>
               Frequent destinations allow 1-tap journey starts and instant ETA departure alerts to your parents.
             </Text>
           </View>
 
           {destinations.length === 0 ? (
-            <View style={styles.emptyStateBox}>
-              <View style={styles.emptyIconCircle}>
-                <Ionicons name="location-outline" size={34} color={COLORS.tealPrimary} />
+            <View style={[styles.emptyStateBox, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
+              <View style={[styles.emptyIconCircle, { backgroundColor: colors.coralSoft }]}>
+                <Ionicons name="location-outline" size={34} color={colors.coral} />
               </View>
-              <Text style={styles.emptyTitle}>No Destinations Saved Yet</Text>
-              <Text style={styles.emptySubtitle}>
+              <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>No Destinations Saved Yet</Text>
+              <Text style={[styles.emptySubtitle, { color: colors.textSecondary }]}>
                 You have not added any destination. Tap "+ Add Destination" below to save your college, office, or frequently visited stops.
               </Text>
               <TouchableOpacity
@@ -269,9 +270,9 @@ export const DestinationsScreen: React.FC = () => {
       {/* Add New Destination Modal */}
       <Modal visible={modalVisible} transparent animationType={isDesktopWeb ? 'fade' : 'slide'}>
         <View style={[styles.modalOverlay, isDesktopWeb && styles.webModalOverlay]}>
-          <View style={[styles.modalContent, isDesktopWeb && styles.webModalContent]}>
+          <View style={[styles.modalContent, isDesktopWeb && styles.webModalContent, { backgroundColor: colors.cream, borderColor: colors.sand, borderWidth: 1 }]}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Add Destination</Text>
+              <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>Add Destination</Text>
               <TouchableOpacity
                 activeOpacity={0.7}
                 onPress={() => {
@@ -280,7 +281,7 @@ export const DestinationsScreen: React.FC = () => {
                   setSearchResults([]);
                 }}
               >
-                <Ionicons name="close" size={22} color={COLORS.navyPrimary} />
+                <Ionicons name="close" size={22} color={colors.textPrimary} />
               </TouchableOpacity>
             </View>
 
@@ -291,11 +292,11 @@ export const DestinationsScreen: React.FC = () => {
             >
               {/* Live Search Bar inside Modal */}
               <View style={styles.inputGroup}>
-                <Text style={styles.label}>Search Real Places (Autocomplete)</Text>
-                <View style={styles.searchInputRow}>
-                  <Ionicons name="search" size={18} color={COLORS.tealPrimary} style={{ marginRight: 8 }} />
+                <Text style={[styles.label, { color: colors.textPrimary }]}>Search Real Places (Autocomplete)</Text>
+                <View style={[styles.searchInputRow, { backgroundColor: colors.graySubtle, borderColor: colors.sand }]}>
+                  <Ionicons name="search" size={18} color={colors.coral} style={{ marginRight: 8 }} />
                   <TextInput
-                    style={styles.modalSearchInput}
+                    style={[styles.modalSearchInput, { color: colors.textPrimary }]}
                     placeholder="Type place name, college, station..."
                     placeholderTextColor={COLORS.grayTextMuted}
                     value={searchQuery}

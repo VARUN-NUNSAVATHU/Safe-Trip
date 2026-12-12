@@ -12,34 +12,37 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { FamilyContact } from '../types';
 import { COLORS, RADIUS, SHADOWS, SPACING } from '../utils/theme';
-import { useSafeRoute } from '../hooks/useSafeRouteState';
+import { useSafeRoute, useAppTheme } from '../hooks/useSafeRouteState';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { ContactItem } from '../components/ContactItem';
 import { SafeButton } from '../components/SafeButton';
 import { WebHeader } from '../components/WebHeader';
+import { PhoneCountryInput, COUNTRY_DIAL_OPTIONS, CountryDialOption } from '../components/PhoneCountryInput';
 import { useResponsiveLayout } from '../hooks/useResponsiveLayout';
 import { ErrorBanner } from '../components/ui/ErrorBanner';
 import { IMAGES } from '../utils/imageAssets';
 
 export const ContactsScreen: React.FC = () => {
   const { isDesktopWeb, isWideDesktop } = useResponsiveLayout();
+  const { colors } = useAppTheme();
   const {
     contacts,
     addContact,
     deleteContact,
     refreshContacts,
-    isCloudSynced,
     toggleContactDeparture,
     toggleContactArrival,
   } = useSafeRoute();
 
   const [modalVisible, setModalVisible] = useState(false);
   const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
+  const [selectedCountry, setSelectedCountry] = useState<CountryDialOption>(COUNTRY_DIAL_OPTIONS[0]);
+  const [phoneDigits, setPhoneDigits] = useState('');
   const [relationship, setRelationship] = useState<FamilyContact['relationship']>('Mother');
   const [isSaving, setIsSaving] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [modalErrorMsg, setModalErrorMsg] = useState<string | null>(null);
 
   const relationshipOptions: FamilyContact['relationship'][] = [
     'Mother',
@@ -52,17 +55,27 @@ export const ContactsScreen: React.FC = () => {
   ];
 
   const handleSaveContact = async () => {
-    if (!name.trim() || !phone.trim()) {
-      setErrorMsg('Please enter both a contact name and phone number.');
+    const cleanDigits = phoneDigits.replace(/\D/g, '');
+    if (!name.trim()) {
+      setModalErrorMsg('Please enter the family member name.');
+      return;
+    }
+    if (cleanDigits.length < selectedCountry.minDigits || cleanDigits.length > selectedCountry.maxDigits) {
+      const expected =
+        selectedCountry.minDigits === selectedCountry.maxDigits
+          ? `${selectedCountry.minDigits}`
+          : `${selectedCountry.minDigits}-${selectedCountry.maxDigits}`;
+      setModalErrorMsg(`Enter a valid ${expected}-digit mobile number for ${selectedCountry.name}.`);
       return;
     }
 
+    setModalErrorMsg(null);
     setErrorMsg(null);
     setIsSaving(true);
     try {
       await addContact({
         name: name.trim(),
-        phone: phone.trim(),
+        phone: `${selectedCountry.dialCode} ${cleanDigits}`,
         relationship,
         notifyOnDeparture: true,
         notifyOnArrival: true,
@@ -70,10 +83,10 @@ export const ContactsScreen: React.FC = () => {
       });
 
       setName('');
-      setPhone('');
+      setPhoneDigits('');
       setModalVisible(false);
     } catch (e: any) {
-      setErrorMsg(e?.message || 'Unable to save family contact.');
+      setModalErrorMsg(e?.message || 'Unable to save family contact.');
     } finally {
       setIsSaving(false);
     }
@@ -86,7 +99,7 @@ export const ContactsScreen: React.FC = () => {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.porcelain }]}>
       <WebHeader
         activeRoute="ContactsTab"
         title="Family Contacts"
@@ -131,27 +144,31 @@ export const ContactsScreen: React.FC = () => {
               }
             />
           )}
-          {/* Backend Cloud Status Bar */}
-          <View style={styles.syncRow}>
+          {/* Family Safety Circle Summary Bar */}
+          <View style={[styles.syncRow, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
             <View style={styles.syncStatusLeft}>
-              <View style={[styles.syncDot, isCloudSynced ? styles.syncDotActive : styles.syncDotOffline]} />
-              <Text style={styles.syncStatusText}>
-                {isCloudSynced ? 'Live Cloud Sync (Port 5000)' : 'Offline Local Storage Mode'}
+              <View style={[styles.syncDot, { backgroundColor: colors.forest }]} />
+              <Text style={[styles.syncStatusText, { color: colors.textPrimary }]}>
+                {contacts.length > 0
+                  ? `${contacts.length} Trusted Family ${contacts.length === 1 ? 'Contact' : 'Contacts'} Ready`
+                  : 'Safety Circle Ready'}
               </Text>
             </View>
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={handleRefresh}
-              style={styles.syncRefreshBtn}
+              style={[styles.syncRefreshBtn, { backgroundColor: colors.coralSoft }]}
               disabled={isRefreshing}
             >
               <Ionicons
-                name={isRefreshing ? 'sync' : 'reload'}
+                name={isRefreshing ? 'sync' : 'refresh'}
                 size={13}
-                color={COLORS.tealPrimary}
+                color={colors.coral}
                 style={{ marginRight: 4 }}
               />
-              <Text style={styles.syncRefreshText}>{isRefreshing ? 'Syncing...' : 'Sync Now'}</Text>
+              <Text style={[styles.syncRefreshText, { color: colors.coral }]}>
+                {isRefreshing ? 'Updating...' : 'Refresh'}
+              </Text>
             </TouchableOpacity>
           </View>
 
@@ -188,20 +205,20 @@ export const ContactsScreen: React.FC = () => {
                   ))}
                 </View>
               ) : (
-                <View style={styles.emptyContactsCard}>
-                  <View style={styles.emptyIconCircle}>
-                    <Ionicons name="people-outline" size={32} color={COLORS.tealPrimary} />
+                <View style={[styles.emptyContactsCard, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
+                  <View style={[styles.emptyIconCircle, { backgroundColor: colors.coralSoft }]}>
+                    <Ionicons name="people-outline" size={32} color={colors.coral} />
                   </View>
-                  <Text style={styles.emptyTitle}>No Emergency Contacts Added</Text>
-                  <Text style={styles.emptySubtitle}>
+                  <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>No Emergency Contacts Added</Text>
+                  <Text style={[styles.emptySubtitle, { color: colors.textSecondary }]}>
                     Contacts added to this account will receive automatic alerts when you leave home or complete a journey.
                   </Text>
                   <TouchableOpacity
                     activeOpacity={0.8}
                     onPress={() => setModalVisible(true)}
-                    style={styles.emptyAddBtn}
+                    style={[styles.emptyAddBtn, { backgroundColor: colors.coral }]}
                   >
-                    <Ionicons name="person-add" size={16} color={COLORS.white} />
+                    <Ionicons name="person-add" size={16} color="#FFFFFF" />
                     <Text style={styles.emptyAddBtnText}>Add First Contact</Text>
                   </TouchableOpacity>
                 </View>
@@ -214,11 +231,23 @@ export const ContactsScreen: React.FC = () => {
       {/* Add New Contact Modal */}
       <Modal visible={modalVisible} transparent animationType={isDesktopWeb ? 'fade' : 'slide'}>
         <View style={[styles.modalOverlay, isDesktopWeb && styles.webModalOverlay]}>
-          <View style={[styles.modalContent, isDesktopWeb && styles.webModalContent]}>
+          <View
+            style={[
+              styles.modalContent,
+              isDesktopWeb && styles.webModalContent,
+              { backgroundColor: colors.cream, borderColor: colors.sand, borderWidth: 1 },
+            ]}
+          >
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Add Family Member</Text>
-              <TouchableOpacity activeOpacity={0.7} onPress={() => setModalVisible(false)}>
-                <Ionicons name="close" size={22} color={COLORS.navyPrimary} />
+              <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>Add Family Member</Text>
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => {
+                  setModalErrorMsg(null);
+                  setModalVisible(false);
+                }}
+              >
+                <Ionicons name="close" size={22} color={colors.textPrimary} />
               </TouchableOpacity>
             </View>
 
@@ -227,42 +256,71 @@ export const ContactsScreen: React.FC = () => {
               keyboardShouldPersistTaps="handled"
               contentContainerStyle={{ paddingBottom: SPACING.xs }}
             >
+              {modalErrorMsg ? (
+                <ErrorBanner
+                  title="Check Details"
+                  message={modalErrorMsg}
+                  onDismiss={() => setModalErrorMsg(null)}
+                />
+              ) : null}
+
               <View style={styles.inputGroup}>
-                <Text style={styles.label}>Full Name</Text>
+                <Text style={[styles.label, { color: colors.textPrimary }]}>Full Name</Text>
                 <TextInput
-                  style={styles.input}
+                  style={[
+                    styles.input,
+                    {
+                      backgroundColor: colors.graySubtle,
+                      borderColor: colors.grayBorder,
+                      color: colors.textPrimary,
+                    },
+                  ]}
                   placeholder="e.g. Mom, Dad, Sarah Johnson"
+                  placeholderTextColor={colors.textMuted}
                   value={name}
                   onChangeText={setName}
                 />
               </View>
 
               <View style={styles.inputGroup}>
-                <Text style={styles.label}>Mobile Phone Number (SMS alerts)</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="+1 (555) 000-0000"
-                  keyboardType="phone-pad"
-                  value={phone}
-                  onChangeText={setPhone}
+                <Text style={[styles.label, { color: colors.textPrimary }]}>Mobile Phone Number (SMS alerts)</Text>
+                <PhoneCountryInput
+                  selectedCountry={selectedCountry}
+                  onSelectCountry={setSelectedCountry}
+                  phoneDigits={phoneDigits}
+                  onChangePhoneDigits={setPhoneDigits}
+                  onSubmitEditing={handleSaveContact}
                 />
               </View>
 
               <View style={styles.inputGroup}>
-                <Text style={styles.label}>Relationship</Text>
+                <Text style={[styles.label, { color: colors.textPrimary }]}>Relationship</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipsRow}>
-                  {relationshipOptions.map((rel) => (
-                    <TouchableOpacity
-                      key={rel}
-                      activeOpacity={0.7}
-                      onPress={() => setRelationship(rel)}
-                      style={[styles.relChip, relationship === rel && styles.relChipActive]}
-                    >
-                      <Text style={[styles.relChipText, relationship === rel && styles.relChipTextActive]}>
-                        {rel}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
+                  {relationshipOptions.map((rel) => {
+                    const active = relationship === rel;
+                    return (
+                      <TouchableOpacity
+                        key={rel}
+                        activeOpacity={0.7}
+                        onPress={() => setRelationship(rel)}
+                        style={[
+                          styles.relChip,
+                          { backgroundColor: colors.graySubtle, borderColor: colors.grayBorder },
+                          active && { backgroundColor: colors.coralSoft, borderColor: colors.coral },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.relChipText,
+                            { color: colors.textPrimary },
+                            active && { color: colors.coral, fontWeight: '700' },
+                          ]}
+                        >
+                          {rel}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
                 </ScrollView>
               </View>
 

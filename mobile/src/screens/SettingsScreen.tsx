@@ -14,7 +14,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
 import { COLORS, RADIUS, SHADOWS, SPACING } from '../utils/theme';
-import { useSafeRoute } from '../hooks/useSafeRouteState';
+import { useSafeRoute, useAppTheme } from '../hooks/useSafeRouteState';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { SafeButton } from '../components/SafeButton';
@@ -28,6 +28,7 @@ import { speakSafetyMessage } from '../utils/speechService';
 export const SettingsScreen: React.FC = () => {
   const { isDesktopWeb, isWideDesktop } = useResponsiveLayout();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { colors, isDark, toggleDarkMode } = useAppTheme();
   const {
     user,
     setUser,
@@ -39,7 +40,6 @@ export const SettingsScreen: React.FC = () => {
     toggleGeofenceMonitoring,
     triggerGeofenceExitAlert,
     logout,
-    isCloudSynced,
   } = useSafeRoute();
 
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
@@ -92,7 +92,7 @@ export const SettingsScreen: React.FC = () => {
     .toUpperCase() || 'ST';
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.porcelain }]}>
       <WebHeader
         activeRoute="SettingsTab"
         title="Account & Safety Settings"
@@ -122,8 +122,8 @@ export const SettingsScreen: React.FC = () => {
               )}
 
               {/* User Profile Card */}
-              <View style={styles.profileCard}>
-                <View style={styles.avatarCircle}>
+              <View style={[styles.profileCard, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
+                <View style={[styles.avatarCircle, { backgroundColor: colors.coral }]}>
                   {user.avatarUrl ? (
                     <Image source={{ uri: user.avatarUrl }} style={{ width: 56, height: 56, borderRadius: 28 }} />
                   ) : (
@@ -131,16 +131,21 @@ export const SettingsScreen: React.FC = () => {
                   )}
                 </View>
                 <View style={styles.profileInfo}>
-                  <Text style={styles.profileName}>{displayName}</Text>
-                  <Text style={styles.profileEmail}>{displayEmail}</Text>
-                  <View style={styles.badgeProtected}>
+                  <Text style={[styles.profileName, { color: colors.textPrimary }]}>{displayName}</Text>
+                  <Text style={[styles.profileEmail, { color: colors.textSecondary }]}>{displayEmail}</Text>
+                  <View
+                    style={[
+                      styles.badgeProtected,
+                      { backgroundColor: colors.forestSoft, borderColor: colors.forestBorder },
+                    ]}
+                  >
                     <Ionicons
-                      name={isCloudSynced ? 'cloud-done-outline' : 'shield-checkmark-outline'}
+                      name="shield-checkmark-outline"
                       size={12}
-                      color={isCloudSynced ? COLORS.tealPrimary : '#F59E0B'}
+                      color={colors.forest}
                     />
-                    <Text style={styles.badgeProtectedText}>
-                      {isCloudSynced ? 'Cloud REST API Connected' : 'Local Storage Mode'}
+                    <Text style={[styles.badgeProtectedText, { color: colors.forest }]}>
+                      Protected Safe-Trip Account
                     </Text>
                   </View>
                   {Platform.OS === 'web' && (
@@ -167,52 +172,91 @@ export const SettingsScreen: React.FC = () => {
                 </View>
               </View>
 
+              {/* Section: Appearance */}
+              <View style={[styles.sectionCard, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
+                <View style={styles.sectionTitleRow}>
+                  <Text style={[styles.sectionHeading, { color: colors.textPrimary }]}>Appearance</Text>
+                  <View
+                    style={[
+                      styles.statusBadge,
+                      {
+                        backgroundColor: isDark ? colors.charcoal : colors.coralSoft,
+                        borderColor: isDark ? colors.sand : colors.coralMuted,
+                      },
+                    ]}
+                  >
+                    <Text style={[styles.statusBadgeText, { color: isDark ? colors.coralLight : colors.coral }]}>
+                      {isDark ? 'NIGHT' : 'SANDSTONE'}
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.settingRowToggle}>
+                  <View style={[styles.rowIconCircle, { backgroundColor: colors.graySubtle }]}>
+                    <Ionicons name={isDark ? 'moon' : 'moon-outline'} size={18} color={colors.coral} />
+                  </View>
+                  <View style={styles.rowTextCol}>
+                    <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>Dark Mode</Text>
+                    <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>
+                      Obsidian Sandstone theme for comfortable night travel
+                    </Text>
+                  </View>
+                  <Switch
+                    accessibilityLabel="Toggle dark mode"
+                    value={isDark}
+                    onValueChange={toggleDarkMode}
+                    trackColor={{ false: colors.grayBorder, true: colors.coral }}
+                    thumbColor="#FFFFFF"
+                  />
+                </View>
+              </View>
+
               {/* Section: Safety Tools & Insights */}
-              <View style={styles.sectionCard}>
-                <Text style={styles.sectionHeading}>Safety Tools & Insights</Text>
+              <View style={[styles.sectionCard, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
+                <Text style={[styles.sectionHeading, { color: colors.textPrimary }]}>Safety Tools & Insights</Text>
                 <TouchableOpacity
                   activeOpacity={0.7}
                   onPress={() => navigation.navigate('SafetyCopilot')}
                   style={styles.settingRowAction}
                 >
-                  <View style={styles.rowIconCircle}>
-                    <Ionicons name="shield-checkmark-outline" size={18} color={COLORS.tealPrimary} />
+                  <View style={[styles.rowIconCircle, { backgroundColor: colors.graySubtle }]}>
+                    <Ionicons name="shield-checkmark-outline" size={18} color={colors.coral} />
                   </View>
                   <View style={styles.rowTextCol}>
-                    <Text style={styles.rowTitle}>Route Safety Check</Text>
-                    <Text style={styles.rowSubtitle}>Weather conditions, precautions & nearby emergency help</Text>
+                    <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>Route Safety Check</Text>
+                    <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>Weather conditions, precautions & nearby emergency help</Text>
                   </View>
-                  <Ionicons name="chevron-forward" size={16} color={COLORS.brandGreen} />
+                  <Ionicons name="chevron-forward" size={16} color={colors.coral} />
                 </TouchableOpacity>
-                <View style={styles.divider} />
+                <View style={[styles.divider, { backgroundColor: colors.graySubtle }]} />
                 <TouchableOpacity
                   activeOpacity={0.7}
                   onPress={() => navigation.navigate('Analytics')}
                   style={styles.settingRowAction}
                 >
-                  <View style={styles.rowIconCircle}>
-                    <Ionicons name="stats-chart-outline" size={18} color={COLORS.bluePrimary} />
+                  <View style={[styles.rowIconCircle, { backgroundColor: colors.graySubtle }]}>
+                    <Ionicons name="stats-chart-outline" size={18} color={colors.coralLight} />
                   </View>
                   <View style={styles.rowTextCol}>
-                    <Text style={styles.rowTitle}>Journey Insights</Text>
-                    <Text style={styles.rowSubtitle}>Personal travel summary, distance & safety readiness</Text>
+                    <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>Journey Insights</Text>
+                    <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>Personal travel summary, distance & safety readiness</Text>
                   </View>
-                  <Ionicons name="chevron-forward" size={16} color={COLORS.brandGreen} />
+                  <Ionicons name="chevron-forward" size={16} color={colors.coral} />
                 </TouchableOpacity>
               </View>
 
               {/* Section: About & Privacy */}
-              <View style={styles.sectionCard}>
-                <Text style={styles.sectionHeading}>Safety & Privacy</Text>
+              <View style={[styles.sectionCard, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
+                <Text style={[styles.sectionHeading, { color: colors.textPrimary }]}>Safety & Privacy</Text>
 
                 <View style={styles.settingRowInfo}>
-                  <Ionicons name="lock-closed-outline" size={18} color={COLORS.grayTextSecondary} style={styles.staticIcon} />
-                  <Text style={styles.staticText}>Location data is encrypted and private</Text>
+                  <Ionicons name="lock-closed-outline" size={18} color={colors.textSecondary} style={styles.staticIcon} />
+                  <Text style={[styles.staticText, { color: colors.textSecondary }]}>Location data is encrypted and private</Text>
                 </View>
 
                 <View style={styles.settingRowInfo}>
-                  <Ionicons name="code-slash-outline" size={18} color={COLORS.grayTextSecondary} style={styles.staticIcon} />
-                  <Text style={styles.staticText}>SafeTrip v1.0.0 (Web & Mobile)</Text>
+                  <Ionicons name="shield-outline" size={18} color={colors.textSecondary} style={styles.staticIcon} />
+                  <Text style={[styles.staticText, { color: colors.textSecondary }]}>Safe-Trip v2.0 (Web & Mobile)</Text>
                 </View>
               </View>
 
@@ -230,9 +274,9 @@ export const SettingsScreen: React.FC = () => {
 
             <View style={isWideDesktop ? styles.webRightCol : undefined}>
               {/* Section: Geofence Detection */}
-        <View style={styles.sectionCard}>
+        <View style={[styles.sectionCard, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
           <View style={styles.sectionTitleRow}>
-            <Text style={styles.sectionHeading}>Geofence Detection</Text>
+            <Text style={[styles.sectionHeading, { color: colors.textPrimary }]}>Geofence Detection</Text>
             <View
               style={[
                 styles.statusBadge,
@@ -258,16 +302,16 @@ export const SettingsScreen: React.FC = () => {
 
           {/* Master Geofence Toggle */}
           <View style={styles.settingRowToggle}>
-            <View style={styles.rowIconCircle}>
+            <View style={[styles.rowIconCircle, { backgroundColor: colors.graySubtle }]}>
               <Ionicons
                 name="shield-checkmark-outline"
                 size={18}
-                color={isGeofenceMonitoring ? COLORS.tealPrimary : COLORS.grayTextMuted}
+                color={isGeofenceMonitoring ? colors.coral : colors.textMuted}
               />
             </View>
             <View style={styles.rowTextCol}>
-              <Text style={styles.rowTitle}>Home Geofencing Reminder</Text>
-              <Text style={styles.rowSubtitle}>
+              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>Home Geofencing Reminder</Text>
+              <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>
                 {isGeofenceMonitoring
                   ? `Monitoring ${homeZone.radiusMeters}m safe perimeter`
                   : 'Geofence detection paused'}
@@ -278,12 +322,12 @@ export const SettingsScreen: React.FC = () => {
               onValueChange={(val) => {
                 toggleGeofenceMonitoring(val);
               }}
-              trackColor={{ false: COLORS.grayBorder, true: COLORS.tealPrimary }}
-              thumbColor={COLORS.white}
+              trackColor={{ false: colors.grayBorder, true: colors.coral }}
+              thumbColor="#FFFFFF"
             />
           </View>
 
-          <View style={styles.divider} />
+          <View style={[styles.divider, { backgroundColor: colors.graySubtle }]} />
 
           {/* Configure Home Location */}
           <TouchableOpacity
@@ -291,39 +335,39 @@ export const SettingsScreen: React.FC = () => {
             onPress={() => navigation.navigate('SetHomeLocation')}
             style={styles.settingRowAction}
           >
-            <View style={styles.rowIconCircle}>
-              <Ionicons name="home-outline" size={18} color={COLORS.tealPrimary} />
+            <View style={[styles.rowIconCircle, { backgroundColor: colors.graySubtle }]}>
+              <Ionicons name="home-outline" size={18} color={colors.coral} />
             </View>
             <View style={styles.rowTextCol}>
-              <Text style={styles.rowTitle}>Home Zone Location</Text>
-              <Text style={styles.rowSubtitle} numberOfLines={1}>
+              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>Home Zone Location</Text>
+              <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]} numberOfLines={1}>
                 {homeZone.address} ({homeZone.radiusMeters}m radius)
               </Text>
             </View>
             <View style={styles.glassChevron}>
-              <Ionicons name="chevron-forward" size={14} color={COLORS.brandGreen} />
+              <Ionicons name="chevron-forward" size={14} color={colors.coral} />
             </View>
           </TouchableOpacity>
 
-          <View style={styles.divider} />
+          <View style={[styles.divider, { backgroundColor: colors.graySubtle }]} />
 
           <View style={styles.settingRowToggle}>
-            <View style={styles.rowIconCircle}>
-              <Ionicons name="flash-outline" size={18} color={COLORS.bluePrimary} />
+            <View style={[styles.rowIconCircle, { backgroundColor: colors.graySubtle }]}>
+              <Ionicons name="flash-outline" size={18} color={colors.coralLight} />
             </View>
             <View style={styles.rowTextCol}>
-              <Text style={styles.rowTitle}>Auto-Prompt on Boundary Exit</Text>
-              <Text style={styles.rowSubtitle}>Trigger alarm as soon as you step out of home</Text>
+              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>Auto-Prompt on Boundary Exit</Text>
+              <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>Trigger alarm as soon as you step out of home</Text>
             </View>
             <Switch
               value={settings.autoPromptOnExit}
               onValueChange={(val) => updateSettings({ autoPromptOnExit: val })}
-              trackColor={{ false: COLORS.grayBorder, true: COLORS.tealPrimary }}
-              thumbColor={COLORS.white}
+              trackColor={{ false: colors.grayBorder, true: colors.coral }}
+              thumbColor="#FFFFFF"
             />
           </View>
 
-          <View style={styles.divider} />
+          <View style={[styles.divider, { backgroundColor: colors.graySubtle }]} />
 
           <TouchableOpacity
             activeOpacity={0.75}
@@ -332,54 +376,54 @@ export const SettingsScreen: React.FC = () => {
             accessibilityLabel="Preview home departure reminder"
             style={styles.settingRowAction}
           >
-            <View style={styles.rowIconCircle}>
-              <Ionicons name="notifications-outline" size={18} color={COLORS.coral} />
+            <View style={[styles.rowIconCircle, { backgroundColor: colors.graySubtle }]}>
+              <Ionicons name="notifications-outline" size={18} color={colors.coral} />
             </View>
             <View style={styles.rowTextCol}>
-              <Text style={styles.rowTitle}>Preview Departure Reminder</Text>
-              <Text style={styles.rowSubtitle}>Sample the alert shown when stepping outside your home perimeter</Text>
+              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>Preview Departure Reminder</Text>
+              <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>Sample the alert shown when stepping outside your home perimeter</Text>
             </View>
             <View style={styles.glassChevron}>
-              <Ionicons name="chevron-forward" size={14} color={COLORS.coral} />
+              <Ionicons name="chevron-forward" size={14} color={colors.coral} />
             </View>
           </TouchableOpacity>
         </View>
 
         {/* Section: Alarm & Notification Preferences */}
-        <View style={styles.sectionCard}>
-          <Text style={styles.sectionHeading}>Alarm & Alert Sound</Text>
+        <View style={[styles.sectionCard, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
+          <Text style={[styles.sectionHeading, { color: colors.textPrimary }]}>Alarm & Alert Sound</Text>
 
           <View style={styles.settingRowToggle}>
-            <View style={styles.rowIconCircle}>
-              <Ionicons name="volume-high-outline" size={18} color={COLORS.tealPrimary} />
+            <View style={[styles.rowIconCircle, { backgroundColor: colors.graySubtle }]}>
+              <Ionicons name="volume-high-outline" size={18} color={colors.coral} />
             </View>
             <View style={styles.rowTextCol}>
-              <Text style={styles.rowTitle}>Audible Reminder Alarm</Text>
-              <Text style={styles.rowSubtitle}>Loud, distinct chime when exiting home zone</Text>
+              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>Audible Reminder Alarm</Text>
+              <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>Loud, distinct chime when exiting home zone</Text>
             </View>
             <Switch
               value={settings.alarmSoundEnabled}
               onValueChange={(val) => updateSettings({ alarmSoundEnabled: val })}
-              trackColor={{ false: COLORS.grayBorder, true: COLORS.tealPrimary }}
-              thumbColor={COLORS.white}
+              trackColor={{ false: colors.grayBorder, true: colors.coral }}
+              thumbColor="#FFFFFF"
             />
           </View>
 
-          <View style={styles.divider} />
+          <View style={[styles.divider, { backgroundColor: colors.graySubtle }]} />
 
           <View style={styles.settingRowToggle}>
-            <View style={styles.rowIconCircle}>
-              <Ionicons name="phone-portrait-outline" size={18} color={COLORS.navyPrimary} />
+            <View style={[styles.rowIconCircle, { backgroundColor: colors.graySubtle }]}>
+              <Ionicons name="phone-portrait-outline" size={18} color={colors.textPrimary} />
             </View>
             <View style={styles.rowTextCol}>
-              <Text style={styles.rowTitle}>Haptic Vibration</Text>
-              <Text style={styles.rowSubtitle}>Vibrate phone during geofence prompt</Text>
+              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>Haptic Vibration</Text>
+              <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>Vibrate phone during geofence prompt</Text>
             </View>
             <Switch
               value={settings.vibrationEnabled}
               onValueChange={(val) => updateSettings({ vibrationEnabled: val })}
-              trackColor={{ false: COLORS.grayBorder, true: COLORS.tealPrimary }}
-              thumbColor={COLORS.white}
+              trackColor={{ false: colors.grayBorder, true: colors.coral }}
+              thumbColor="#FFFFFF"
             />
           </View>
         </View>
@@ -388,24 +432,25 @@ export const SettingsScreen: React.FC = () => {
         <View
           style={[
             styles.sectionCard,
-            settings.accessibility.highContrastMode && { borderWidth: 2, borderColor: '#0A0F1A' },
+            { backgroundColor: colors.cream, borderColor: colors.sand },
+            settings.accessibility.highContrastMode && { borderWidth: 2, borderColor: colors.textPrimary },
           ]}
         >
           <View style={styles.sectionTitleRow}>
-            <Text style={styles.sectionHeading}>Assistive & Inclusive Travel</Text>
+            <Text style={[styles.sectionHeading, { color: colors.textPrimary }]}>Assistive & Inclusive Travel</Text>
             <View style={[styles.statusBadge, styles.statusBadgeActive]}>
-              <Ionicons name="accessibility-outline" size={11} color={COLORS.tealPrimary} style={{ marginRight: 4 }} />
-              <Text style={[styles.statusBadgeText, styles.statusBadgeTextActive]}>INCLUSIVE</Text>
+              <Ionicons name="accessibility-outline" size={11} color={colors.coral} style={{ marginRight: 4 }} />
+              <Text style={[styles.statusBadgeText, { color: colors.coral }]}>INCLUSIVE</Text>
             </View>
           </View>
 
           <View style={styles.settingRowToggle}>
-            <View style={styles.rowIconCircle}>
-              <Ionicons name="contrast-outline" size={18} color={COLORS.navyPrimary} />
+            <View style={[styles.rowIconCircle, { backgroundColor: colors.graySubtle }]}>
+              <Ionicons name="contrast-outline" size={18} color={colors.textPrimary} />
             </View>
             <View style={styles.rowTextCol}>
-              <Text style={styles.rowTitle}>High-Contrast & Large Buttons</Text>
-              <Text style={styles.rowSubtitle}>Stronger borders and 56px+ touch targets for easier tapping</Text>
+              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>High-Contrast & Large Buttons</Text>
+              <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>Stronger borders and 56px+ touch targets for easier tapping</Text>
             </View>
             <Switch
               accessibilityLabel="Toggle high-contrast mode and large buttons"
@@ -413,20 +458,20 @@ export const SettingsScreen: React.FC = () => {
               onValueChange={(val) =>
                 updateAccessibility({ highContrastMode: val, largeTouchTargets: val })
               }
-              trackColor={{ false: COLORS.grayBorder, true: COLORS.tealPrimary }}
-              thumbColor={COLORS.white}
+              trackColor={{ false: colors.grayBorder, true: colors.coral }}
+              thumbColor="#FFFFFF"
             />
           </View>
 
-          <View style={styles.divider} />
+          <View style={[styles.divider, { backgroundColor: colors.graySubtle }]} />
 
           <View style={styles.settingRowToggle}>
-            <View style={styles.rowIconCircle}>
-              <Ionicons name="mic-outline" size={18} color={COLORS.tealPrimary} />
+            <View style={[styles.rowIconCircle, { backgroundColor: colors.graySubtle }]}>
+              <Ionicons name="mic-outline" size={18} color={colors.coral} />
             </View>
             <View style={styles.rowTextCol}>
-              <Text style={styles.rowTitle}>Spoken Voice Guidance</Text>
-              <Text style={styles.rowSubtitle}>Read departure alerts, SOS status & route briefings aloud</Text>
+              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>Spoken Voice Guidance</Text>
+              <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>Read departure alerts, SOS status & route briefings aloud</Text>
             </View>
             <Switch
               accessibilityLabel="Toggle spoken voice guidance"
@@ -434,49 +479,49 @@ export const SettingsScreen: React.FC = () => {
               onValueChange={(val) => {
                 updateAccessibility({ voiceGuidanceEnabled: val });
                 if (val) {
-                  speakSafetyMessage('Spoken voice guidance is now active on SafeTrip.', true);
+                  speakSafetyMessage('Spoken voice guidance is now active on Safe-Trip.', true);
                 }
               }}
-              trackColor={{ false: COLORS.grayBorder, true: COLORS.tealPrimary }}
-              thumbColor={COLORS.white}
+              trackColor={{ false: colors.grayBorder, true: colors.coral }}
+              thumbColor="#FFFFFF"
             />
           </View>
 
-          <View style={styles.divider} />
+          <View style={[styles.divider, { backgroundColor: colors.graySubtle }]} />
 
           <View style={styles.settingRowToggle}>
-            <View style={styles.rowIconCircle}>
-              <Ionicons name="sunny-outline" size={18} color={COLORS.warningOrange} />
+            <View style={[styles.rowIconCircle, { backgroundColor: colors.graySubtle }]}>
+              <Ionicons name="sunny-outline" size={18} color={colors.amber} />
             </View>
             <View style={styles.rowTextCol}>
-              <Text style={styles.rowTitle}>Visual Flash Alerts</Text>
-              <Text style={styles.rowSubtitle}>High-visibility screen border pulse for deaf & hard-of-hearing alerts</Text>
+              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>Visual Flash Alerts</Text>
+              <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>High-visibility screen border pulse for deaf & hard-of-hearing alerts</Text>
             </View>
             <Switch
               accessibilityLabel="Toggle visual flash alerts"
               value={settings.accessibility.visualFlashAlerts}
               onValueChange={(val) => updateAccessibility({ visualFlashAlerts: val })}
-              trackColor={{ false: COLORS.grayBorder, true: COLORS.tealPrimary }}
-              thumbColor={COLORS.white}
+              trackColor={{ false: colors.grayBorder, true: colors.coral }}
+              thumbColor="#FFFFFF"
             />
           </View>
 
-          <View style={styles.divider} />
+          <View style={[styles.divider, { backgroundColor: colors.graySubtle }]} />
 
           <View style={styles.settingRowToggle}>
-            <View style={styles.rowIconCircle}>
-              <Ionicons name="walk-outline" size={18} color={COLORS.bluePrimary} />
+            <View style={[styles.rowIconCircle, { backgroundColor: colors.graySubtle }]}>
+              <Ionicons name="walk-outline" size={18} color={colors.coralLight} />
             </View>
             <View style={styles.rowTextCol}>
-              <Text style={styles.rowTitle}>Step-Free / Wheelchair Priority</Text>
-              <Text style={styles.rowSubtitle}>Prioritize ramp & elevator advisories and share support needs on live tracker</Text>
+              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>Step-Free / Wheelchair Priority</Text>
+              <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>Prioritize ramp & elevator advisories and share support needs on live tracker</Text>
             </View>
             <Switch
               accessibilityLabel="Toggle step-free and wheelchair priority"
               value={settings.accessibility.wheelchairFriendlyMode}
               onValueChange={(val) => updateAccessibility({ wheelchairFriendlyMode: val })}
-              trackColor={{ false: COLORS.grayBorder, true: COLORS.tealPrimary }}
-              thumbColor={COLORS.white}
+              trackColor={{ false: colors.grayBorder, true: colors.coral }}
+              thumbColor="#FFFFFF"
             />
           </View>
         </View>
@@ -716,9 +761,9 @@ const styles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: 'rgba(66,184,63,0.1)',
+    backgroundColor: COLORS.coralSoft,
     borderWidth: 1,
-    borderColor: 'rgba(66,184,63,0.2)',
+    borderColor: COLORS.coralMuted,
     alignItems: 'center',
     justifyContent: 'center',
   },

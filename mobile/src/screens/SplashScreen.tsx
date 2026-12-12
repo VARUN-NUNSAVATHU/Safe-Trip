@@ -20,7 +20,7 @@ import { BrandMark } from '../components/BrandMark';
 import { authService } from '../services/authService';
 import { IMAGES } from '../utils/imageAssets';
 import { useResponsiveLayout } from '../hooks/useResponsiveLayout';
-import { useSafeRoute } from '../hooks/useSafeRouteState';
+import { useSafeRoute, useAppTheme } from '../hooks/useSafeRouteState';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Splash'>;
 
@@ -28,6 +28,7 @@ export const SplashScreen: React.FC<Props> = ({ navigation }) => {
   const { isDesktopWeb } = useResponsiveLayout();
   const { width } = useWindowDimensions();
   const { openAuthModal, user } = useSafeRoute();
+  const { colors, isDark, toggleDarkMode } = useAppTheme();
   const showThreePhoneTriptych = isDesktopWeb && width >= 1040;
 
   useEffect(() => {
@@ -56,15 +57,15 @@ export const SplashScreen: React.FC<Props> = ({ navigation }) => {
 
   if (isDesktopWeb) {
     return (
-      <View style={styles.webContainer}>
+      <View style={[styles.webContainer, { backgroundColor: colors.porcelain }]}>
         {/* Editorial Startup Top Navbar */}
-        <View style={styles.webTopNav}>
+        <View style={[styles.webTopNav, { backgroundColor: colors.cream, borderBottomColor: colors.sand }]}>
           <View style={styles.webTopNavInner}>
-            <BrandMark variant="lockup" size={38} />
+            <BrandMark variant="lockup" size={38} lightText={isDark} />
 
-            <View style={styles.webNavCenterBadge}>
-              <View style={styles.liveDot} />
-              <Text style={styles.webNavCenterText}>
+            <View style={[styles.webNavCenterBadge, { backgroundColor: colors.porcelain, borderColor: colors.sand }]}>
+              <View style={[styles.liveDot, { backgroundColor: colors.forest }]} />
+              <Text style={[styles.webNavCenterText, { color: colors.textPrimary }]}>
                 Zero-Touch Geofence & Live Family Shield
               </Text>
             </View>
@@ -72,18 +73,31 @@ export const SplashScreen: React.FC<Props> = ({ navigation }) => {
             <View style={styles.webNavActions}>
               <TouchableOpacity
                 activeOpacity={0.8}
-                onPress={() => openAuthModal('login')}
-                style={styles.webNavSignInBtn}
+                onPress={toggleDarkMode}
+                accessibilityRole="button"
+                accessibilityLabel={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                style={[styles.webThemeBtn, { backgroundColor: colors.porcelain, borderColor: colors.sand }]}
               >
-                <Text style={styles.webNavSignInText}>Sign In</Text>
+                <Ionicons
+                  name={isDark ? 'sunny-outline' : 'moon-outline'}
+                  size={16}
+                  color={isDark ? colors.amber : colors.textPrimary}
+                />
+              </TouchableOpacity>
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={() => openAuthModal('login')}
+                style={[styles.webNavSignInBtn, { backgroundColor: colors.cream, borderColor: colors.sand }]}
+              >
+                <Text style={[styles.webNavSignInText, { color: colors.textPrimary }]}>Sign In</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 activeOpacity={0.88}
                 onPress={() => navigation.replace('Onboarding')}
-                style={styles.webNavStartBtn}
+                style={[styles.webNavStartBtn, { backgroundColor: colors.coral }]}
               >
                 <Text style={styles.webNavStartText}>Get Started</Text>
-                <Ionicons name="arrow-forward" size={14} color={COLORS.cream} />
+                <Ionicons name="arrow-forward" size={14} color="#FFFDF9" />
               </TouchableOpacity>
             </View>
           </View>
@@ -98,17 +112,17 @@ export const SplashScreen: React.FC<Props> = ({ navigation }) => {
             <View style={styles.webHeroGrid}>
               {/* Left Column: Brand Narrative & CTAs */}
               <View style={styles.webHeroLeft}>
-                <View style={styles.eyebrowPill}>
-                  <View style={styles.eyebrowDot} />
-                  <Text style={styles.eyebrowText}>PERSONAL SAFETY & JOURNEY INTELLIGENCE</Text>
+                <View style={[styles.eyebrowPill, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
+                  <View style={[styles.eyebrowDot, { backgroundColor: colors.coral }]} />
+                  <Text style={[styles.eyebrowText, { color: colors.textPrimary }]}>PERSONAL SAFETY & JOURNEY INTELLIGENCE</Text>
                 </View>
 
-                <Text style={styles.webHeroHeadline}>
+                <Text style={[styles.webHeroHeadline, { color: colors.textPrimary }]}>
                   Every Journey,{'\n'}
-                  <Text style={{ color: COLORS.coral }}>A Safer One.</Text>
+                  <Text style={{ color: colors.coral }}>A Safer One.</Text>
                 </Text>
 
-                <Text style={styles.webHeroSubtitle}>
+                <Text style={[styles.webHeroSubtitle, { color: colors.textSecondary }]}>
                   Quiet luxury on the surface. Powerful safety technology underneath. Real-time tracking, smart home-zone reminders, and your loved ones always in the loop.
                 </Text>
 
@@ -124,25 +138,25 @@ export const SplashScreen: React.FC<Props> = ({ navigation }) => {
                   <TouchableOpacity
                     activeOpacity={0.8}
                     onPress={() => openAuthModal('login')}
-                    style={styles.webHeroSecondaryBtn}
+                    style={[styles.webHeroSecondaryBtn, { backgroundColor: colors.cream, borderColor: colors.sand }]}
                   >
-                    <Ionicons name="log-in-outline" size={18} color={COLORS.charcoal} />
-                    <Text style={styles.webHeroSecondaryText}>Sign In to Account</Text>
+                    <Ionicons name="log-in-outline" size={18} color={colors.textPrimary} />
+                    <Text style={[styles.webHeroSecondaryText, { color: colors.textPrimary }]}>Sign In to Account</Text>
                   </TouchableOpacity>
                 </View>
 
                 <View style={styles.webFeaturesRow}>
-                  <View style={styles.webFeatureChip}>
-                    <Ionicons name="shield-checkmark-outline" size={15} color={COLORS.forest} />
-                    <Text style={styles.webFeatureText}>Smart Home Perimeter</Text>
+                  <View style={[styles.webFeatureChip, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
+                    <Ionicons name="shield-checkmark-outline" size={15} color={colors.forest} />
+                    <Text style={[styles.webFeatureText, { color: colors.textPrimary }]}>Smart Home Perimeter</Text>
                   </View>
-                  <View style={styles.webFeatureChip}>
-                    <Ionicons name="navigate-outline" size={15} color={COLORS.coral} />
-                    <Text style={styles.webFeatureText}>Live Family Tracker</Text>
+                  <View style={[styles.webFeatureChip, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
+                    <Ionicons name="navigate-outline" size={15} color={colors.coral} />
+                    <Text style={[styles.webFeatureText, { color: colors.textPrimary }]}>Live Family Tracker</Text>
                   </View>
-                  <View style={styles.webFeatureChip}>
-                    <Ionicons name="accessibility-outline" size={15} color={COLORS.charcoal} />
-                    <Text style={styles.webFeatureText}>Assistive & Voice Ready</Text>
+                  <View style={[styles.webFeatureChip, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
+                    <Ionicons name="accessibility-outline" size={15} color={colors.textPrimary} />
+                    <Text style={[styles.webFeatureText, { color: colors.textPrimary }]}>Assistive & Voice Ready</Text>
                   </View>
                 </View>
               </View>
@@ -331,8 +345,8 @@ export const SplashScreen: React.FC<Props> = ({ navigation }) => {
           {/* Product Architecture Pillars Section */}
           <View style={styles.pillarsBand}>
             <View style={styles.pillarsHeader}>
-              <Text style={styles.pillarsEyebrow}>BUILT FOR REAL COMMUTES</Text>
-              <Text style={styles.pillarsTitle}>
+              <Text style={[styles.pillarsEyebrow, { color: colors.coral }]}>BUILT FOR REAL COMMUTES</Text>
+              <Text style={[styles.pillarsTitle, { color: colors.textPrimary }]}>
                 Designed for personal independence and family peace of mind.
               </Text>
             </View>
@@ -358,24 +372,24 @@ export const SplashScreen: React.FC<Props> = ({ navigation }) => {
                   desc: 'Step-free route prioritization, spoken voice milestone guidance, high-contrast UI targets, and real-time weather & hazard scoring.',
                 },
               ].map((pillar) => (
-                <View key={pillar.num} style={styles.pillarCard}>
+                <View key={pillar.num} style={[styles.pillarCard, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
                   <View style={styles.pillarTop}>
-                    <View style={styles.pillarIconBox}>
-                      <Ionicons name={pillar.icon} size={18} color={COLORS.coral} />
+                    <View style={[styles.pillarIconBox, { backgroundColor: colors.coralSoft }]}>
+                      <Ionicons name={pillar.icon} size={18} color={colors.coral} />
                     </View>
-                    <Text style={styles.pillarNum}>{pillar.num}</Text>
+                    <Text style={[styles.pillarNum, { color: colors.textMuted }]}>{pillar.num}</Text>
                   </View>
-                  <Text style={styles.pillarCardTitle}>{pillar.title}</Text>
-                  <Text style={styles.pillarCardDesc}>{pillar.desc}</Text>
+                  <Text style={[styles.pillarCardTitle, { color: colors.textPrimary }]}>{pillar.title}</Text>
+                  <Text style={[styles.pillarCardDesc, { color: colors.textSecondary }]}>{pillar.desc}</Text>
                 </View>
               ))}
             </View>
           </View>
 
           {/* Editorial Footer */}
-          <View style={styles.webFooter}>
-            <BrandMark variant="lockup" size={30} subtitle="Every journey deserves a safer arrival." />
-            <Text style={styles.footerMeta}>
+          <View style={[styles.webFooter, { borderTopColor: colors.sand }]}>
+            <BrandMark variant="lockup" size={30} lightText={isDark} subtitle="Every journey deserves a safer arrival." />
+            <Text style={[styles.footerMeta, { color: colors.textSecondary }]}>
               Sandstone Personal Safety Platform • Real-Time Telemetry & Family Circle
             </Text>
           </View>
@@ -490,6 +504,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+  },
+  webThemeBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...(Platform.OS === 'web' ? ({ cursor: 'pointer' } as any) : {}),
   },
   webNavSignInBtn: {
     paddingHorizontal: 16,

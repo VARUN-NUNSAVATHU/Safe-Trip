@@ -12,7 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
 import { COLORS, RADIUS, SHADOWS, SPACING } from '../utils/theme';
-import { useSafeRoute } from '../hooks/useSafeRouteState';
+import { useSafeRoute, useAppTheme } from '../hooks/useSafeRouteState';
 import { API_BASE_URL } from '../services/apiConfig';
 import { authService } from '../services/authService';
 import { WebHeader } from '../components/WebHeader';
@@ -39,6 +39,7 @@ const TRANSPORT_OPTIONS: Array<{
 
 export const SafetyCopilotScreen: React.FC<Props> = ({ navigation }) => {
   const { isDesktopWeb, isWideDesktop } = useResponsiveLayout();
+  const { colors } = useAppTheme();
   const { homeZone, destinations, settings, updateAccessibility } = useSafeRoute();
   const wheelchairPriority = settings.accessibility.wheelchairFriendlyMode;
 
@@ -175,7 +176,7 @@ export const SafetyCopilotScreen: React.FC<Props> = ({ navigation }) => {
   const riskPalette = getRiskBadgeStyle(plan?.riskLevel);
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.porcelain }]}>
       <WebHeader activeRoute="SafetyCopilot" title="Route Safety Check" />
       <ScrollView
         style={styles.mainScrollView}
@@ -194,14 +195,14 @@ export const SafetyCopilotScreen: React.FC<Props> = ({ navigation }) => {
 
           {/* Hero Banner on Desktop Web matching HomeScreen language */}
           {isDesktopWeb && (
-            <View style={styles.heroCard}>
+            <View style={[styles.heroCard, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
               <View style={{ flex: 1 }}>
-                <View style={styles.heroChip}>
-                  <Ionicons name="shield-checkmark" size={13} color={COLORS.brandGreenDark} />
-                  <Text style={styles.heroChipText}>Pre-Trip Safety Advisor</Text>
+                <View style={[styles.heroChip, { backgroundColor: colors.coralSoft }]}>
+                  <Ionicons name="shield-checkmark" size={13} color={colors.coral} />
+                  <Text style={[styles.heroChipText, { color: colors.coral }]}>Pre-Trip Safety Advisor</Text>
                 </View>
-                <Text style={styles.heroTitle}>Check conditions before you leave</Text>
-                <Text style={styles.heroSubtext}>
+                <Text style={[styles.heroTitle, { color: colors.textPrimary }]}>Check conditions before you leave</Text>
+                <Text style={[styles.heroSubtext, { color: colors.textSecondary }]}>
                   Review live weather along your route, safety recommendations for your travel mode, and nearest police or medical stations.
                 </Text>
               </View>
@@ -246,16 +247,16 @@ export const SafetyCopilotScreen: React.FC<Props> = ({ navigation }) => {
                   </View>
                 )}
 
-                <Text style={styles.label}>Destination</Text>
+                <Text style={[styles.label, { color: colors.textPrimary }]}>Destination</Text>
                 <TextInput
                   value={destinationName}
                   onChangeText={setDestinationName}
                   placeholder="Where are you heading?"
-                  placeholderTextColor={COLORS.textMuted}
-                  style={styles.input}
+                  placeholderTextColor={colors.textMuted}
+                  style={[styles.input, { backgroundColor: colors.graySubtle, borderColor: colors.sand, color: colors.textPrimary }]}
                 />
 
-                <Text style={styles.label}>Travel Mode</Text>
+                <Text style={[styles.label, { color: colors.textPrimary }]}>Travel Mode</Text>
                 <View style={styles.modeGrid}>
                   {TRANSPORT_OPTIONS.map((m) => {
                     const active = transportMode === m.id;
@@ -263,36 +264,40 @@ export const SafetyCopilotScreen: React.FC<Props> = ({ navigation }) => {
                       <TouchableOpacity
                         key={m.id}
                         onPress={() => setTransportMode(m.id)}
-                        style={[styles.modeCard, active && styles.modeCardActive]}
+                        style={[
+                          styles.modeCard,
+                          { backgroundColor: colors.graySubtle, borderColor: colors.sand },
+                          active && { backgroundColor: colors.coralSoft, borderColor: colors.coral },
+                        ]}
                       >
                         <Ionicons
                           name={m.icon}
                           size={18}
-                          color={active ? COLORS.brandGreenDark : COLORS.textSecondary}
+                          color={active ? colors.coral : colors.textSecondary}
                         />
-                        <Text style={[styles.modeLabel, active && styles.modeLabelActive]}>{m.label}</Text>
+                        <Text style={[styles.modeLabel, { color: colors.textPrimary }, active && { color: colors.coral }]}>{m.label}</Text>
                       </TouchableOpacity>
                     );
                   })}
                 </View>
 
-                <Text style={styles.label}>Estimated Distance (km)</Text>
+                <Text style={[styles.label, { color: colors.textPrimary }]}>Estimated Distance (km)</Text>
                 <TextInput
                   value={distanceKm}
                   onChangeText={setDistanceKm}
                   keyboardType="numeric"
                   placeholder="8.5"
-                  placeholderTextColor={COLORS.textMuted}
-                  style={styles.input}
+                  placeholderTextColor={colors.textMuted}
+                  style={[styles.input, { backgroundColor: colors.graySubtle, borderColor: colors.sand, color: colors.textPrimary }]}
                 />
 
-                <Text style={styles.label}>Specific Question (Optional)</Text>
+                <Text style={[styles.label, { color: colors.textPrimary }]}>Specific Question (Optional)</Text>
                 <TextInput
                   value={userQuery}
                   onChangeText={setUserQuery}
                   placeholder="e.g., Walking back around 10:30 PM"
-                  placeholderTextColor={COLORS.textMuted}
-                  style={styles.input}
+                  placeholderTextColor={colors.textMuted}
+                  style={[styles.input, { backgroundColor: colors.graySubtle, borderColor: colors.sand, color: colors.textPrimary }]}
                 />
 
                 <TouchableOpacity
@@ -305,9 +310,9 @@ export const SafetyCopilotScreen: React.FC<Props> = ({ navigation }) => {
                     flexDirection: 'row',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    backgroundColor: wheelchairPriority ? COLORS.coralSoft : COLORS.bgSecondary,
+                    backgroundColor: wheelchairPriority ? colors.coralSoft : colors.porcelain,
                     borderWidth: 1,
-                    borderColor: wheelchairPriority ? COLORS.coral : COLORS.grayBorder,
+                    borderColor: wheelchairPriority ? colors.coral : colors.sand,
                     borderRadius: RADIUS.md,
                     paddingHorizontal: 12,
                     paddingVertical: 10,
@@ -318,16 +323,16 @@ export const SafetyCopilotScreen: React.FC<Props> = ({ navigation }) => {
                     <Ionicons
                       name="accessibility-outline"
                       size={18}
-                      color={wheelchairPriority ? COLORS.coralDark : COLORS.textSecondary}
+                      color={wheelchairPriority ? colors.coral : colors.textSecondary}
                     />
-                    <Text style={{ fontSize: 13, fontWeight: '600', color: COLORS.textPrimary }}>
+                    <Text style={{ fontSize: 13, fontWeight: '600', color: colors.textPrimary }}>
                       Step-free / Wheelchair priority
                     </Text>
                   </View>
                   <Ionicons
                     name={wheelchairPriority ? 'checkbox' : 'square-outline'}
                     size={20}
-                    color={wheelchairPriority ? COLORS.coralDark : COLORS.textMuted}
+                    color={wheelchairPriority ? colors.coral : colors.textMuted}
                   />
                 </TouchableOpacity>
 

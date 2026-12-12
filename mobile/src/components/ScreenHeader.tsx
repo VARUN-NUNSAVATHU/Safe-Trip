@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SPACING } from '../utils/theme';
+import { useAppTheme } from '../hooks/useSafeRouteState';
 
 interface ScreenHeaderProps {
   title: string;
@@ -20,22 +21,28 @@ export const ScreenHeader: React.FC<ScreenHeaderProps> = ({
   rightAction,
   dark = false,
 }) => {
+  const { colors, isDark } = useAppTheme();
+  const useDarkColors = dark || isDark;
   return (
-    <View style={[styles.container, dark && styles.darkContainer]}>
+    <View style={[styles.container, dark && { backgroundColor: colors.navyDark }]}>
       <View style={styles.leftRow}>
         {showBack && (
-          <TouchableOpacity activeOpacity={0.7} onPress={onBack} style={styles.backBtn}>
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={onBack}
+            style={[styles.backBtn, { backgroundColor: colors.porcelain, borderColor: colors.sand }]}
+          >
             <Ionicons
               name="chevron-back"
               size={24}
-              color={dark ? COLORS.white : COLORS.navyPrimary}
+              color={useDarkColors ? '#FFFDF9' : colors.textPrimary}
             />
           </TouchableOpacity>
         )}
         <View style={styles.titleWrap}>
-          <Text style={[styles.title, dark ? styles.darkTitle : styles.lightTitle]}>{title}</Text>
+          <Text style={[styles.title, { color: useDarkColors ? '#FFFDF9' : colors.textPrimary }]}>{title}</Text>
           {subtitle && (
-            <Text style={[styles.subtitle, dark ? styles.darkSubtitle : styles.lightSubtitle]}>
+            <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
               {subtitle}
             </Text>
           )}

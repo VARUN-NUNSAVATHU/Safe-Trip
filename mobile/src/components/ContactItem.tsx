@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Switch, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, RADIUS, SHADOWS, SPACING } from '../utils/theme';
 import { FamilyContact } from '../types';
+import { useAppTheme } from '../hooks/useSafeRouteState';
 
 interface ContactItemProps {
   contact: FamilyContact;
@@ -17,6 +18,7 @@ export const ContactItem: React.FC<ContactItemProps> = ({
   onToggleArrival,
   onDelete,
 }) => {
+  const { colors } = useAppTheme();
   const getInitials = (name: string) => {
     return name
       .split(' ')
@@ -27,60 +29,60 @@ export const ContactItem: React.FC<ContactItemProps> = ({
   };
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
       <View style={styles.headerRow}>
-        <View style={[styles.avatar, { backgroundColor: contact.avatarColor || COLORS.tealPrimary }]}>
+        <View style={[styles.avatar, { backgroundColor: contact.avatarColor || colors.coral }]}>
           <Text style={styles.avatarText}>{getInitials(contact.name)}</Text>
         </View>
 
         <View style={styles.infoCol}>
           <View style={styles.nameRow}>
-            <Text style={styles.name}>{contact.name}</Text>
+            <Text style={[styles.name, { color: colors.textPrimary }]}>{contact.name}</Text>
             {contact.isEmergencyContact && (
-              <View style={styles.emergencyPill}>
-                <Ionicons name="star" size={10} color={COLORS.tealPrimary} />
-                <Text style={styles.emergencyText}>Priority</Text>
+              <View style={[styles.emergencyPill, { backgroundColor: colors.coralSoft }]}>
+                <Ionicons name="star" size={10} color={colors.coral} />
+                <Text style={[styles.emergencyText, { color: colors.coral }]}>Priority</Text>
               </View>
             )}
           </View>
-          <Text style={styles.phone}>{contact.phone}</Text>
-          <Text style={styles.relationship}>{contact.relationship}</Text>
+          <Text style={[styles.phone, { color: colors.coral }]}>{contact.phone}</Text>
+          <Text style={[styles.relationship, { color: colors.textSecondary }]}>{contact.relationship}</Text>
         </View>
 
         {onDelete && (
           <TouchableOpacity activeOpacity={0.7} onPress={onDelete} style={styles.deleteBtn}>
-            <Ionicons name="trash-outline" size={18} color={COLORS.grayTextMuted} />
+            <Ionicons name="trash-outline" size={18} color={colors.textMuted} />
           </TouchableOpacity>
         )}
       </View>
 
-      <View style={styles.divider} />
+      <View style={[styles.divider, { backgroundColor: colors.sand }]} />
 
       {/* Notification Preferences */}
       <View style={styles.togglesRow}>
         <View style={styles.toggleItem}>
           <View style={styles.toggleLabelBox}>
-            <Ionicons name="exit-outline" size={14} color={COLORS.brandGreen} />
-            <Text style={styles.toggleLabel}>Notify on Departure</Text>
+            <Ionicons name="exit-outline" size={14} color={colors.coral} />
+            <Text style={[styles.toggleLabel, { color: colors.textPrimary }]}>Notify on Departure</Text>
           </View>
           <Switch
             value={contact.notifyOnDeparture}
             onValueChange={onToggleDeparture}
-            trackColor={{ false: COLORS.borderLight, true: COLORS.brandGreen }}
-            thumbColor={COLORS.white}
+            trackColor={{ false: colors.borderLight, true: colors.coral }}
+            thumbColor="#FFFFFF"
           />
         </View>
 
         <View style={styles.toggleItem}>
           <View style={styles.toggleLabelBox}>
-            <Ionicons name="checkmark-circle-outline" size={14} color={COLORS.brandGreen} />
-            <Text style={styles.toggleLabel}>Notify on Arrival</Text>
+            <Ionicons name="checkmark-circle-outline" size={14} color={colors.coral} />
+            <Text style={[styles.toggleLabel, { color: colors.textPrimary }]}>Notify on Arrival</Text>
           </View>
           <Switch
             value={contact.notifyOnArrival}
             onValueChange={onToggleArrival}
-            trackColor={{ false: COLORS.borderLight, true: COLORS.brandGreen }}
-            thumbColor={COLORS.white}
+            trackColor={{ false: colors.borderLight, true: colors.coral }}
+            thumbColor="#FFFFFF"
           />
         </View>
       </View>

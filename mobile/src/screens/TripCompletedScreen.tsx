@@ -5,7 +5,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
 import { COLORS, RADIUS, SHADOWS, SPACING } from '../utils/theme';
 import { SafeButton } from '../components/SafeButton';
-import { useSafeRoute } from '../hooks/useSafeRouteState';
+import { useSafeRoute, useAppTheme } from '../hooks/useSafeRouteState';
 import { WebHeader } from '../components/WebHeader';
 import { useResponsiveLayout } from '../hooks/useResponsiveLayout';
 
@@ -13,6 +13,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'TripCompleted'>;
 
 export const TripCompletedScreen: React.FC<Props> = ({ route, navigation }) => {
   const { isDesktopWeb } = useResponsiveLayout();
+  const { colors } = useAppTheme();
   const { user } = useSafeRoute();
   const details = route.params?.tripDetails || {
     destinationName: 'Destination',
@@ -25,7 +26,7 @@ export const TripCompletedScreen: React.FC<Props> = ({ route, navigation }) => {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.porcelain }]}>
       <WebHeader
         title="Arrival Confirmed"
         subtitle="Your family has been notified that you reached safely"
@@ -54,42 +55,42 @@ export const TripCompletedScreen: React.FC<Props> = ({ route, navigation }) => {
         </View>
 
         {/* Automatic Notification Confirmation Banner */}
-        <View style={styles.notificationSentCard}>
+        <View style={[styles.notificationSentCard, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
           <View style={styles.notificationHeader}>
-            <View style={styles.smsIconCircle}>
-              <Ionicons name="chatbubble-ellipses" size={20} color={COLORS.tealPrimary} />
+            <View style={[styles.smsIconCircle, { backgroundColor: colors.coralSoft }]}>
+              <Ionicons name="chatbubble-ellipses" size={20} color={colors.coral} />
             </View>
             <View style={styles.notificationHeaderTexts}>
-              <Text style={styles.notificationTitle}>Family Informed Automatically</Text>
-              <Text style={styles.notificationTime}>Just now • 100% Delivered</Text>
+              <Text style={[styles.notificationTitle, { color: colors.textPrimary }]}>Family Informed Automatically</Text>
+              <Text style={[styles.notificationTime, { color: colors.forest }]}>Just now • 100% Delivered</Text>
             </View>
           </View>
-          <Text style={styles.notificationBody}>
-            "SafeTrip: {user.name || 'Traveler'} has reached {details.destinationName} safely."
+          <Text style={[styles.notificationBody, { color: colors.textSecondary }]}>
+            "Safe-Trip: {user.name || 'Traveler'} has reached {details.destinationName} safely."
           </Text>
         </View>
 
         {/* Trip Summary Stats Card */}
-        <View style={styles.statsCard}>
-          <Text style={styles.statsTitle}>Journey Summary</Text>
+        <View style={[styles.statsCard, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
+          <Text style={[styles.statsTitle, { color: colors.textPrimary }]}>Journey Summary</Text>
 
           <View style={styles.statsGrid}>
-            <View style={styles.statBox}>
-              <Ionicons name="time-outline" size={20} color={COLORS.bluePrimary} />
-              <Text style={styles.statValue}>{details.elapsedMinutes} mins</Text>
-              <Text style={styles.statLabel}>Total Time</Text>
+            <View style={[styles.statBox, { backgroundColor: colors.porcelain, borderColor: colors.sand }]}>
+              <Ionicons name="time-outline" size={20} color={colors.coral} />
+              <Text style={[styles.statValue, { color: colors.textPrimary }]}>{details.elapsedMinutes} mins</Text>
+              <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Total Time</Text>
             </View>
 
-            <View style={styles.statBox}>
-              <Ionicons name="speedometer-outline" size={20} color={COLORS.tealPrimary} />
-              <Text style={styles.statValue}>{details.distanceKm} km</Text>
-              <Text style={styles.statLabel}>Distance</Text>
+            <View style={[styles.statBox, { backgroundColor: colors.porcelain, borderColor: colors.sand }]}>
+              <Ionicons name="speedometer-outline" size={20} color={colors.coral} />
+              <Text style={[styles.statValue, { color: colors.textPrimary }]}>{details.distanceKm} km</Text>
+              <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Distance</Text>
             </View>
 
-            <View style={styles.statBox}>
-              <Ionicons name="shield-checkmark-outline" size={20} color={COLORS.tealPrimary} />
-              <Text style={styles.statValue}>100%</Text>
-              <Text style={styles.statLabel}>Safety Score</Text>
+            <View style={[styles.statBox, { backgroundColor: colors.porcelain, borderColor: colors.sand }]}>
+              <Ionicons name="shield-checkmark-outline" size={20} color={colors.forest} />
+              <Text style={[styles.statValue, { color: colors.textPrimary }]}>100%</Text>
+              <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Safety Score</Text>
             </View>
           </View>
         </View>

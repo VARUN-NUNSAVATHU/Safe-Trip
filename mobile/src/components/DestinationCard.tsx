@@ -5,6 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { COLORS, RADIUS, SHADOWS, SPACING } from '../utils/theme';
 import { Destination } from '../types';
 import { IMAGES } from '../utils/imageAssets';
+import { useAppTheme } from '../hooks/useSafeRouteState';
 
 interface DestinationCardProps {
   destination: Destination;
@@ -21,6 +22,7 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
   onDelete,
   isSelected = false,
 }) => {
+  const { colors } = useAppTheme();
   const lowerName = destination.name.toLowerCase();
   const lowerCat = (destination.category || '').toLowerCase();
   const lowerAddr = (destination.address || '').toLowerCase();
@@ -39,7 +41,8 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
       onPress={onPress}
       style={[
         styles.card,
-        isSelected && styles.selectedCard,
+        { backgroundColor: colors.cream, borderColor: colors.sand },
+        isSelected && [styles.selectedCard, { borderColor: colors.coral }],
       ]}
     >
       {destImage ? (
@@ -72,25 +75,25 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
 
       <View style={styles.textContainer}>
         <View style={styles.titleRow}>
-          <Text style={styles.name}>{destination.name}</Text>
-          <View style={styles.categoryBadge}>
-            <Text style={styles.categoryText}>{destination.category}</Text>
+          <Text style={[styles.name, { color: colors.textPrimary }]}>{destination.name}</Text>
+          <View style={[styles.categoryBadge, { backgroundColor: colors.coralSoft }]}>
+            <Text style={[styles.categoryText, { color: colors.coral }]}>{destination.category}</Text>
           </View>
         </View>
 
-        <Text style={styles.address} numberOfLines={1}>
+        <Text style={[styles.address, { color: colors.textSecondary }]} numberOfLines={1}>
           {destination.address}
         </Text>
 
         <View style={styles.metaRow}>
           <View style={styles.metaItem}>
-            <Ionicons name="time-outline" size={13} color={COLORS.grayTextSecondary} />
-            <Text style={styles.metaText}>{destination.estimatedMinutes} mins</Text>
+            <Ionicons name="time-outline" size={13} color={colors.textSecondary} />
+            <Text style={[styles.metaText, { color: colors.textSecondary }]}>{destination.estimatedMinutes} mins</Text>
           </View>
-          <Text style={styles.bullet}>•</Text>
+          <Text style={[styles.bullet, { color: colors.textMuted }]}>•</Text>
           <View style={styles.metaItem}>
-            <Ionicons name="navigate-outline" size={13} color={COLORS.grayTextSecondary} />
-            <Text style={styles.metaText}>{destination.distanceKm} km away</Text>
+            <Ionicons name="navigate-outline" size={13} color={colors.textSecondary} />
+            <Text style={[styles.metaText, { color: colors.textSecondary }]}>{destination.distanceKm} km away</Text>
           </View>
         </View>
       </View>

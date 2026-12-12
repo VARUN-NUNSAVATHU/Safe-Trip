@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
 import { COLORS, RADIUS, SHADOWS, SPACING } from '../../utils/theme';
+import { useAppTheme } from '../../hooks/useSafeRouteState';
 
 interface LoadingStateProps {
   message?: string;
@@ -11,10 +12,11 @@ export const LoadingState: React.FC<LoadingStateProps> = ({
   message = 'Checking route details...',
   compact = false,
 }) => {
+  const { colors } = useAppTheme();
   return (
-    <View style={[styles.container, compact && styles.compact]}>
-      <ActivityIndicator size={compact ? 'small' : 'large'} color={COLORS.brandGreen} />
-      <Text style={styles.text}>{message}</Text>
+    <View style={[styles.container, { backgroundColor: colors.cream, borderColor: colors.sand }, compact && styles.compact]}>
+      <ActivityIndicator size={compact ? 'small' : 'large'} color={colors.coral} />
+      <Text style={[styles.text, { color: colors.textSecondary }]}>{message}</Text>
     </View>
   );
 };

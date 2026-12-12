@@ -13,7 +13,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList, TripHistoryItem } from '../types';
 import { COLORS, RADIUS, SHADOWS, SPACING } from '../utils/theme';
-import { useSafeRoute } from '../hooks/useSafeRouteState';
+import { useSafeRoute, useAppTheme } from '../hooks/useSafeRouteState';
 import { SafetyCard } from '../components/SafetyCard';
 import { QuickActionButton } from '../components/QuickActionButton';
 import { GeofenceAlertModal } from '../components/GeofenceAlertModal';
@@ -25,6 +25,7 @@ import { BrandMark } from '../components/BrandMark';
 export const HomeScreen: React.FC = () => {
   const { isDesktopWeb, isWideDesktop } = useResponsiveLayout();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { colors, isDark } = useAppTheme();
   const [showAllTrips, setShowAllTrips] = useState(false);
   const [recordsTab, setRecordsTab] = useState<'ALL' | 'ACTIVE' | 'SUCCESS'>('ALL');
   const {
@@ -106,7 +107,7 @@ export const HomeScreen: React.FC = () => {
   const activeContactsCount = contacts ? contacts.length : 0;
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.porcelain }]}>
       {/* Desktop Website Top Header (hidden on phones) */}
       <WebHeader activeRoute="HomeTab" />
 
@@ -126,28 +127,28 @@ export const HomeScreen: React.FC = () => {
         >
           {/* Website Hero Greeting Bar OR Mobile Top App Header */}
           {isDesktopWeb ? (
-            <View style={styles.webHeroCard}>
+            <View style={[styles.webHeroCard, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
               <View style={{ flex: 1, minWidth: 280 }}>
                 <View style={styles.webHeroBadgeRow}>
-                  <View style={styles.headerShieldChip}>
-                    <View style={styles.pulseDotGreen} />
-                    <Text style={styles.headerShieldText}>
+                  <View style={[styles.headerShieldChip, { backgroundColor: colors.forestSoft, borderColor: colors.forestBorder }]}>
+                    <View style={[styles.pulseDotGreen, { backgroundColor: colors.forest }]} />
+                    <Text style={[styles.headerShieldText, { color: colors.forest }]}>
                       {homeZone.radiusMeters || 200}m Home Perimeter Armed
                     </Text>
                   </View>
                   {user.email ? (
-                    <View style={styles.emailPill}>
-                      <Ionicons name="mail-outline" size={12} color={COLORS.coral} style={{ marginRight: 4 }} />
-                      <Text style={styles.userEmailText} numberOfLines={1}>
+                    <View style={[styles.emailPill, { backgroundColor: colors.coralSoft, borderColor: colors.coralMuted }]}>
+                      <Ionicons name="mail-outline" size={12} color={colors.coral} style={{ marginRight: 4 }} />
+                      <Text style={[styles.userEmailText, { color: colors.coral }]} numberOfLines={1}>
                         {user.email}
                       </Text>
                     </View>
                   ) : null}
                 </View>
-                <Text style={styles.webHeroHeadline}>
-                  Where are we <Text style={{ color: COLORS.coral }}>heading today?</Text>
+                <Text style={[styles.webHeroHeadline, { color: colors.textPrimary }]}>
+                  Where are we <Text style={{ color: colors.coral }}>heading today?</Text>
                 </Text>
-                <Text style={styles.webHeroSubtext}>
+                <Text style={[styles.webHeroSubtext, { color: colors.textSecondary }]}>
                   {getGreeting()}, {displayName}. Real-time tracking, safe-zone alerts, and loved ones always in the loop.
                 </Text>
               </View>
@@ -156,18 +157,18 @@ export const HomeScreen: React.FC = () => {
                 <TouchableOpacity
                   activeOpacity={0.85}
                   onPress={() => handleStartTripNavigation()}
-                  style={styles.webPrimaryBtn}
+                  style={[styles.webPrimaryBtn, { backgroundColor: colors.coral }]}
                 >
-                  <Ionicons name="paper-plane" size={16} color={COLORS.cream} />
+                  <Ionicons name="paper-plane" size={16} color="#FFFDF9" />
                   <Text style={styles.webPrimaryBtnText}>Plan a Journey</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   activeOpacity={0.8}
                   onPress={() => navigation.navigate('SafetyCopilot')}
-                  style={styles.webSecondaryWarnBtn}
+                  style={[styles.webSecondaryWarnBtn, { backgroundColor: colors.porcelain, borderColor: colors.sand }]}
                 >
-                  <Ionicons name="shield-checkmark-outline" size={16} color={COLORS.charcoal} />
-                  <Text style={[styles.simBtnText, { color: COLORS.charcoal }]}>Safety Copilot</Text>
+                  <Ionicons name="shield-checkmark-outline" size={16} color={colors.textPrimary} />
+                  <Text style={[styles.simBtnText, { color: colors.textPrimary }]}>Safety Copilot</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -176,15 +177,15 @@ export const HomeScreen: React.FC = () => {
               <View style={{ flex: 1, marginRight: 8 }}>
                 <View style={styles.headerBrandRow}>
                   <BrandMark variant="icon" size={24} />
-                  <Text style={styles.headerBrandTitle}>Safe-Trip</Text>
-                  <View style={styles.headerShieldChip}>
-                    <View style={styles.pulseDotGreen} />
-                    <Text style={styles.headerShieldText}>{homeZone.radiusMeters || 200}m Armed</Text>
+                  <Text style={[styles.headerBrandTitle, { color: colors.textPrimary }]}>Safe-Trip</Text>
+                  <View style={[styles.headerShieldChip, { backgroundColor: colors.forestSoft, borderColor: colors.forestBorder }]}>
+                    <View style={[styles.pulseDotGreen, { backgroundColor: colors.forest }]} />
+                    <Text style={[styles.headerShieldText, { color: colors.forest }]}>{homeZone.radiusMeters || 200}m Armed</Text>
                   </View>
                 </View>
-                <Text style={styles.editorialHeadline}>
+                <Text style={[styles.editorialHeadline, { color: colors.textPrimary }]}>
                   Where are we{'\n'}
-                  <Text style={{ color: COLORS.coral }}>heading today?</Text>
+                  <Text style={{ color: colors.coral }}>heading today?</Text>
                 </Text>
               </View>
 
@@ -219,27 +220,27 @@ export const HomeScreen: React.FC = () => {
               onPress={() => handleStartTripNavigation()}
               accessibilityRole="button"
               accessibilityLabel="Search destination to start trip"
-              style={styles.searchBarShell}
+              style={[styles.searchBarShell, { backgroundColor: colors.cream, borderColor: colors.sand }]}
             >
-              <Ionicons name="search-outline" size={18} color={COLORS.textSecondary} />
-              <Text style={styles.searchBarPlaceholder}>Search destination</Text>
+              <Ionicons name="search-outline" size={18} color={colors.textSecondary} />
+              <Text style={[styles.searchBarPlaceholder, { color: colors.textSecondary }]}>Search destination</Text>
             </TouchableOpacity>
             <TouchableOpacity
               activeOpacity={0.85}
               onPress={() => navigation.navigate('SafetyCopilot')}
               accessibilityRole="button"
               accessibilityLabel="Open Safety Copilot route check"
-              style={styles.coralSquareActionBtn}
+              style={[styles.coralSquareActionBtn, { backgroundColor: colors.coral }]}
             >
-              <Ionicons name="shield-checkmark" size={20} color={COLORS.cream} />
+              <Ionicons name="shield-checkmark" size={20} color="#FFFDF9" />
             </TouchableOpacity>
           </View>
 
           {/* Quick Trips Section (College / Gym / Work matching Sandstone Editorial Design) */}
           <View style={[styles.quickTripsHeader, isDesktopWeb && { paddingHorizontal: 0 }]}>
-            <Text style={styles.sectionTitle}>Quick Trips</Text>
+            <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Quick Trips</Text>
             <TouchableOpacity activeOpacity={0.7} onPress={() => navigation.navigate('Destinations')}>
-              <Text style={styles.viewAllDestText}>View All</Text>
+              <Text style={[styles.viewAllDestText, { color: colors.coral }]}>View All</Text>
             </TouchableOpacity>
           </View>
           <View style={[styles.quickTripsRow, isDesktopWeb && { paddingHorizontal: 0 }]}>
@@ -260,12 +261,12 @@ export const HomeScreen: React.FC = () => {
                   onPress={() => handleStartTripNavigation(matchedDest)}
                   accessibilityRole="button"
                   accessibilityLabel={`Quick trip to ${matchedDest?.name || slot.label}`}
-                  style={styles.quickTripTile}
+                  style={[styles.quickTripTile, { backgroundColor: colors.cream, borderColor: colors.sand }]}
                 >
-                  <View style={styles.quickTripIconWrap}>
-                    <Ionicons name={slot.icon} size={20} color={COLORS.coral} />
+                  <View style={[styles.quickTripIconWrap, { backgroundColor: colors.coralSoft }]}>
+                    <Ionicons name={slot.icon} size={20} color={colors.coral} />
                   </View>
-                  <Text style={styles.quickTripLabel} numberOfLines={1}>
+                  <Text style={[styles.quickTripLabel, { color: colors.textPrimary }]} numberOfLines={1}>
                     {slot.label}
                   </Text>
                 </TouchableOpacity>
@@ -275,24 +276,24 @@ export const HomeScreen: React.FC = () => {
 
           {/* Sign In Required Prompt if user is not signed in */}
           {!user.email && (
-            <View style={[styles.guestBanner, isDesktopWeb && { marginHorizontal: 0 }]}>
-              <View style={styles.guestBannerIcon}>
+            <View style={[styles.guestBanner, isDesktopWeb && { marginHorizontal: 0 }, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
+              <View style={[styles.guestBannerIcon, { backgroundColor: colors.coralSoft }]}>
                 <Image
                   source={IMAGES.logoShieldTransparent}
-                  style={{ width: 22, height: 22 }}
+                  style={{ width: 22, height: 22, borderRadius: 6 }}
                   resizeMode="contain"
                 />
               </View>
               <View style={{ flex: 1, marginRight: 8 }}>
-                <Text style={styles.guestBannerTitle}>Sign In Required</Text>
-                <Text style={styles.guestBannerSubtitle}>
+                <Text style={[styles.guestBannerTitle, { color: colors.textPrimary }]}>Sign In Required</Text>
+                <Text style={[styles.guestBannerSubtitle, { color: colors.textSecondary }]}>
                   Sign in to sync your automated family departure alerts, arrival clocks, and emergency contacts.
                 </Text>
               </View>
               <TouchableOpacity
                 activeOpacity={0.8}
                 onPress={() => openAuthModal('login')}
-                style={styles.guestBannerBtn}
+                style={[styles.guestBannerBtn, { backgroundColor: colors.coral }]}
               >
                 <Text style={styles.guestBannerBtnText}>Sign In</Text>
               </TouchableOpacity>
@@ -317,13 +318,13 @@ export const HomeScreen: React.FC = () => {
                     flexDirection: 'row',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    backgroundColor: activeAccessibilityCount > 0 ? COLORS.coralSoft : COLORS.white,
+                    backgroundColor: activeAccessibilityCount > 0 ? colors.coralSoft : colors.cream,
                     borderWidth: settings.accessibility.highContrastMode ? 2 : 1,
                     borderColor: settings.accessibility.highContrastMode
-                      ? COLORS.charcoal
+                      ? colors.textPrimary
                       : activeAccessibilityCount > 0
-                      ? COLORS.coralMuted
-                      : COLORS.borderLight,
+                      ? colors.coralMuted
+                      : colors.sand,
                     borderRadius: RADIUS.lg,
                     paddingHorizontal: 14,
                     paddingVertical: 11,
@@ -339,7 +340,7 @@ export const HomeScreen: React.FC = () => {
                       width: 32,
                       height: 32,
                       borderRadius: 16,
-                      backgroundColor: activeAccessibilityCount > 0 ? COLORS.charcoal : COLORS.coralSoft,
+                      backgroundColor: activeAccessibilityCount > 0 ? colors.charcoal : colors.coralSoft,
                       alignItems: 'center',
                       justifyContent: 'center',
                     }}
@@ -347,23 +348,23 @@ export const HomeScreen: React.FC = () => {
                     <Ionicons
                       name="accessibility"
                       size={17}
-                      color={activeAccessibilityCount > 0 ? COLORS.cream : COLORS.coralDark}
+                      color={activeAccessibilityCount > 0 ? '#FFFDF9' : colors.coral}
                     />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={{ fontSize: 13, fontWeight: '700', color: COLORS.textPrimary }}>
+                    <Text style={{ fontSize: 13, fontWeight: '700', color: colors.textPrimary }}>
                       {activeAccessibilityCount > 0
                         ? `Assistive Travel Active (${activeAccessibilityCount})`
                         : 'Inclusive & Assistive Mode'}
                     </Text>
-                    <Text style={{ fontSize: 11.5, color: COLORS.textSecondary }} numberOfLines={1}>
+                    <Text style={{ fontSize: 11.5, color: colors.textSecondary }} numberOfLines={1}>
                       {settings.accessibility.wheelchairFriendlyMode
                         ? 'Step-free routes • Voice & large buttons ready'
                         : 'Voice guidance, flash alerts, high contrast & step-free'}
                     </Text>
                   </View>
                 </View>
-                <Text style={{ fontSize: 12, fontWeight: '700', color: COLORS.brandGreenDark }}>
+                <Text style={{ fontSize: 12, fontWeight: '700', color: colors.coral }}>
                   {activeAccessibilityCount > 0 ? 'Manage' : 'Set up'} →
                 </Text>
               </TouchableOpacity>
@@ -522,27 +523,27 @@ export const HomeScreen: React.FC = () => {
             <TouchableOpacity
               activeOpacity={0.85}
               onPress={() => (navigation as any).navigate('ContactsTab')}
-              style={styles.webMiniStatCard}
+              style={[styles.webMiniStatCard, { backgroundColor: colors.cream, borderColor: colors.sand }]}
             >
-              <View style={[styles.webMiniIcon, { backgroundColor: '#EFF6FF' }]}>
-                <Ionicons name="people" size={18} color="#2563EB" />
+              <View style={[styles.webMiniIcon, { backgroundColor: colors.coralSoft }]}>
+                <Ionicons name="people" size={18} color={colors.coral} />
               </View>
               <View>
-                <Text style={styles.webMiniLabel}>Family Circle</Text>
-                <Text style={styles.webMiniVal}>{activeContactsCount} Contacts Protected</Text>
+                <Text style={[styles.webMiniLabel, { color: colors.textSecondary }]}>Family Circle</Text>
+                <Text style={[styles.webMiniVal, { color: colors.textPrimary }]}>{activeContactsCount} Contacts Protected</Text>
               </View>
             </TouchableOpacity>
             <TouchableOpacity
               activeOpacity={0.85}
               onPress={() => navigation.navigate('SetHomeLocation')}
-              style={styles.webMiniStatCard}
+              style={[styles.webMiniStatCard, { backgroundColor: colors.cream, borderColor: colors.sand }]}
             >
-              <View style={[styles.webMiniIcon, { backgroundColor: '#ECFDF5' }]}>
-                <Ionicons name="shield-checkmark" size={18} color="#10B981" />
+              <View style={[styles.webMiniIcon, { backgroundColor: colors.forestSoft }]}>
+                <Ionicons name="shield-checkmark" size={18} color={colors.forest} />
               </View>
               <View>
-                <Text style={styles.webMiniLabel}>Geofence Zone</Text>
-                <Text style={styles.webMiniVal}>{homeZone.radiusMeters || 150}m Active Perimeter</Text>
+                <Text style={[styles.webMiniLabel, { color: colors.textSecondary }]}>Geofence Zone</Text>
+                <Text style={[styles.webMiniVal, { color: colors.textPrimary }]}>{homeZone.radiusMeters || 200}m Active Perimeter</Text>
               </View>
             </TouchableOpacity>
           </View>
@@ -553,9 +554,9 @@ export const HomeScreen: React.FC = () => {
         {/* Today's Trips Section */}
         <View style={[styles.sectionHeader, isDesktopWeb && styles.webSectionHeader]}>
           <View style={styles.sectionTitleRow}>
-            <Text style={styles.sectionTitle}>Journey Records</Text>
-            <View style={styles.recordBadge}>
-              <Text style={styles.recordBadgeText}>{allRecords.length} total</Text>
+            <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Journey Records</Text>
+            <View style={[styles.recordBadge, { backgroundColor: colors.coralSoft }]}>
+              <Text style={[styles.recordBadgeText, { color: colors.coral }]}>{allRecords.length} total</Text>
             </View>
           </View>
           {tripHistory.length > 0 && (
@@ -615,13 +616,18 @@ export const HomeScreen: React.FC = () => {
               return (
                 <View
                   key={item.id}
-                  style={[styles.historyCard, isActive && styles.historyCardActive]}
+                  style={[
+                    styles.historyCard,
+                    { backgroundColor: colors.cream, borderColor: colors.sand },
+                    isActive && [styles.historyCardActive, { borderColor: colors.coral }],
+                  ]}
                 >
                   <View
                     style={[
                       styles.historyIconCircle,
+                      { backgroundColor: colors.coralSoft },
                       isActive && styles.historyIconCircleActive,
-                      !isActive && !isSuccess && styles.historyIconCircleCancelled,
+                      !isActive && !isSuccess && { backgroundColor: colors.stone },
                     ]}
                   >
                     <Ionicons
@@ -635,20 +641,20 @@ export const HomeScreen: React.FC = () => {
                       size={20}
                       color={
                         isActive
-                          ? COLORS.coral
+                          ? colors.coral
                           : isSuccess
-                          ? COLORS.forest
-                          : COLORS.grayTextMuted
+                          ? colors.forest
+                          : colors.textMuted
                       }
                     />
                   </View>
 
                   <View style={styles.historyDetails}>
-                    <Text style={styles.historyDestination}>{item.destinationName}</Text>
-                    <Text style={styles.historyAddress} numberOfLines={1}>
+                    <Text style={[styles.historyDestination, { color: colors.textPrimary }]}>{item.destinationName}</Text>
+                    <Text style={[styles.historyAddress, { color: colors.textSecondary }]} numberOfLines={1}>
                       {item.destinationAddress}
                     </Text>
-                    <Text style={styles.historyMeta}>
+                    <Text style={[styles.historyMeta, { color: colors.textMuted }]}>
                       {isActive
                         ? `En route • ${item.durationMinutes}m elapsed • ${item.distanceKm} km left • Active Ping`
                         : isSuccess
@@ -717,8 +723,8 @@ export const HomeScreen: React.FC = () => {
             )}
           </View>
         ) : (
-          <View style={[styles.emptyCard, isDesktopWeb && { marginHorizontal: 0 }]}>
-            <View style={styles.emptyIconCircle}>
+          <View style={[styles.emptyCard, isDesktopWeb && { marginHorizontal: 0 }, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
+            <View style={[styles.emptyIconCircle, { backgroundColor: colors.coralSoft }]}>
               <Ionicons
                 name={
                   recordsTab === 'ACTIVE'
@@ -728,17 +734,17 @@ export const HomeScreen: React.FC = () => {
                     : 'shield-checkmark-outline'
                 }
                 size={28}
-                color={COLORS.tealPrimary}
+                color={colors.coral}
               />
             </View>
-            <Text style={styles.emptyTitle}>
+            <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>
               {recordsTab === 'ACTIVE'
                 ? 'No Active Journeys'
                 : recordsTab === 'SUCCESS'
                 ? 'No Completed Journeys Yet'
                 : 'No Trips Recorded Yet'}
             </Text>
-            <Text style={styles.emptySubtitle}>
+            <Text style={[styles.emptySubtitle, { color: colors.textSecondary }]}>
               {recordsTab === 'ACTIVE'
                 ? 'You have no trips currently running. Start a journey from departure to begin live tracking.'
                 : recordsTab === 'SUCCESS'

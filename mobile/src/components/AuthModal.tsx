@@ -13,9 +13,10 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useSafeRoute } from '../hooks/useSafeRouteState';
+import { useSafeRoute, useAppTheme } from '../hooks/useSafeRouteState';
 import { SafeButton } from './SafeButton';
 import { LiquidGlassIcon } from './LiquidGlassIcon';
+import { PhoneCountryInput, COUNTRY_DIAL_OPTIONS, CountryDialOption } from './PhoneCountryInput';
 import { COLORS, RADIUS, SPACING } from '../utils/theme';
 import { IMAGES } from '../utils/imageAssets';
 import { navigationRef } from '../navigation/RootNavigator';
@@ -32,12 +33,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   initialTab = 'login',
 }) => {
   const { login, register } = useSafeRoute();
+  const { colors, isDark } = useAppTheme();
 
   const [tab, setTab] = useState<'login' | 'register'>(initialTab);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [phone, setPhone] = useState('');
+  const [phoneCountry, setPhoneCountry] = useState<CountryDialOption>(COUNTRY_DIAL_OPTIONS[0]);
+  const [phoneDigits, setPhoneDigits] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [showPass, setShowPass] = useState(false);
@@ -87,12 +90,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         setErrorMsg('Password must be at least 8 characters.');
         return;
       }
+      if (
+        phoneDigits.length > 0 &&
+        (phoneDigits.length < phoneCountry.minDigits || phoneDigits.length > phoneCountry.maxDigits)
+      ) {
+        setErrorMsg(
+          `Enter a valid ${phoneCountry.minDigits}-${phoneCountry.maxDigits} digit phone number for ${phoneCountry.name}, or leave it blank.`
+        );
+        return;
+      }
     }
     setLoading(true);
     try {
+      const formattedPhone = phoneDigits.trim() ? `${phoneCountry.dialCode} ${phoneDigits.trim()}` : '';
       const result = tab === 'login'
         ? await login(email.trim(), password)
-        : await register(name.trim(), email.trim(), password, phone.trim());
+        : await register(name.trim(), email.trim(), password, formattedPhone);
       if (result.success) {
         onClose();
         navigateToHome();
@@ -130,7 +143,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     ? {
         backdropFilter: 'blur(28px) saturate(190%)',
         WebkitBackdropFilter: 'blur(28px) saturate(190%)',
-        boxShadow: '0 24px 60px rgba(16, 24, 40, 0.22), 0 4px 16px rgba(66, 184, 63, 0.16)',
+        boxShadow: isDark
+          ? '0 24px 60px rgba(0, 0, 0, 0.55), 0 4px 18px rgba(230, 123, 85, 0.14)'
+          : '0 24px 60px rgba(16, 24, 40, 0.22), 0 4px 16px rgba(222, 110, 72, 0.16)',
       }
     : {};
 
@@ -165,7 +180,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
       {/* Floating Modal Box */}
       <View
-        style={[styles.card, webCardStyle]}
+        style={[
+          styles.card,
+          { backgroundColor: isDark ? colors.cream : 'rgba(255, 253, 249, 0.98)', borderColor: colors.sand },
+          webCardStyle,
+        ]}
         {...(Platform.OS === 'web' ? ({ onClick: (e: any) => e.stopPropagation?.() } as any) : {})}
       >
         {/* Top specular reflection rim */}
@@ -211,8 +230,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </LinearGradient>
           </View>
 
-          <Text style={styles.title}>Safe-Trip</Text>
-          <Text style={styles.subtitle}>
+          <Text style={[styles.title, { color: colors.textPrimary }]}>Safe-Trip</Text>
+          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
             {tab === 'login'
               ? 'Sign in to access your synchronized journeys'
               : 'Create your safe family commute account'}
@@ -265,13 +284,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {/* Form Fields */}
           {tab === 'register' && (
             <View style={styles.field}>
-              <Text style={styles.label}>Full Name</Text>
-              <View style={styles.inputWrap}>
-                <Ionicons name="person-outline" size={17} color={COLORS.brandGreenDark} style={styles.inputIcon} />
+              <Text style={[styles.label, { color: colors.textSecondary }]}>Full Name</Text>
+              <View style={[styles.inputWrap, { backgroundColor: colors.graySubtle, borderColor: colors.sand }]}>
+                <Ionicons name="person-outline" size={17} color={colors.coral} style={styles.inputIcon} />
                 <TextInput
-                  style={styles.input}
+                  style={[styles.input, { color: colors.textPrimary }]}
                   placeholder="Enter your name"
-                  placeholderTextColor={COLORS.textMuted}
+                  placeholderTextColor={colors.textMuted}
                   value={name}
                   onChangeText={setName}
                   autoCapitalize="words"
@@ -282,13 +301,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           )}
 
           <View style={styles.field}>
-            <Text style={styles.label}>Email Address</Text>
-            <View style={styles.inputWrap}>
-              <Ionicons name="mail-outline" size={17} color={COLORS.brandGreenDark} style={styles.inputIcon} />
+            <Text style={[styles.label, { color: colors.textSecondary }]}>Email Address</Text>
+            <View style={[styles.inputWrap, { backgroundColor: colors.graySubtle, borderColor: colors.sand }]}>
+              <Ionicons name="mail-outline" size={17} color={colors.coral} style={styles.inputIcon} />
               <TextInput
-                style={styles.input}
+                style={[styles.input, { color: colors.textPrimary }]}
                 placeholder="your.email@example.com"
-                placeholderTextColor={COLORS.textMuted}
+                placeholderTextColor={colors.textMuted}
                 value={email}
                 onChangeText={setEmail}
                 keyboardType="email-address"
@@ -300,13 +319,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </View>
 
           <View style={styles.field}>
-            <Text style={styles.label}>Password</Text>
-            <View style={styles.inputWrap}>
-              <Ionicons name="lock-closed-outline" size={17} color={COLORS.brandGreenDark} style={styles.inputIcon} />
+            <Text style={[styles.label, { color: colors.textSecondary }]}>Password</Text>
+            <View style={[styles.inputWrap, { backgroundColor: colors.graySubtle, borderColor: colors.sand }]}>
+              <Ionicons name="lock-closed-outline" size={17} color={colors.coral} style={styles.inputIcon} />
               <TextInput
-                style={[styles.input, { flex: 1 }]}
+                style={[styles.input, { flex: 1, color: colors.textPrimary }]}
                 placeholder="Enter your password"
-                placeholderTextColor={COLORS.textMuted}
+                placeholderTextColor={colors.textMuted}
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry={!showPass}
@@ -321,7 +340,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <Ionicons
                   name={showPass ? 'eye-off-outline' : 'eye-outline'}
                   size={17}
-                  color={COLORS.textSecondary}
+                  color={colors.textSecondary}
                 />
               </TouchableOpacity>
             </View>
@@ -329,20 +348,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
           {tab === 'register' && (
             <View style={styles.field}>
-              <Text style={styles.label}>Phone Number (Optional)</Text>
-              <View style={styles.inputWrap}>
-                <Ionicons name="call-outline" size={17} color={COLORS.brandGreenDark} style={styles.inputIcon} />
-                <TextInput
-                  style={styles.input}
-                  placeholder="+91 98765 43210"
-                  placeholderTextColor={COLORS.textMuted}
-                  value={phone}
-                  onChangeText={setPhone}
-                  keyboardType="phone-pad"
-                  returnKeyType="done"
-                  onSubmitEditing={handleSubmit}
-                />
-              </View>
+              <Text style={[styles.label, { color: colors.textSecondary }]}>Phone Number (Optional)</Text>
+              <PhoneCountryInput
+                selectedCountry={phoneCountry}
+                onSelectCountry={setPhoneCountry}
+                phoneDigits={phoneDigits}
+                onChangePhoneDigits={setPhoneDigits}
+                onSubmitEditing={handleSubmit}
+                accessibilityLabel="Registration mobile number"
+              />
             </View>
           )}
 
@@ -447,7 +461,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.96)',
     borderRadius: 26,
     borderWidth: 1.5,
-    borderColor: 'rgba(66, 184, 63, 0.28)',
+    borderColor: COLORS.coralMuted,
     overflow: 'hidden',
     shadowColor: '#101828',
     shadowOffset: { width: 0, height: 16 },
@@ -495,7 +509,7 @@ const styles = StyleSheet.create({
     width: 76,
     height: 76,
     borderRadius: 26,
-    backgroundColor: 'rgba(66, 184, 63, 0.2)',
+    backgroundColor: 'rgba(222, 110, 72, 0.22)',
     ...(Platform.OS === 'web'
       ? ({ filter: 'blur(12px)' } as any)
       : { elevation: 6 }),

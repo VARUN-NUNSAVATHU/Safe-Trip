@@ -7,7 +7,7 @@ import { COLORS, RADIUS, SHADOWS, SPACING } from '../utils/theme';
 import { SafeButton } from '../components/SafeButton';
 import { useResponsiveLayout } from '../hooks/useResponsiveLayout';
 import { IMAGES } from '../utils/imageAssets';
-import { useSafeRoute } from '../hooks/useSafeRouteState';
+import { useSafeRoute, useAppTheme } from '../hooks/useSafeRouteState';
 import { BrandMark } from '../components/BrandMark';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Onboarding'>;
@@ -46,6 +46,7 @@ export const OnboardingScreen: React.FC<Props> = ({ navigation }) => {
   const { isDesktopWeb } = useResponsiveLayout();
   const [currentIndex, setCurrentIndex] = useState(0);
   const { openAuthModal, user } = useSafeRoute();
+  const { colors, isDark } = useAppTheme();
 
   useEffect(() => {
     if (user && user.email) {
@@ -71,32 +72,32 @@ export const OnboardingScreen: React.FC<Props> = ({ navigation }) => {
 
   if (isDesktopWeb) {
     return (
-      <View style={styles.webOuter}>
+      <View style={[styles.webOuter, { backgroundColor: colors.porcelain }]}>
         {/* Website Top Nav */}
-        <View style={styles.webNav}>
+        <View style={[styles.webNav, { backgroundColor: colors.cream, borderBottomColor: colors.sand }]}>
           <TouchableOpacity
             activeOpacity={0.8}
             onPress={() => navigation.replace('Splash')}
             style={styles.webBrandRow}
           >
-            <BrandMark variant="lockup" size={34} />
+            <BrandMark variant="lockup" size={34} lightText={isDark} />
           </TouchableOpacity>
           <View style={styles.webNavRight}>
             <TouchableOpacity activeOpacity={0.7} onPress={() => openAuthModal('login')}>
-              <Text style={styles.signInLink}>Sign In</Text>
+              <Text style={[styles.signInLink, { color: colors.coral }]}>Sign In</Text>
             </TouchableOpacity>
-            <TouchableOpacity activeOpacity={0.7} onPress={handleSkip} style={styles.webSkipPill}>
-              <Text style={styles.skipText}>Skip Tour</Text>
+            <TouchableOpacity activeOpacity={0.7} onPress={handleSkip} style={[styles.webSkipPill, { backgroundColor: colors.porcelain, borderColor: colors.sand }]}>
+              <Text style={[styles.skipText, { color: colors.textSecondary }]}>Skip Tour</Text>
             </TouchableOpacity>
           </View>
         </View>
 
         {/* Centered Desktop Tour Card */}
         <View style={styles.webCenterBody}>
-          <View style={styles.webCard}>
+          <View style={[styles.webCard, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
             <View style={styles.webStepRow}>
-              <View style={styles.stepBadge}>
-                <Text style={styles.stepBadgeText}>
+              <View style={[styles.stepBadge, { backgroundColor: colors.coralSoft }]}>
+                <Text style={[styles.stepBadgeText, { color: colors.coral }]}>
                   Step {currentIndex + 1} of {ONBOARDING_SLIDES.length}
                 </Text>
               </View>
@@ -106,7 +107,7 @@ export const OnboardingScreen: React.FC<Props> = ({ navigation }) => {
                     key={idx}
                     style={[
                       styles.dot,
-                      currentIndex === idx ? styles.activeDot : styles.inactiveDot,
+                      currentIndex === idx ? [styles.activeDot, { backgroundColor: colors.coral }] : [styles.inactiveDot, { backgroundColor: colors.sand }],
                     ]}
                   />
                 ))}
@@ -115,19 +116,19 @@ export const OnboardingScreen: React.FC<Props> = ({ navigation }) => {
 
             <View style={styles.contentWrap}>
               <View style={styles.illustrationBox}>
-                <View style={styles.glowRing}>
-                  <View style={styles.iconCircle}>
-                    <Ionicons name={currentSlide.ionIcon} size={64} color={COLORS.tealPrimary} />
+                <View style={[styles.glowRing, { backgroundColor: colors.coralSoft }]}>
+                  <View style={[styles.iconCircle, { backgroundColor: colors.cream, borderColor: colors.coralMuted }]}>
+                    <Ionicons name={currentSlide.ionIcon} size={64} color={colors.coral} />
                   </View>
                 </View>
-                <View style={styles.highlightPill}>
-                  <Ionicons name="sparkles" size={13} color={COLORS.tealPrimary} />
-                  <Text style={styles.highlightText}>{currentSlide.highlight}</Text>
+                <View style={[styles.highlightPill, { backgroundColor: colors.coralSoft }]}>
+                  <Ionicons name="sparkles" size={13} color={colors.coral} />
+                  <Text style={[styles.highlightText, { color: colors.coral }]}>{currentSlide.highlight}</Text>
                 </View>
               </View>
 
-              <Text style={[styles.title, { fontSize: 30 }]}>{currentSlide.title}</Text>
-              <Text style={[styles.subtitle, { maxWidth: 480, fontSize: 16, lineHeight: 24 }]}>
+              <Text style={[styles.title, { fontSize: 30, color: colors.textPrimary }]}>{currentSlide.title}</Text>
+              <Text style={[styles.subtitle, { maxWidth: 480, fontSize: 16, lineHeight: 24, color: colors.textSecondary }]}>
                 {currentSlide.subtitle}
               </Text>
             </View>
@@ -174,7 +175,7 @@ export const OnboardingScreen: React.FC<Props> = ({ navigation }) => {
   }
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.porcelain }]}>
       {/* Top Header Row with Skip */}
       <View style={styles.topBar}>
         <View style={styles.stepBadge}>
@@ -201,8 +202,8 @@ export const OnboardingScreen: React.FC<Props> = ({ navigation }) => {
           </View>
         </View>
 
-        <Text style={styles.title}>{currentSlide.title}</Text>
-        <Text style={styles.subtitle}>{currentSlide.subtitle}</Text>
+        <Text style={[styles.title, { color: colors.textPrimary }]}>{currentSlide.title}</Text>
+        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{currentSlide.subtitle}</Text>
       </View>
 
       {/* Bottom Controls with Page Dots and Button */}

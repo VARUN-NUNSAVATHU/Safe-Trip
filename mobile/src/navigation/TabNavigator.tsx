@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { TabParamList } from '../types';
 import { COLORS, RADIUS, SHADOWS } from '../utils/theme';
-import { useSafeRoute } from '../hooks/useSafeRouteState';
+import { useSafeRoute, useAppTheme } from '../hooks/useSafeRouteState';
 import { HomeScreen } from '../screens/HomeScreen';
 import { DestinationsScreen } from '../screens/DestinationsScreen';
 import { ContactsScreen } from '../screens/ContactsScreen';
@@ -22,6 +22,7 @@ const SandstoneTabBar: React.FC<BottomTabBarProps> = ({ state, navigation }) => 
   const { width } = useWindowDimensions();
   const isDesktopWeb = Platform.OS === 'web' && width >= 768;
   const { activeTrip, user, openAuthModal } = useSafeRoute();
+  const { colors } = useAppTheme();
 
   if (isDesktopWeb) {
     return null;
@@ -67,12 +68,12 @@ const SandstoneTabBar: React.FC<BottomTabBarProps> = ({ state, navigation }) => 
         <Ionicons
           name={isFocused ? activeIcon : idleIcon}
           size={21}
-          color={isFocused ? COLORS.coral : COLORS.textSecondary}
+          color={isFocused ? colors.coral : colors.textSecondary}
         />
         <Text
           style={[
             styles.tabLabel,
-            isFocused ? styles.tabLabelActive : styles.tabLabelIdle,
+            isFocused ? [styles.tabLabelActive, { color: colors.coral }] : [styles.tabLabelIdle, { color: colors.textSecondary }],
           ]}
           numberOfLines={1}
         >
@@ -83,7 +84,7 @@ const SandstoneTabBar: React.FC<BottomTabBarProps> = ({ state, navigation }) => 
   };
 
   return (
-    <View style={styles.tabBarContainer}>
+    <View style={[styles.tabBarContainer, { backgroundColor: colors.cream, borderTopColor: colors.sand }]}>
       {renderTabItem(0, 'Home', 'home', 'home-outline')}
       {renderTabItem(1, 'Places', 'map', 'map-outline')}
 
@@ -96,15 +97,15 @@ const SandstoneTabBar: React.FC<BottomTabBarProps> = ({ state, navigation }) => 
         style={styles.centerFabWrap}
       >
         <LinearGradient
-          colors={[COLORS.coralLight, COLORS.coral, COLORS.coralDark]}
+          colors={[colors.coralLight, colors.coral, colors.coralDark]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={styles.centerFab}
+          style={[styles.centerFab, { borderColor: colors.cream }]}
         >
           <Ionicons
             name={activeTrip ? 'navigate' : 'paper-plane'}
             size={22}
-            color={COLORS.cream}
+            color="#FFFDF9"
           />
         </LinearGradient>
       </TouchableOpacity>

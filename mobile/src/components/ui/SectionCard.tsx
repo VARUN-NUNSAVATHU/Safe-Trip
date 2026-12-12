@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle } from 'react-native';
 import { COLORS, RADIUS, SHADOWS, SPACING } from '../../utils/theme';
+import { useAppTheme } from '../../hooks/useSafeRouteState';
 
 interface SectionCardProps {
   title: string;
@@ -17,12 +18,13 @@ export const SectionCard: React.FC<SectionCardProps> = ({
   children,
   style,
 }) => {
+  const { colors } = useAppTheme();
   return (
-    <View style={[styles.card, style]}>
+    <View style={[styles.card, { backgroundColor: colors.cream, borderColor: colors.sand }, style]}>
       <View style={styles.header}>
         <View style={styles.headerText}>
-          <Text style={styles.title}>{title}</Text>
-          {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+          <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
+          {subtitle ? <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{subtitle}</Text> : null}
         </View>
         {rightSlot ? <View>{rightSlot}</View> : null}
       </View>

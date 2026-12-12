@@ -13,7 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
 import { COLORS, RADIUS, SHADOWS, SPACING } from '../utils/theme';
-import { useSafeRoute } from '../hooks/useSafeRouteState';
+import { useSafeRoute, useAppTheme } from '../hooks/useSafeRouteState';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { SafeButton } from '../components/SafeButton';
 import { HomeZoneMap } from '../components/HomeZoneMap';
@@ -34,6 +34,7 @@ const RADIUS_OPTIONS = [
 
 export const HomeZoneScreen: React.FC<Props> = ({ navigation }) => {
   const { isDesktopWeb, isWideDesktop } = useResponsiveLayout();
+  const { colors } = useAppTheme();
   const { homeZone, updateHomeZone } = useSafeRoute();
 
   // State for Home location parameters
@@ -189,7 +190,7 @@ export const HomeZoneScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.porcelain }]}>
       <WebHeader
         activeRoute="SetHomeLocation"
         title="Home Safe Zone"
@@ -269,29 +270,29 @@ export const HomeZoneScreen: React.FC<Props> = ({ navigation }) => {
             <View style={isWideDesktop ? styles.webRightCol : undefined}>
 
         {/* Selected Location Details Card */}
-        <View style={styles.cardSection}>
+        <View style={[styles.cardSection, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
           <View style={styles.sectionHeaderRow}>
-            <Text style={styles.sectionHeading}>Selected Location</Text>
+            <Text style={[styles.sectionHeading, { color: colors.textPrimary }]}>Selected Location</Text>
             {accuracy && (
-              <View style={styles.accuracyBadge}>
-                <Ionicons name="checkmark-circle" size={12} color={COLORS.tealPrimary} />
-                <Text style={styles.accuracyText}>±{Math.round(accuracy)}m GPS accuracy</Text>
+              <View style={[styles.accuracyBadge, { backgroundColor: colors.coralSoft }]}>
+                <Ionicons name="checkmark-circle" size={12} color={colors.coral} />
+                <Text style={[styles.accuracyText, { color: colors.coral }]}>±{Math.round(accuracy)}m GPS accuracy</Text>
               </View>
             )}
           </View>
 
           {/* GPS Coordinates Display */}
-          <View style={styles.coordsGrid}>
+          <View style={[styles.coordsGrid, { backgroundColor: colors.porcelain, borderColor: colors.sand }]}>
             <View style={styles.coordItem}>
-              <Text style={styles.coordLabel}>Latitude</Text>
-              <Text style={styles.coordValue}>
+              <Text style={[styles.coordLabel, { color: colors.textSecondary }]}>Latitude</Text>
+              <Text style={[styles.coordValue, { color: colors.textPrimary }]}>
                 {Math.abs(latitude).toFixed(6)}° {latitude >= 0 ? 'N' : 'S'}
               </Text>
             </View>
-            <View style={styles.coordDivider} />
+            <View style={[styles.coordDivider, { backgroundColor: colors.sand }]} />
             <View style={styles.coordItem}>
-              <Text style={styles.coordLabel}>Longitude</Text>
-              <Text style={styles.coordValue}>
+              <Text style={[styles.coordLabel, { color: colors.textSecondary }]}>Longitude</Text>
+              <Text style={[styles.coordValue, { color: colors.textPrimary }]}>
                 {Math.abs(longitude).toFixed(6)}° {longitude >= 0 ? 'E' : 'W'}
               </Text>
             </View>
@@ -299,18 +300,18 @@ export const HomeZoneScreen: React.FC<Props> = ({ navigation }) => {
 
           {/* Live Address Search & Autocomplete */}
           <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Search Home Address</Text>
-            <View style={styles.inputWrapper}>
-              <Ionicons name="search" size={18} color={COLORS.tealPrimary} style={styles.inputIcon} />
+            <Text style={[styles.inputLabel, { color: colors.textPrimary }]}>Search Home Address</Text>
+            <View style={[styles.inputWrapper, { backgroundColor: colors.graySubtle, borderColor: colors.sand }]}>
+              <Ionicons name="search" size={18} color={colors.coral} style={styles.inputIcon} />
               <TextInput
-                style={styles.textInput}
+                style={[styles.textInput, { color: colors.textPrimary }]}
                 value={address}
                 onChangeText={(txt) => {
                   suppressNextAddressSearchRef.current = false;
                   setAddress(txt);
                 }}
                 placeholder="Search street, apartment, neighborhood, or landmark..."
-                placeholderTextColor={COLORS.grayTextMuted}
+                placeholderTextColor={colors.textMuted}
               />
               {address.length > 0 && (
                 <TouchableOpacity

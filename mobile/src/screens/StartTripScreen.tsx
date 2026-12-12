@@ -16,7 +16,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Destination, LocationPoint, RootStackParamList } from '../types';
 import { COLORS, RADIUS, SHADOWS, SPACING } from '../utils/theme';
-import { useSafeRoute } from '../hooks/useSafeRouteState';
+import { useSafeRoute, useAppTheme } from '../hooks/useSafeRouteState';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { SafeButton } from '../components/SafeButton';
 import { ActiveJourneyMap } from '../components/ActiveJourneyMap';
@@ -82,6 +82,7 @@ const TRANSPORT_MODES: TransportModeOption[] = [
 
 export const StartTripScreen: React.FC<Props> = ({ route, navigation }) => {
   const { isDesktopWeb, isWideDesktop } = useResponsiveLayout();
+  const { colors } = useAppTheme();
   const { user, homeZone, destinations, startTrip, openAuthModal, settings, updateAccessibility } = useSafeRoute();
   const preselected = route.params?.preselectedDestination;
   const wheelchairPriority = settings.accessibility.wheelchairFriendlyMode;
@@ -481,7 +482,7 @@ export const StartTripScreen: React.FC<Props> = ({ route, navigation }) => {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.porcelain }]}>
       <WebHeader
         activeRoute="StartTrip"
         title="Plan Your Journey"
@@ -537,10 +538,10 @@ export const StartTripScreen: React.FC<Props> = ({ route, navigation }) => {
           {/* ========================================================
               1. STARTING LOCATION CARD (WITH RADAR GLOW)
              ======================================================== */}
-          <View style={styles.sectionCard}>
+          <View style={[styles.sectionCard, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
             <View style={styles.sectionHeaderRow}>
               <View style={styles.sectionTitleWithBadge}>
-                <Text style={styles.sectionTitle}>1. Departure Location</Text>
+                <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>1. Departure Location</Text>
                 <View style={styles.liveOriginBadge}>
                   <View style={styles.pulseDotGreen} />
                   <Text style={styles.liveOriginText}>GPS VERIFIED</Text>

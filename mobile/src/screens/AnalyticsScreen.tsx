@@ -6,7 +6,7 @@ import { RootStackParamList } from '../types';
 import { COLORS, RADIUS, SHADOWS, SPACING } from '../utils/theme';
 import { API_BASE_URL } from '../services/apiConfig';
 import { authService } from '../services/authService';
-import { useSafeRoute } from '../hooks/useSafeRouteState';
+import { useSafeRoute, useAppTheme } from '../hooks/useSafeRouteState';
 import { WebHeader } from '../components/WebHeader';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { SafeButton } from '../components/SafeButton';
@@ -20,6 +20,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Analytics'>;
 export const AnalyticsScreen: React.FC<Props> = ({ navigation }) => {
   const { isDesktopWeb, isWideDesktop } = useResponsiveLayout();
   const { tripHistory, contacts, homeZone, settings, openAuthModal, user } = useSafeRoute();
+  const { colors } = useAppTheme();
 
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -67,7 +68,7 @@ export const AnalyticsScreen: React.FC<Props> = ({ navigation }) => {
   const maxModeTrips = Math.max(1, ...tripStats.map((r) => r.totalTrips || 1));
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.porcelain }]}>
       <WebHeader activeRoute="Analytics" title="Journey Insights" />
       <ScrollView
         style={styles.mainScrollView}
@@ -95,17 +96,17 @@ export const AnalyticsScreen: React.FC<Props> = ({ navigation }) => {
 
           {/* Top Summary KPI Strip */}
           <View style={styles.kpiRow}>
-            <View style={styles.kpiCard}>
-              <Text style={styles.kpiValue}>{totalTrips}</Text>
-              <Text style={styles.kpiLabel}>Total Journeys</Text>
+            <View style={[styles.kpiCard, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
+              <Text style={[styles.kpiValue, { color: colors.textPrimary }]}>{totalTrips}</Text>
+              <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Total Journeys</Text>
             </View>
-            <View style={styles.kpiCard}>
-              <Text style={styles.kpiValue}>{totalKm} km</Text>
-              <Text style={styles.kpiLabel}>Distance Tracked</Text>
+            <View style={[styles.kpiCard, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
+              <Text style={[styles.kpiValue, { color: colors.textPrimary }]}>{totalKm} km</Text>
+              <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Distance Tracked</Text>
             </View>
-            <View style={styles.kpiCard}>
-              <Text style={styles.kpiValue}>{contacts.length}</Text>
-              <Text style={styles.kpiLabel}>Trusted Contacts</Text>
+            <View style={[styles.kpiCard, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
+              <Text style={[styles.kpiValue, { color: colors.textPrimary }]}>{contacts.length}</Text>
+              <Text style={[styles.kpiLabel, { color: colors.textSecondary }]}>Trusted Contacts</Text>
             </View>
           </View>
 
@@ -137,20 +138,20 @@ export const AnalyticsScreen: React.FC<Props> = ({ navigation }) => {
                 >
                   <View style={styles.perksList}>
                     <View style={styles.perkRow}>
-                      <Ionicons name="checkmark-circle" size={16} color={COLORS.forest} />
-                      <Text style={styles.perkText}>
+                      <Ionicons name="checkmark-circle" size={16} color={colors.forest} />
+                      <Text style={[styles.perkText, { color: colors.textPrimary }]}>
                         Home Zone perimeter armed ({homeZone.radiusMeters || 200}m)
                       </Text>
                     </View>
                     <View style={styles.perkRow}>
-                      <Ionicons name="checkmark-circle" size={16} color={COLORS.forest} />
-                      <Text style={styles.perkText}>
+                      <Ionicons name="checkmark-circle" size={16} color={colors.forest} />
+                      <Text style={[styles.perkText, { color: colors.textPrimary }]}>
                         {contacts.length} trusted family {contacts.length === 1 ? 'contact' : 'contacts'} connected
                       </Text>
                     </View>
                     <View style={styles.perkRow}>
-                      <Ionicons name="checkmark-circle" size={16} color={COLORS.forest} />
-                      <Text style={styles.perkText}>
+                      <Ionicons name="checkmark-circle" size={16} color={colors.forest} />
+                      <Text style={[styles.perkText, { color: colors.textPrimary }]}>
                         {settings.accessibility.wheelchairFriendlyMode
                           ? 'Step-free & assistive alerts active'
                           : 'Live arrival alerts & SOS tracking ready'}

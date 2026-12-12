@@ -3,9 +3,35 @@ import { View, StyleSheet, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as Notifications from 'expo-notifications';
-import { SafeRouteProvider } from './src/hooks/useSafeRouteState';
+import { SafeRouteProvider, useAppTheme } from './src/hooks/useSafeRouteState';
 import { RootNavigator, navigationRef } from './src/navigation/RootNavigator';
 import { ACTION_START_TRIP } from './src/services/notificationService';
+
+const ThemedAppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { isDark, colors } = useAppTheme();
+
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      document.body.style.backgroundColor = colors.porcelain;
+      document.body.style.color = colors.textPrimary;
+      const styleEl = document.getElementById('safetrip-web-global-styles');
+      if (styleEl) {
+        styleEl.textContent = styleEl.textContent
+          ?.replace(/background-color:\s*#[0-9a-fA-F]+;/, `background-color: ${colors.porcelain};`)
+          .replace(/color:\s*#[0-9a-fA-F]+;/, `color: ${colors.textPrimary};`) || styleEl.textContent;
+      }
+    }
+  }, [isDark, colors.porcelain, colors.textPrimary]);
+
+  return (
+    <>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <View style={[styles.appContainer, { backgroundColor: colors.porcelain }]}>
+        {children}
+      </View>
+    </>
+  );
+};
 
 export default function App() {
   useEffect(() => {
@@ -123,10 +149,9 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <SafeRouteProvider>
-        <StatusBar style="dark" />
-        <View style={styles.appContainer}>
+        <ThemedAppShell>
           <RootNavigator />
-        </View>
+        </ThemedAppShell>
       </SafeRouteProvider>
     </SafeAreaProvider>
   );

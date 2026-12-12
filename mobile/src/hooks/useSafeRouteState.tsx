@@ -9,6 +9,7 @@ import {
   TripHistoryItem,
   UserProfile,
 } from '../types';
+import { DARK_COLORS, LIGHT_COLORS, ThemeColors } from '../utils/theme';
 import {
   INITIAL_CONTACTS,
   INITIAL_DESTINATIONS,
@@ -98,9 +99,11 @@ interface SafeRouteContextType {
     autoPromptOnExit: boolean;
     autoNotifyTimerSeconds: number;
     sensitivity: 'HIGH' | 'BALANCED' | 'BATTERY_SAVER';
+    darkMode: boolean;
     accessibility: AccessibilityPreferences;
   };
   updateSettings: (newSettings: any) => void;
+  toggleDarkMode: () => void;
   updateAccessibility: (prefs: Partial<AccessibilityPreferences>) => void;
 }
 
@@ -182,6 +185,7 @@ export const SafeRouteProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     autoPromptOnExit: boolean;
     autoNotifyTimerSeconds: number;
     sensitivity: 'HIGH' | 'BALANCED' | 'BATTERY_SAVER';
+    darkMode: boolean;
     accessibility: AccessibilityPreferences;
   }>({
     alarmSoundEnabled: true,
@@ -189,6 +193,7 @@ export const SafeRouteProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     autoPromptOnExit: true,
     autoNotifyTimerSeconds: 60,
     sensitivity: 'BALANCED',
+    darkMode: false,
     accessibility: DEFAULT_ACCESSIBILITY_PREFS,
   });
   const [lastCompletedTripDetails, setLastCompletedTripDetails] = useState<{
@@ -403,6 +408,11 @@ export const SafeRouteProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     authService.getStoredToken().then((cachedToken) => {
       if (cachedToken) setToken(cachedToken);
     });
+    storage.getItem<boolean>('@saferoute_dark_mode').then((savedDark) => {
+      if (typeof savedDark === 'boolean') {
+        setSettings((prev) => ({ ...prev, darkMode: savedDark }));
+      }
+    }).catch(() => {});
     authService.checkHealth().then((healthy) => {
       setIsCloudSynced(healthy);
     });
@@ -1022,8 +1032,22 @@ export const SafeRouteProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   );
 
   const updateSettings = (newSettings: any) => {
-    setSettings((prev) => ({ ...prev, ...newSettings }));
+    setSettings((prev) => {
+      const next = { ...prev, ...newSettings };
+      if (typeof newSettings?.darkMode === 'boolean') {
+        storage.saveItem('@saferoute_dark_mode', newSettings.darkMode).catch(() => {});
+      }
+      return next;
+    });
   };
+
+  const toggleDarkMode = useCallback(() => {
+    setSettings((prev) => {
+      const nextDark = !prev.darkMode;
+      storage.saveItem('@saferoute_dark_mode', nextDark).catch(() => {});
+      return { ...prev, darkMode: nextDark };
+    });
+  }, []);
 
   const updateAccessibility = useCallback((prefs: Partial<AccessibilityPreferences>) => {
     setSettings((prev) => {
@@ -1223,6 +1247,7 @@ export const SafeRouteProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         advanceTripSimulation,
         settings,
         updateSettings,
+        toggleDarkMode,
         updateAccessibility,
         isAuthModalOpen,
         authModalTab,
@@ -1245,4 +1270,18 @@ export const useSafeRoute = () => {
     throw new Error('useSafeRoute must be used within a SafeRouteProvider');
   }
   return context;
+};
+
+export const useAppTheme = (): {
+  isDark: boolean;
+  colors: ThemeColors;
+  toggleDarkMode: () => void;
+} => {
+  const context = useContext(SafeRouteContext);
+  const isDark = Boolean(context?.settings?.darkMode);
+  return {
+    isDark,
+    colors: isDark ? DARK_COLORS : LIGHT_COLORS,
+    toggleDarkMode: context?.toggleDarkMode || (() => {}),
+  };
 };

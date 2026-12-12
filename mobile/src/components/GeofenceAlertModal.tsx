@@ -9,7 +9,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, RADIUS, SHADOWS, SPACING } from '../utils/theme';
 import { SafeButton } from './SafeButton';
-import { useSafeRouteOptional } from '../hooks/useSafeRouteState';
+import { useSafeRouteOptional, useAppTheme } from '../hooks/useSafeRouteState';
 import { speakSafetyMessage, stopSpeaking, triggerAssistiveHaptic } from '../utils/speechService';
 
 interface GeofenceAlertModalProps {
@@ -26,6 +26,7 @@ export const GeofenceAlertModal: React.FC<GeofenceAlertModalProps> = ({
   onCustomDestination,
 }) => {
   const safeRoute = useSafeRouteOptional();
+  const { colors } = useAppTheme();
   const accessPrefs = safeRoute?.settings?.accessibility;
   const voiceEnabled = Boolean(accessPrefs?.voiceGuidanceEnabled);
   const visualFlash = accessPrefs?.visualFlashAlerts ?? true;
@@ -74,12 +75,13 @@ export const GeofenceAlertModal: React.FC<GeofenceAlertModalProps> = ({
         <View
           style={[
             styles.alertCard,
+            { backgroundColor: colors.cream, borderColor: colors.sand },
             visualFlash &&
               flashPhase && {
                 borderColor: '#EA580C',
                 borderWidth: 3,
               },
-            accessPrefs?.highContrastMode && { borderColor: '#0A0F1A', borderWidth: 2.5 },
+            accessPrefs?.highContrastMode && { borderColor: colors.textPrimary, borderWidth: 2.5 },
           ]}
         >
           {/* Top Alarm Warning Indicator */}
@@ -91,18 +93,18 @@ export const GeofenceAlertModal: React.FC<GeofenceAlertModalProps> = ({
             </View>
           </View>
 
-          <Text style={styles.warningTag}>GEOFENCE EXIT DETECTED</Text>
-          <Text style={styles.title}>You Left Your Home Zone!</Text>
+          <Text style={[styles.warningTag, { color: colors.coral }]}>GEOFENCE EXIT DETECTED</Text>
+          <Text style={[styles.title, { color: colors.textPrimary }]}>You Left Your Home Zone!</Text>
 
-          <Text style={styles.bodyText}>
-            SafeTrip noticed you stepped outside your 150m home perimeter. Did you start travelling?
+          <Text style={[styles.bodyText, { color: colors.textSecondary }]}>
+            Safe-Trip noticed you stepped outside your home perimeter. Did you start travelling?
           </Text>
 
           {/* Family Reminder Box */}
-          <View style={styles.reminderBox}>
-            <Ionicons name="people" size={20} color={COLORS.tealPrimary} style={styles.reminderIcon} />
-            <Text style={styles.reminderText}>
-              Start a trip to automatically notify <Text style={styles.boldText}>Mom & Dad</Text> so they know you are on your way safely.
+          <View style={[styles.reminderBox, { backgroundColor: colors.porcelain, borderColor: colors.sand }]}>
+            <Ionicons name="people" size={20} color={colors.coral} style={styles.reminderIcon} />
+            <Text style={[styles.reminderText, { color: colors.textSecondary }]}>
+              Start a trip to automatically notify <Text style={[styles.boldText, { color: colors.textPrimary }]}>your family circle</Text> so they know you are on your way safely.
             </Text>
           </View>
 

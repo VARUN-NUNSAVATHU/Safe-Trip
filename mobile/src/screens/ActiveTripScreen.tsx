@@ -14,7 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
 import { COLORS, RADIUS, SHADOWS, SPACING } from '../utils/theme';
-import { useSafeRoute } from '../hooks/useSafeRouteState';
+import { useSafeRoute, useAppTheme } from '../hooks/useSafeRouteState';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { SafeButton } from '../components/SafeButton';
 import { ActiveJourneyMap } from '../components/ActiveJourneyMap';
@@ -31,6 +31,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'ActiveTrip'>;
 
 export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
   const { isDesktopWeb, isWideDesktop } = useResponsiveLayout();
+  const { colors } = useAppTheme();
   const {
     homeZone,
     activeTrip,
@@ -189,7 +190,7 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
 
   if (!activeTrip) {
     return (
-      <View style={styles.container}>
+      <View style={[styles.container, { backgroundColor: colors.porcelain }]}>
         <WebHeader
           activeRoute="ActiveTrip"
           title="Live Journey Tracking"
@@ -204,10 +205,10 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
               onBack={() => navigation.navigate('MainTabs')}
             />
           )}
-          <View style={styles.noActiveContainer}>
-            <Ionicons name="shield-outline" size={54} color={COLORS.grayTextMuted} />
-            <Text style={styles.noActiveTitle}>No Trip Currently Active</Text>
-            <Text style={styles.noActiveSubtitle}>
+          <View style={[styles.noActiveContainer, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
+            <Ionicons name="shield-outline" size={54} color={colors.textMuted} />
+            <Text style={[styles.noActiveTitle, { color: colors.textPrimary }]}>No Trip Currently Active</Text>
+            <Text style={[styles.noActiveSubtitle, { color: colors.textSecondary }]}>
               Start a trip from Home to activate live GPS tracking and safeguard your journey.
             </Text>
             <SafeButton
@@ -413,7 +414,7 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.porcelain }]}>
       <WebHeader
         activeRoute="ActiveTrip"
         title={`Live Journey to ${activeTrip.destination.name}`}
@@ -625,11 +626,11 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
               {/* ========================================================
               2. LIVE CURRENT LOCATION CARD
              ======================================================== */}
-              <View style={styles.sectionCard}>
+              <View style={[styles.sectionCard, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
                 <View style={styles.sectionHeaderRow}>
                   <View style={styles.liveLocTitleWrap}>
                     <View style={styles.pulseDotGreenSolid} />
-                    <Text style={styles.sectionTitle}>Live GPS Telemetry</Text>
+                    <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Live GPS Telemetry</Text>
                   </View>
 
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -643,48 +644,48 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
                       }
                       accessibilityRole="button"
                       accessibilityLabel="Speak live trip status update"
-                      style={[styles.refreshLocBtn, isLargeTargets && { minHeight: 44, paddingHorizontal: 12 }]}
+                      style={[styles.refreshLocBtn, { backgroundColor: colors.coralSoft }, isLargeTargets && { minHeight: 44, paddingHorizontal: 12 }]}
                     >
-                      <Ionicons name="volume-high-outline" size={14} color={COLORS.tealPrimary} />
-                      <Text style={styles.refreshLocText}>Voice</Text>
+                      <Ionicons name="volume-high-outline" size={14} color={colors.coral} />
+                      <Text style={[styles.refreshLocText, { color: colors.coral }]}>Voice</Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity
                       activeOpacity={0.7}
                       onPress={handleManualRefreshLocation}
                       disabled={isRefreshingLocation}
-                      style={styles.refreshLocBtn}
+                      style={[styles.refreshLocBtn, { backgroundColor: colors.coralSoft }]}
                     >
                       {isRefreshingLocation ? (
-                        <ActivityIndicator size="small" color={COLORS.tealPrimary} />
+                        <ActivityIndicator size="small" color={colors.coral} />
                       ) : (
                         <>
-                          <Ionicons name="locate" size={14} color={COLORS.tealPrimary} />
-                          <Text style={styles.refreshLocText}>Refresh GPS</Text>
+                          <Ionicons name="locate" size={14} color={colors.coral} />
+                          <Text style={[styles.refreshLocText, { color: colors.coral }]}>Refresh GPS</Text>
                         </>
                       )}
                     </TouchableOpacity>
                   </View>
                 </View>
 
-                <View style={styles.currentLocBox}>
+                <View style={[styles.currentLocBox, { backgroundColor: colors.porcelain, borderColor: colors.sand }]}>
                   <View style={styles.locIconCircle}>
-                    <Ionicons name="navigate-circle" size={28} color={COLORS.tealPrimary} />
+                    <Ionicons name="navigate-circle" size={28} color={colors.coral} />
                   </View>
 
                   <View style={styles.locTextColumn}>
-                    <Text style={styles.locAddressText} numberOfLines={2}>
+                    <Text style={[styles.locAddressText, { color: colors.textPrimary }]} numberOfLines={2}>
                       {activeTrip.currentLocation?.address || 'Detecting current street address...'}
                     </Text>
-                    <Text style={styles.locCoordinatesText}>
+                    <Text style={[styles.locCoordinatesText, { color: colors.coral }]}>
                       GPS: {Math.abs(activeTrip.currentLocation?.latitude || 0).toFixed(4)}°{' '}
                       {(activeTrip.currentLocation?.latitude || 0) >= 0 ? 'N' : 'S'},{' '}
                       {Math.abs(activeTrip.currentLocation?.longitude || 0).toFixed(4)}°{' '}
                       {(activeTrip.currentLocation?.longitude || 0) >= 0 ? 'E' : 'W'}
                       {activeTrip.currentLocation?.accuracy ? ` (±${Math.round(activeTrip.currentLocation.accuracy)}m)` : ''}
                     </Text>
-                    <Text style={styles.locUpdateMeta}>
-                      Status: <Text style={{ color: COLORS.tealPrimary, fontWeight: '800' }}>Live Active Ping</Text> •{' '}
+                    <Text style={[styles.locUpdateMeta, { color: colors.textMuted }]}>
+                      Status: <Text style={{ color: colors.coral, fontWeight: '800' }}>Live Active Ping</Text> •{' '}
                       {activeTrip.lastLocationUpdate}
                     </Text>
                   </View>
@@ -696,16 +697,16 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
                   onPress={() => setShowRouteSimulator((prev) => !prev)}
                   accessibilityRole="button"
                   accessibilityLabel="Toggle route progress simulation controls"
-                  style={styles.simToggleHeaderBtn}
+                  style={[styles.simToggleHeaderBtn, { backgroundColor: colors.porcelain, borderColor: colors.sand }]}
                 >
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                    <Ionicons name="speedometer-outline" size={14} color={COLORS.textSecondary} />
-                    <Text style={styles.simHintText}>Stationary Route Controls</Text>
+                    <Ionicons name="speedometer-outline" size={14} color={colors.textSecondary} />
+                    <Text style={[styles.simHintText, { color: colors.textSecondary }]}>Stationary Route Controls</Text>
                   </View>
                   <Ionicons
                     name={showRouteSimulator ? 'chevron-up' : 'chevron-down'}
                     size={14}
-                    color={COLORS.textSecondary}
+                    color={colors.textSecondary}
                   />
                 </TouchableOpacity>
 
@@ -767,14 +768,14 @@ export const ActiveTripScreen: React.FC<Props> = ({ navigation }) => {
               {/* ========================================================
               3. FAMILY SAFEGUARD ALERT STATUS & ACTIONS
              ======================================================== */}
-              <View style={styles.familyAlertCard}>
+              <View style={[styles.familyAlertCard, { backgroundColor: colors.cream, borderColor: colors.sand }]}>
                 <View style={styles.familyAlertHeader}>
-                  <Ionicons name="shield-checkmark" size={20} color={COLORS.tealPrimary} />
-                  <Text style={styles.familyAlertTitle}>Family Safeguard Active</Text>
+                  <Ionicons name="shield-checkmark" size={20} color={colors.coral} />
+                  <Text style={[styles.familyAlertTitle, { color: colors.textPrimary }]}>Family Safeguard Active</Text>
                 </View>
-                <Text style={styles.familyAlertDesc}>
+                <Text style={[styles.familyAlertDesc, { color: colors.textSecondary }]}>
                   Departure notification was automatically sent to{' '}
-                  <Text style={styles.boldText}>{activeTrip.notifiedContacts?.join(' & ') || 'Family Contacts'}</Text> at {formattedStartTime}.
+                  <Text style={[styles.boldText, { color: colors.textPrimary }]}>{activeTrip.notifiedContacts?.join(' & ') || 'Family Contacts'}</Text> at {formattedStartTime}.
                 </Text>
 
                 <View style={styles.quickActionButtonsRow}>
